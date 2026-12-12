@@ -150,6 +150,9 @@ export async function analyzeTrack(params: {
 
   const data = (await res.json()) as AnalyzeResponse;
   data.track.audio_url = resolveMediaUrl(data.track.audio_url);
+  if (data.track.video_url) {
+    data.track.video_url = resolveMediaUrl(data.track.video_url);
+  }
   // Keep all real backend scores/hooks intact while adding Obsidian #tags & affinity edges
   return enrichBackendAnalyzeResponse(data);
 }
