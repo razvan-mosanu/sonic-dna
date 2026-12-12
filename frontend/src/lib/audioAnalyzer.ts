@@ -151,19 +151,30 @@ export const DEMO_PRESETS: DemoPreset[] = [
   },
 ];
 
-function cosineSimilarity(a: SonicDNA, b: SonicDNA): number {
+/**
+ * Exact parity with backend/audio/matcher.py compute_similarity_score:
+ * 55% normalized cosine similarity + 45% Euclidean proximity.
+ */
+function computeSimilarityScore(a: SonicDNA, b: SonicDNA): number {
   let dot = 0;
   let magA = 0;
   let magB = 0;
+  let sqDiff = 0;
   for (const k of DNA_KEYS) {
     const va = a[k] ?? 0;
     const vb = b[k] ?? 0;
     dot += va * vb;
     magA += va * va;
     magB += vb * vb;
+    sqDiff += (va - vb) * (va - vb);
   }
-  if (magA === 0 || magB === 0) return 0.5;
-  return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+  const cosSim = magA === 0 || magB === 0 ? 0 : dot / (Math.sqrt(magA) * Math.sqrt(magB));
+  const cosNorm = clamp((cosSim + 1.0) * 0.5, 0, 1);
+  const maxDist = Math.sqrt(5.0);
+  const euclidDist = Math.sqrt(sqDiff);
+  const distSim = clamp(1.0 - euclidDist / (maxDist * 0.78), 0, 1);
+  const blended = 0.55 * cosNorm + 0.45 * distSim;
+  return Number(clamp(blended, 0.12, 0.99).toFixed(3));
 }
 
 function clamp(v: number, min: number, max: number): number {
@@ -254,7 +265,10 @@ export async function analyzeAudioFileInBrowser(file: File): Promise<ExtractedAu
     const maxRms = Math.max(...rmsPerSec, 0.001);
     const normEnergy = rmsPerSec.map((v) => clamp(v / maxRms, 0.05, 1));
     const avgEnergy = normEnergy.reduce((a, b) => a + b, 0) / normEnergy.length;
-    const avgZcr = zcrPerSec.reduce((a, b) => a + b, 0) / zcrPerSec.length;
+
+    // Use median ZCR (resistant to WhatsApp AAC compression high-frequency spikes)
+    const sortedZcr = [...zcrPerSec].sort((a, b) => a - b);
+    const medianZcr = sortedZcr[Math.floor(sortedZcr.length * 0.5)] ?? 0.08;
 
     // Dynamic contrast (difference between chorus & verse)
     const sorted = [...normEnergy].sort((a, b) => a - b);
@@ -270,12 +284,20 @@ export async function analyzeAudioFileInBrowser(file: File): Promise<ExtractedAu
     const onsetDensity = onsetCount / Math.max(1, totalSecs);
     const estimatedBpm = Math.round(clamp(84 + avgEnergy * 42 + onsetDensity * 35, 78, 152));
 
-    // Map real acoustic traits into 5 Sonic DNA dimensions
-    const energy = Number(clamp(avgEnergy * 1.15, 0.18, 0.98).toFixed(2));
-    const aggression = Number(clamp(avgEnergy * 0.65 + avgZcr * 1.6 + dynamicRange * 0.25 - 0.12, 0.08, 0.96).toFixed(2));
-    const melancholy = Number(clamp(1 - energy * 0.72 + (1 - avgZcr * 2.2) * 0.18, 0.08, 0.95).toFixed(2));
-    const nostalgia = Number(clamp(0.32 + dynamicRange * 0.45 + (1 - aggression) * 0.28, 0.14, 0.94).toFixed(2));
-    const euphoria = Number(clamp(energy * 0.62 + dynamicRange * 0.55 - melancholy * 0.22 + 0.18, 0.15, 0.97).toFixed(2));
+    // Map real acoustic traits into 5 Sonic DNA dimensions (calibrated against WhatsApp compression)
+    const energy = Number(clamp(avgEnergy * 1.05, 0.18, 0.96).toFixed(2));
+    const aggression = Number(
+      clamp(avgEnergy * 0.42 + Math.max(0, medianZcr - 0.09) * 1.15 + onsetDensity * 0.35 - 0.05, 0.08, 0.94).toFixed(2)
+    );
+    const melancholy = Number(
+      clamp(0.76 - energy * 0.68 + (0.14 - Math.min(0.14, medianZcr)) * 0.9, 0.08, 0.92).toFixed(2)
+    );
+    const nostalgia = Number(
+      clamp(0.30 + dynamicRange * 0.48 + (1 - aggression) * 0.24, 0.14, 0.92).toFixed(2)
+    );
+    const euphoria = Number(
+      clamp(energy * 0.58 + dynamicRange * 0.42 + (1 - melancholy) * 0.22, 0.15, 0.96).toFixed(2)
+    );
 
     // Find 5 distinct 15-second hook windows across the actual song
     const maxStart = Math.max(0, totalSecs - 15);
@@ -605,11 +627,9 @@ export function buildObsidianGraphResponse(params: {
     outroClimax: Math.min(maxStart, Math.round(durationSec * 0.61)),
   };
 
-  // Compute real cosine similarity for every community & stretch contrast nicely
+  // Compute exact backend-parity similarity score for every community
   const scoredCommunities = COMMUNITIES.map((c) => {
-    const raw = cosineSimilarity(dna, c.target_dna);
-    // Sharpen cosine similarity (typically 0.55..0.99) into clear 0.35..0.97 spread
-    const score = Number(clamp((raw - 0.42) / 0.58, 0.34, 0.97).toFixed(2));
+    const score = computeSimilarityScore(dna, c.target_dna);
     return { ...c, score };
   }).sort((a, b) => b.score - a.score);
 
@@ -660,12 +680,12 @@ export function buildObsidianGraphResponse(params: {
     const a = scoredCommunities[i];
     const neighbors = scoredCommunities
       .filter((b) => b.id !== a.id)
-      .map((b) => ({ id: b.id, sim: cosineSimilarity(a.target_dna, b.target_dna) }))
+      .map((b) => ({ id: b.id, sim: computeSimilarityScore(a.target_dna, b.target_dna) }))
       .sort((u, v) => v.sim - u.sim)
       .slice(0, 2);
 
     for (const nb of neighbors) {
-      if (nb.sim >= 0.86) {
+      if (nb.sim >= 0.76) {
         const exists = links.some(
           (l) =>
             (l.source === a.id && l.target === nb.id) ||
@@ -708,8 +728,7 @@ export function buildObsidianGraphResponse(params: {
 
   // Jury Profiles connected to track AND their top matching community
   JURY_PROFILES.forEach((jury, idx) => {
-    const raw = cosineSimilarity(dna, jury.dna);
-    const score = Number(clamp((raw - 0.4) / 0.6, 0.52, 0.96).toFixed(2));
+    const score = computeSimilarityScore(dna, jury.dna);
     const angle = (idx / JURY_PROFILES.length) * Math.PI * 2 - 0.7;
     const radius = 22;
 
@@ -731,7 +750,7 @@ export function buildObsidianGraphResponse(params: {
     });
 
     const topCommunityForJury = scoredCommunities
-      .map((c) => ({ id: c.id, sim: cosineSimilarity(jury.dna, c.target_dna) }))
+      .map((c) => ({ id: c.id, sim: computeSimilarityScore(jury.dna, c.target_dna) }))
       .sort((a, b) => b.sim - a.sim)[0];
 
     if (topCommunityForJury) {
@@ -800,12 +819,12 @@ export function enrichBackendAnalyzeResponse(data: AnalyzeResponse): AnalyzeResp
     const a = presentCommunities[i];
     const neighbors = presentCommunities
       .filter((b) => b.id !== a.id)
-      .map((b) => ({ id: b.id, sim: cosineSimilarity(a.target_dna, b.target_dna) }))
+      .map((b) => ({ id: b.id, sim: computeSimilarityScore(a.target_dna, b.target_dna) }))
       .sort((u, v) => v.sim - u.sim)
       .slice(0, 2);
 
     for (const nb of neighbors) {
-      if (nb.sim >= 0.86) {
+      if (nb.sim >= 0.76) {
         const exists = links.some(
           (l) =>
             (l.source === a.id && l.target === nb.id) ||
@@ -871,15 +890,14 @@ export function addCustomJuryToAnalysis(
   jury: { name: string; role: string; dna: SonicDNA; focusNote?: string }
 ): { updated: AnalyzeResponse; newNodeId: string } {
   const newNodeId = `jury-live-${Date.now()}`;
-  const raw = cosineSimilarity(analysis.sonic_dna, jury.dna);
-  const score = Number(clamp((raw - 0.38) / 0.62, 0.42, 0.98).toFixed(2));
+  const score = computeSimilarityScore(analysis.sonic_dna, jury.dna);
 
   // Find top 2 matching communities for this judge's taste
   const presentCommunityIds = new Set(
     analysis.graph_nodes.filter((n) => n.type === "community").map((n) => n.id)
   );
   const bestCommunities = COMMUNITIES.filter((c) => presentCommunityIds.has(c.id))
-    .map((c) => ({ id: c.id, label: c.label, sim: cosineSimilarity(jury.dna, c.target_dna) }))
+    .map((c) => ({ id: c.id, label: c.label, sim: computeSimilarityScore(jury.dna, c.target_dna) }))
     .sort((a, b) => b.sim - a.sim)
     .slice(0, 2);
 
