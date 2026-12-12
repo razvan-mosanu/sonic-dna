@@ -18,28 +18,34 @@ class TrackInfo(BaseModel):
     bpm: int
     duration_sec: int
     audio_url: str
+    genre: Optional[str] = None
+    mood_summary: Optional[str] = None
+    energy_curve: Optional[List[float]] = None
 
 
 class GraphNode(BaseModel):
     id: str
     label: str
-    type: Literal["track", "community", "jury"]
+    type: Literal["track", "community", "jury", "tag"]
     score: float = Field(..., ge=0.0, le=1.0)
     x: float
     y: float
     z: float
+    group: Optional[str] = None
 
 
 class GraphLink(BaseModel):
     source: str
     target: str
     weight: float = Field(..., ge=0.0, le=1.0)
+    kind: Optional[Literal["primary", "affinity", "tag"]] = None
 
 
 class HookSegment(BaseModel):
     start_sec: int = Field(..., ge=0)
     end_sec: int = Field(..., ge=0)
     reason: str
+    section_label: Optional[str] = None
 
 
 class AnalyzeResponse(BaseModel):

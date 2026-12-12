@@ -1,7 +1,7 @@
 """15-second hook detection with beat-snapping and chorus recurrence scoring."""
 
 from dataclasses import dataclass
-from typing import Dict, List, Mapping
+from typing import Dict, List, Mapping, Tuple
 
 import numpy as np
 
@@ -183,23 +183,23 @@ def _describe_hook(
     snapped_start: int,
     target: SonicDNA,
     bpm: int,
-) -> str:
+) -> Tuple[str, str]:
     ts = _format_ts(snapped_start)
     if win.drop >= 0.68 and win.chorus_recurrence >= 0.62:
-        return f"Intrare de refren recurent la {ts} cu drop clar ({bpm} BPM)"
+        return "Refren Recurent + Drop", f"Intrare de refren recurent la {ts} cu drop clar ({bpm} BPM)"
     if win.drop >= 0.68 and (target.energy >= 0.65 or target.euphoria >= 0.65):
-        return f"Drop puternic la {ts} + explozie dinamică ({bpm} BPM)"
+        return "Drop Principal", f"Drop puternic la {ts} + explozie dinamică ({bpm} BPM)"
     if win.bass >= 0.62 and win.percussive >= 0.60 and target.aggression >= 0.60:
-        return f"Sub-bass dens și percuție tăioasă de la {ts}, ideală pentru edit-uri"
+        return "Peak 808 / Energy", f"Sub-bass dens și percuție tăioasă de la {ts}, ideală pentru edit-uri"
     if win.chorus_recurrence >= 0.68 and win.vocal_warmth >= 0.52:
-        return f"Refren memorabil de la {ts} cu focus vocal pentru storytelling / POV"
+        return "Refren Melodic Principal", f"Refren memorabil de la {ts} cu focus vocal pentru storytelling / POV"
     if win.vocal_warmth >= 0.60 and target.nostalgia >= 0.55:
-        return f"Pasaj melodic cald de la {ts}, potrivit pentru cadre nostalgice"
+        return "Pasaj Vocal Nostalgic", f"Pasaj melodic cald de la {ts}, potrivit pentru cadre nostalgice"
     if win.calmness >= 0.55 and target.melancholy >= 0.55:
-        return f"Secțiune atmosferică introspectivă la {ts}, dinamică aerisită"
+        return "Vocal Break Introspectiv", f"Secțiune atmosferică introspectivă la {ts}, dinamică aerisită"
     if win.brightness >= 0.60 and target.euphoria >= 0.55:
-        return f"Textură luminoasă de la {ts} cu lift ritmic pentru tranziții rapide"
-    return f"Segment cu retenție ridicată de la {ts} și groove stabil ({bpm} BPM)"
+        return "Build-Up + Lift", f"Textură luminoasă de la {ts} cu lift ritmic pentru tranziții rapide"
+    return "Groove Stabil", f"Segment cu retenție ridicată de la {ts} și groove stabil ({bpm} BPM)"
 
 
 def select_hooks_by_community(
@@ -243,10 +243,14 @@ def select_hooks_by_community(
             end_sec = analysis.duration_sec
 
         used_starts.append(snapped_start)
+        section_label, reason = _describe_hook(
+            best_win, snapped_start, target_dna, analysis.bpm
+        )
         hooks[cid] = HookSegment(
             start_sec=int(snapped_start),
             end_sec=int(end_sec),
-            reason=_describe_hook(best_win, snapped_start, target_dna, analysis.bpm),
+            reason=reason,
+            section_label=section_label,
         )
 
     return hooks
