@@ -9,7 +9,6 @@ import {
   analyzeAudioFileInBrowser,
   analyzeVideoVisualFallback,
   analyzeVideoVisuals,
-  blendAudioWithVisualDna,
   buildObsidianGraphResponse,
   captureVideoKeyframes,
   enrichBackendAnalyzeResponse,
@@ -59,9 +58,6 @@ export async function analyzeTrack(params: {
 
       try {
         const extracted = await analyzeAudioFileInBrowser(params.file);
-        const finalDna = visualProfile
-          ? blendAudioWithVisualDna(extracted.dna, visualProfile)
-          : extracted.dna;
         return buildObsidianGraphResponse({
           id: `upload-${Date.now()}`,
           title,
@@ -71,16 +67,13 @@ export async function analyzeTrack(params: {
           videoUrl: isVideo ? objectUrl : undefined,
           mediaType: isVideo ? "video" : "audio",
           visualMood: visualProfile?.visualMood,
-          dna: finalDna,
+          dna: extracted.dna,
           energyCurve: extracted.energyCurve,
           windows: extracted.windows,
         });
       } catch {
         if (isVideo) {
           const fallbackVideo = await analyzeVideoVisualFallback(objectUrl);
-          const finalDna = visualProfile
-            ? blendAudioWithVisualDna(fallbackVideo.dna, visualProfile)
-            : fallbackVideo.dna;
           return buildObsidianGraphResponse({
             id: `upload-${Date.now()}`,
             title,
@@ -90,7 +83,7 @@ export async function analyzeTrack(params: {
             videoUrl: objectUrl,
             mediaType: "video",
             visualMood: visualProfile?.visualMood,
-            dna: finalDna,
+            dna: fallbackVideo.dna,
             energyCurve: fallbackVideo.energyCurve,
             windows: fallbackVideo.windows,
           });

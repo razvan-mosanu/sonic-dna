@@ -45,6 +45,7 @@ const LOADING_STEPS = [
 
 export default function HomePage() {
   const [useMock, setUseMock] = useState<boolean>(DEFAULT_USE_MOCK);
+  const [userChoseMode, setUserChoseMode] = useState<boolean>(false);
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
   const [backendDemos, setBackendDemos] = useState<DemoItem[]>([]);
 
@@ -70,10 +71,13 @@ export default function HomePage() {
     checkBackendHealth().then((online) => {
       setBackendOnline(online);
       if (online) {
+        if (!userChoseMode) {
+          setUseMock(false);
+        }
         fetchBackendDemos().then(setBackendDemos);
       }
     });
-  }, [useMock]);
+  }, [userChoseMode]);
 
   useEffect(() => {
     if (!isAnalyzing) return;
@@ -318,14 +322,17 @@ export default function HomePage() {
 
             <button
               type="button"
-              onClick={() => setUseMock((m) => !m)}
+              onClick={() => {
+                setUserChoseMode(true);
+                setUseMock((m) => !m);
+              }}
               className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                 useMock
                   ? "border-violet-400/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25"
                   : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
               }`}
             >
-              {useMock ? "Smart Local" : "Live Backend"}
+              {useMock ? "Browser Preview (Offline)" : "Live Backend (:8000)"}
             </button>
           </div>
         </div>
