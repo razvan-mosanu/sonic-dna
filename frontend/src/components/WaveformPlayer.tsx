@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import WaveSurfer from "wavesurfer.js";
 import RegionsPlugin, { type Region } from "wavesurfer.js/dist/plugins/regions.esm.js";
-import { Play, Pause, Zap, Volume2, RotateCcw, Sliders } from "lucide-react";
+import { Play, Pause, Zap, Volume2, RotateCcw, Sliders, RefreshCw } from "lucide-react";
 import type { HookWindow } from "@/types/sonic";
 import { cn, formatSeconds } from "@/lib/utils";
 
@@ -13,7 +13,9 @@ interface WaveformPlayerProps {
   hook?: HookWindow;
   originalHook?: HookWindow;
   autoPlaySignal: number;
+  isRegenerating?: boolean;
   onHookChange?: (updated: HookWindow) => void;
+  onRegenerateForHook?: () => void;
 }
 
 const HOOK_LENGTHS = [10, 15, 30] as const;
@@ -24,7 +26,9 @@ export function WaveformPlayer({
   hook,
   originalHook,
   autoPlaySignal,
+  isRegenerating = false,
   onHookChange,
+  onRegenerateForHook,
 }: WaveformPlayerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const wsRef = useRef<WaveSurfer | null>(null);
@@ -119,7 +123,12 @@ export function WaveformPlayer({
       }
     });
 
-    ws.on("play", () => setIsPlaying(true));
+    ws.on("play", () => {
+      setIsPlaying(true);
+      window.dispatchEvent(
+        new CustomEvent("sonic-dna:audio-active", { detail: "waveform" })
+      );
+    });
     ws.on("pause", () => {
       setIsPlaying(false);
       setIsLoopingHook(false);
@@ -152,9 +161,18 @@ export function WaveformPlayer({
       }
     })();
 
+    const onOtherAudioActive = (e: Event) => {
+      const source = (e as CustomEvent<string>).detail;
+      if (source !== "waveform" && wsRef.current?.isPlaying()) {
+        wsRef.current.pause();
+      }
+    };
+    window.addEventListener("sonic-dna:audio-active", onOtherAudioActive);
+
     return () => {
       isCancelled = true;
       fetchController.abort();
+      window.removeEventListener("sonic-dna:audio-active", onOtherAudioActive);
       try {
         ws.destroy();
       } catch {
@@ -343,6 +361,21 @@ export function WaveformPlayer({
                 </button>
               ))}
             </div>
+          )}
+
+          {isCustomized && onRegenerateForHook && hook && (
+            <button
+              type="button"
+              disabled={isRegenerating}
+              onClick={onRegenerateForHook}
+              title="Regenerează conceptele și cadrele pentru noul interval ales"
+              className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-1 text-[10px] font-semibold text-cyan-200 transition hover:bg-cyan-500/25 hover:text-white disabled:opacity-50"
+            >
+              <RefreshCw className={cn("h-3 w-3", isRegenerating && "animate-spin")} />
+              <span>
+                Regenerează ({formatSeconds(hook.start_sec)}–{formatSeconds(hook.end_sec)})
+              </span>
+            </button>
           )}
 
           {isCustomized && originalHook && onHookChange && (

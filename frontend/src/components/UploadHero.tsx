@@ -229,19 +229,37 @@ export function UploadHero({
           className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-left text-xs font-medium text-slate-300 transition hover:bg-white/[0.06]"
         >
           {showLyrics
-            ? "− Ascunde versurile (opțional)"
-            : "+ Adaugă versuri pentru potrivire semantică extra"}
+            ? "− Ascunde versurile (text / LRC)"
+            : "+ Adaugă versuri sau LRC cu timestamp-uri"}
         </button>
       </div>
 
       {showLyrics && (
-        <textarea
-          rows={3}
-          value={lyrics}
-          onChange={(e) => setLyrics(e.target.value)}
-          placeholder="Lipește refrenul sau versurile piesei..."
-          className="mt-3 w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400/50 focus:outline-none"
-        />
+        <div className="mt-3 space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <span>
+              Suportă text simplu (cu diacritice RO) sau versuri LRC cu timestamp-uri
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setLyrics(
+                  "[00:24] Lumini pe bulevard, orașul doarme încet\n[00:48] Ne pierdem în noapte, același refren pe repeat\n[01:14] Ridică volumul, simte basul cum vibrează"
+                )
+              }
+              className="font-semibold text-cyan-300 hover:text-cyan-200"
+            >
+              + Exemplu LRC
+            </button>
+          </div>
+          <textarea
+            rows={3}
+            value={lyrics}
+            onChange={(e) => setLyrics(e.target.value)}
+            placeholder="[00:48] Lipește versurile sau timestamp-uri LRC pentru aliniere emoțională..."
+            className="w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400/50 focus:outline-none"
+          />
+        </div>
       )}
 
       {selectedFile && (

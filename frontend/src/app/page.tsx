@@ -221,6 +221,11 @@ export default function HomePage() {
     [selectedId]
   );
 
+  const handleRegenerateForHook = useCallback(() => {
+    if (!analysis || !selectedId) return;
+    fetchConceptsForNode(analysis, selectedId, useMock);
+  }, [analysis, selectedId, useMock, fetchConceptsForNode]);
+
   const handleAddLiveJury = (jury: {
     name: string;
     role: string;
@@ -455,7 +460,9 @@ export default function HomePage() {
                     hook={selectedHook}
                     originalHook={originalHooks[selectedId]}
                     autoPlaySignal={autoPlaySignal}
+                    isRegenerating={isLoadingConcepts}
                     onHookChange={handleHookChange}
+                    onRegenerateForHook={handleRegenerateForHook}
                   />
                 </>
               )}
@@ -479,7 +486,9 @@ export default function HomePage() {
                     hook={selectedHook}
                     originalHook={originalHooks[selectedId]}
                     autoPlaySignal={autoPlaySignal}
+                    isRegenerating={isLoadingConcepts}
                     onHookChange={handleHookChange}
+                    onRegenerateForHook={handleRegenerateForHook}
                   />
                   <ConceptsPanel
                     trackTitle={analysis.track.title}
@@ -549,7 +558,9 @@ export default function HomePage() {
                       hook={selectedHook}
                       originalHook={originalHooks[selectedId]}
                       autoPlaySignal={autoPlaySignal}
+                      isRegenerating={isLoadingConcepts}
                       onHookChange={handleHookChange}
+                      onRegenerateForHook={handleRegenerateForHook}
                     />
                   </section>
 
@@ -594,7 +605,9 @@ export default function HomePage() {
                         hook={selectedHook}
                         originalHook={originalHooks[selectedId]}
                         autoPlaySignal={autoPlaySignal}
+                        isRegenerating={isLoadingConcepts}
                         onHookChange={handleHookChange}
+                        onRegenerateForHook={handleRegenerateForHook}
                       />
                     </div>
                     <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#0d111b]/95 p-4 lg:col-span-3">
@@ -643,7 +656,9 @@ export default function HomePage() {
                     hook={selectedHook}
                     originalHook={originalHooks[selectedId]}
                     autoPlaySignal={autoPlaySignal}
+                    isRegenerating={isLoadingConcepts}
                     onHookChange={handleHookChange}
+                    onRegenerateForHook={handleRegenerateForHook}
                   />
 
                   <ConceptsPanel

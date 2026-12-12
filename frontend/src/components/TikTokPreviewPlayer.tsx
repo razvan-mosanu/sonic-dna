@@ -101,11 +101,22 @@ export function TikTokPreviewPlayer({
     }
   }, [concept.id, audioUrl, videoUrl, hookStart, useRealVideo]);
 
-  // Cleanup on unmount
+  // Cleanup & pause automatically if WaveformPlayer starts playing
   useEffect(() => {
+    const onOtherAudioActive = (e: Event) => {
+      const source = (e as CustomEvent<string>).detail;
+      if (source !== "preview") {
+        audioRef.current?.pause();
+        videoRef.current?.pause();
+        setIsPlaying(false);
+      }
+    };
+    window.addEventListener("sonic-dna:audio-active", onOtherAudioActive);
+
     const audio = audioRef.current;
     const video = videoRef.current;
     return () => {
+      window.removeEventListener("sonic-dna:audio-active", onOtherAudioActive);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       audio?.pause();
       video?.pause();
@@ -154,6 +165,11 @@ export function TikTokPreviewPlayer({
       setIsPlaying(false);
       return;
     }
+
+    // Pause any other active player (e.g. WaveformPlayer) before starting 9:16 preview
+    window.dispatchEvent(
+      new CustomEvent("sonic-dna:audio-active", { detail: "preview" })
+    );
 
     // Ensure the inactive media element stays paused (no double audio)
     if (useRealVideo) {
