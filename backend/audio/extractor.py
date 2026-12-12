@@ -1,0 +1,293 @@
+"""Audio loading and Sonic DNA feature extraction using librosa + FFmpeg."""
+
+from dataclasses import dataclass
+from pathlib import Path
+import subprocess
+import tempfile
+from typing import Dict, Optional, Tuple
+
+import librosa
+import numpy as np
+import soundfile as sf
+
+from backend.schemas import SonicDNA
+
+SAMPLE_RATE = 22050
+HOP_LENGTH = 512
+
+# Krumhansl-Schmuckler key profiles for major/minor mood estimation
+_MAJOR_PROFILE = np.array(
+    [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
+    dtype=np.float64,
+)
+_MINOR_PROFILE = np.array(
+    [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17],
+    dtype=np.float64,
+)
+
+_LYRIC_KEYWORDS: Dict[str, Tuple[str, ...]] = {
+    "melancholy": (
+        "singur", "plang", "ploi", "ploaie", "lacrimi", "dor", "trist", "gol",
+        "noapte", "umbre", "pierdut", "departe", "ranit", "frant", "alone",
+        "cry", "tears", "lonely", "broken", "hurt", "sad", "empty", "miss",
+    ),
+    "nostalgia": (
+        "amintiri", "trecut", "odata", "vara", "copilarie", "strada", "acasa",
+        "vechi", "poze", "noi doi", "memories", "yesterday", "summer", "old",
+        "home", "back then", "forever", "retro", "fade",
+    ),
+    "aggression": (
+        "foc", "sange", "razboi", "rup", "sparg", "fara mila", "top", "hard",
+        "rage", "fight", "kill", "war", "burn", "beast", "trap", "flex",
+        "street", "gang", "hate", "scream",
+    ),
+    "euphoria": (
+        "dans", "petrecere", "lumini", "cer", "zbor", "fericit", "liber",
+        "soare", "iubire", "sus", "party", "dance", "lights", "fly", "high",
+        "free", "sun", "love", "shine", "alive", "euphoria",
+    ),
+    "energy": (
+        "ritm", "bass", "club", "noaptea", "fuga", "viteza", "drop", "jump",
+        "run", "fast", "rush", "move", "loud", "pulse", "turbo",
+    ),
+}
+
+
+@dataclass
+class AudioAnalysis:
+    """Extracted global and frame-level audio descriptors for a track."""
+
+    bpm: int
+    duration_sec: int
+    sonic_dna: SonicDNA
+    sr: int
+    hop_length: int
+    beat_times: np.ndarray
+    rms: np.ndarray
+    onset_env: np.ndarray
+    centroid: np.ndarray
+    rolloff: np.ndarray
+    mid_energy: np.ndarray
+    low_energy: np.ndarray
+
+
+def _clamp01(value: float, low: float = 0.05, high: float = 0.98) -> float:
+    return round(float(np.clip(value, low, high)), 3)
+
+
+def _norm(value: float, low: float, high: float) -> float:
+    if high <= low:
+        return 0.5
+    return float(np.clip((value - low) / (high - low), 0.0, 1.0))
+
+
+def load_audio(file_path: Path, sr: int = SAMPLE_RATE) -> Tuple[np.ndarray, int]:
+    """Load an audio file as mono float32, falling back to FFmpeg if needed."""
+    try:
+        y, loaded_sr = librosa.load(str(file_path), sr=sr, mono=True)
+        if y.size > 0:
+            return y.astype(np.float32), loaded_sr
+    except Exception:
+        pass
+
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        tmp_path = Path(tmp.name)
+
+    try:
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(file_path),
+            "-ac",
+            "1",
+            "-ar",
+            str(sr),
+            "-vn",
+            str(tmp_path),
+        ]
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if proc.returncode != 0:
+            raise RuntimeError(f"FFmpeg decode failed: {proc.stderr.strip()}")
+        y, loaded_sr = sf.read(str(tmp_path), dtype="float32", always_2d=False)
+        if y.ndim > 1:
+            y = np.mean(y, axis=1)
+        return y.astype(np.float32), int(loaded_sr)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+
+
+def _estimate_minor_affinity(chroma: np.ndarray) -> float:
+    """Return a [0, 1] score where 1 leans strongly minor and 0 leans major."""
+    mean_chroma = np.mean(chroma, axis=1)
+    if np.sum(mean_chroma) <= 1e-8:
+        return 0.5
+
+    major_corrs = [
+        np.corrcoef(mean_chroma, np.roll(_MAJOR_PROFILE, shift))[0, 1]
+        for shift in range(12)
+    ]
+    minor_corrs = [
+        np.corrcoef(mean_chroma, np.roll(_MINOR_PROFILE, shift))[0, 1]
+        for shift in range(12)
+    ]
+    best_major = float(np.nanmax(major_corrs))
+    best_minor = float(np.nanmax(minor_corrs))
+    diff = best_minor - best_major
+    return float(np.clip(0.5 + diff * 1.4, 0.0, 1.0))
+
+
+def _apply_lyrics_nudge(dna: Dict[str, float], lyrics: Optional[str]) -> Dict[str, float]:
+    """Apply subtle vibe nudges from lyrics without overriding audio acoustics."""
+    if not lyrics or not lyrics.strip():
+        return dna
+
+    text = lyrics.lower()
+    updated = dict(dna)
+    for dim, keywords in _LYRIC_KEYWORDS.items():
+        hits = sum(1 for kw in keywords if kw in text)
+        if hits > 0:
+            boost = min(0.14, 0.035 * hits)
+            updated[dim] = _clamp01(updated[dim] + boost)
+    return updated
+
+
+def extract_audio_features(
+    file_path: Path, lyrics: Optional[str] = None
+) -> AudioAnalysis:
+    """Analyze an MP3/WAV track and return BPM, duration, Sonic DNA, and frame curves."""
+    y, sr = load_audio(file_path, sr=SAMPLE_RATE)
+    if y.size == 0:
+        raise ValueError("Audio file contains no samples.")
+
+    # Peak-normalize gently so quiet/loud masters are comparable while preserving dynamics
+    peak = float(np.max(np.abs(y)))
+    if peak > 1e-6:
+        y = y / max(peak, 1e-6) * 0.9
+
+    duration_float = float(librosa.get_duration(y=y, sr=sr))
+    duration_sec = max(1, int(round(duration_float)))
+
+    stft_mag = np.abs(librosa.stft(y, n_fft=2048, hop_length=HOP_LENGTH))
+    freqs = librosa.fft_frequencies(sr=sr, n_fft=2048)
+
+    rms = librosa.feature.rms(S=stft_mag)[0]
+    onset_env = librosa.onset.onset_strength(y=y, sr=sr, hop_length=HOP_LENGTH)
+    centroid = librosa.feature.spectral_centroid(S=stft_mag, sr=sr)[0]
+    rolloff = librosa.feature.spectral_rolloff(S=stft_mag, sr=sr)[0]
+    flatness = librosa.feature.spectral_flatness(S=stft_mag)[0]
+    zcr = librosa.feature.zero_crossing_rate(y=y, hop_length=HOP_LENGTH)[0]
+    chroma = librosa.feature.chroma_stft(S=stft_mag ** 2, sr=sr)
+
+    tempo_raw, beat_frames = librosa.beat.beat_track(
+        onset_envelope=onset_env, sr=sr, hop_length=HOP_LENGTH
+    )
+    tempo_val = float(np.atleast_1d(tempo_raw)[0]) if tempo_raw is not None else 120.0
+    if not np.isfinite(tempo_val) or tempo_val <= 0:
+        tempo_val = 120.0
+    bpm = int(round(np.clip(tempo_val, 55.0, 200.0)))
+    beat_times = librosa.frames_to_time(beat_frames, sr=sr, hop_length=HOP_LENGTH)
+
+    # Frequency band energies per frame
+    low_mask = (freqs >= 25.0) & (freqs < 180.0)
+    mid_mask = (freqs >= 180.0) & (freqs < 2800.0)
+    high_mask = freqs >= 2800.0
+
+    power = stft_mag ** 2
+    total_band = np.sum(power, axis=0) + 1e-9
+    low_energy = np.sum(power[low_mask], axis=0) / total_band
+    mid_energy = np.sum(power[mid_mask], axis=0) / total_band
+    high_energy = np.sum(power[high_mask], axis=0) / total_band
+
+    # Harmonic vs. percussive balance on a fast excerpt (up to first 60s)
+    hpss_slice = y[: min(len(y), sr * 60)]
+    y_harm, y_perc = librosa.effects.hpss(hpss_slice)
+    harm_rms = float(np.sqrt(np.mean(y_harm ** 2)))
+    perc_rms = float(np.sqrt(np.mean(y_perc ** 2)))
+    perc_ratio = perc_rms / (harm_rms + perc_rms + 1e-8)
+
+    # Aggregate statistics mapped to Sonic DNA dimensions
+    rms_mean = float(np.mean(rms))
+    rms_p90 = float(np.percentile(rms, 90))
+    rms_std = float(np.std(rms))
+    onset_mean = float(np.mean(onset_env))
+    onset_peak = float(np.percentile(onset_env, 95))
+    centroid_mean = float(np.mean(centroid))
+    rolloff_mean = float(np.mean(rolloff))
+    flatness_mean = float(np.mean(flatness))
+    zcr_mean = float(np.mean(zcr))
+    low_mean = float(np.mean(low_energy))
+    mid_mean = float(np.mean(mid_energy))
+    high_mean = float(np.mean(high_energy))
+
+    tempo_norm = _norm(tempo_val, 72.0, 155.0)
+    loudness_norm = _norm(rms_mean, 0.04, 0.22)
+    peak_norm = _norm(rms_p90, 0.09, 0.34)
+    dynamic_lift = _norm(rms_std, 0.02, 0.12)
+    onset_norm = _norm(onset_mean, 0.4, 1.8)
+    onset_punch = _norm(onset_peak, 1.5, 6.5)
+    bright_norm = _norm(centroid_mean, 900.0, 3400.0)
+    air_norm = _norm(rolloff_mean, 2000.0, 7000.0)
+    grit_norm = _norm(flatness_mean, 0.004, 0.07)
+    zcr_norm = _norm(zcr_mean, 0.025, 0.14)
+    bass_norm = _norm(low_mean, 0.10, 0.52)
+    warm_mid_norm = _norm(mid_mean, 0.25, 0.72)
+    perc_norm = _norm(perc_ratio, 0.18, 0.65)
+    minor_affinity = _estimate_minor_affinity(chroma)
+    major_affinity = 1.0 - minor_affinity
+    mid_tempo_warmth = float(np.exp(-((tempo_val - 102.0) / 34.0) ** 2))
+
+    raw_dna = {
+        "energy": _clamp01(
+            0.20 * loudness_norm
+            + 0.22 * peak_norm
+            + 0.24 * onset_norm
+            + 0.20 * tempo_norm
+            + 0.14 * perc_norm
+        ),
+        "melancholy": _clamp01(
+            0.34 * minor_affinity
+            + 0.24 * (1.0 - tempo_norm)
+            + 0.22 * (1.0 - bright_norm)
+            + 0.20 * (1.0 - perc_norm)
+        ),
+        "nostalgia": _clamp01(
+            0.32 * warm_mid_norm
+            + 0.28 * mid_tempo_warmth
+            + 0.22 * (1.0 - grit_norm)
+            + 0.18 * (0.5 * minor_affinity + 0.5 * (1.0 - bass_norm))
+        ),
+        "aggression": _clamp01(
+            0.26 * perc_norm
+            + 0.24 * bass_norm
+            + 0.20 * grit_norm
+            + 0.16 * onset_punch
+            + 0.14 * zcr_norm
+        ),
+        "euphoria": _clamp01(
+            0.30 * major_affinity
+            + 0.24 * bright_norm
+            + 0.18 * air_norm
+            + 0.16 * dynamic_lift
+            + 0.12 * _norm(float(high_mean + tempo_norm * 0.5), 0.15, 0.85)
+        ),
+    }
+
+    nudged_dna = _apply_lyrics_nudge(raw_dna, lyrics)
+    sonic_dna = SonicDNA(**nudged_dna)
+
+    return AudioAnalysis(
+        bpm=bpm,
+        duration_sec=duration_sec,
+        sonic_dna=sonic_dna,
+        sr=sr,
+        hop_length=HOP_LENGTH,
+        beat_times=beat_times,
+        rms=rms,
+        onset_env=onset_env,
+        centroid=centroid,
+        rolloff=rolloff,
+        mid_energy=mid_energy,
+        low_energy=low_energy,
+    )
