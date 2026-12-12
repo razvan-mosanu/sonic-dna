@@ -364,14 +364,14 @@ export function WaveformPlayer({
       </div>
 
       {/* Controls row */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={!isReady}
             onClick={togglePlay}
             title="Shortcut: Space"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-40"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-40 sm:flex-none"
           >
             {isPlaying ? (
               <>
@@ -391,7 +391,7 @@ export function WaveformPlayer({
               onClick={toggleHookWindow}
               title="Shortcut: H"
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-md transition disabled:opacity-40",
+                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-md transition disabled:opacity-40 sm:flex-none",
                 isLoopingHook && isPlaying
                   ? "bg-gradient-to-r from-rose-500 to-orange-500 shadow-rose-500/25 hover:brightness-110"
                   : "bg-gradient-to-r from-violet-500 to-cyan-500 shadow-violet-500/20 hover:brightness-110"

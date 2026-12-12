@@ -39,6 +39,7 @@ interface ConceptsPanelProps {
   conceptsSource?: "live" | "mock" | "local-fallback";
   isLoading: boolean;
   sideBySide?: boolean;
+  forcedTab?: "director" | "preview";
 }
 
 function applyToneRemix(
@@ -92,11 +93,13 @@ export function ConceptsPanel({
   conceptsSource,
   isLoading,
   sideBySide = false,
+  forcedTab,
 }: ConceptsPanelProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [panelTab, setPanelTab] = useState<"director" | "preview">(
-    videoUrl ? "preview" : "director"
+    forcedTab ?? (videoUrl ? "preview" : "director")
   );
+  const effectiveTab = forcedTab ?? panelTab;
   const [tone, setTone] = useState<ToneRemix>("original");
   const [isEditing, setIsEditing] = useState(false);
   const [edits, setEdits] = useState<
@@ -478,7 +481,7 @@ export function ConceptsPanel({
 
   return (
     <>
-      <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-[#0d111b]/95 p-5 backdrop-blur-md">
+      <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-[#0d111b]/95 p-3.5 backdrop-blur-md sm:p-5">
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-3.5">
           <div className="min-w-0">
@@ -533,8 +536,8 @@ export function ConceptsPanel({
               )}
             </button>
 
-            {/* Toggle only when not already side-by-side */}
-            {!sideBySide && (
+            {/* Toggle only when not already side-by-side or controlled by mobile bottom bar */}
+            {!sideBySide && !forcedTab && (
               <div className="flex shrink-0 rounded-xl border border-white/10 bg-black/40 p-0.5 text-[11px]">
                 <button
                   type="button"
@@ -622,7 +625,7 @@ export function ConceptsPanel({
               </div>
             </div>
           </div>
-        ) : activeConcept && panelTab === "preview" ? (
+        ) : activeConcept && effectiveTab === "preview" ? (
           <div className="mt-4 flex-1">
             <TikTokPreviewPlayer
               concept={activeConcept}

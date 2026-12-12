@@ -11,6 +11,8 @@ import {
   PanelLeftOpen,
   Award,
   ArrowLeft,
+  Activity,
+  AudioLines,
 } from "lucide-react";
 import type {
   AnalyzeResponse,
@@ -36,6 +38,7 @@ import { ConceptsPanel } from "@/components/ConceptsPanel";
 import { AddJuryModal } from "@/components/AddJuryModal";
 
 type WorkspaceView = "studio" | "graph" | "creator";
+type MobileTab = "map" | "dna" | "studio" | "preview";
 
 const LOADING_STEPS = [
   "Extragem caracteristicile acustice (BPM, energie, drop-uri)...",
@@ -58,6 +61,7 @@ export default function HomePage() {
   >(undefined);
 
   const [workspaceView, setWorkspaceView] = useState<WorkspaceView>("studio");
+  const [mobileTab, setMobileTab] = useState<MobileTab>("map");
   const [showDnaSidebar, setShowDnaSidebar] = useState<boolean>(true);
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -133,8 +137,26 @@ export default function HomePage() {
   }) => {
     setIsAnalyzing(true);
     setErrorMsg(null);
+    let effectiveMock = useMock;
     try {
-      const data = await analyzeTrack({ ...params, useMock });
+      let data: AnalyzeResponse;
+      try {
+        data = await analyzeTrack({ ...params, useMock: effectiveMock });
+      } catch (primaryErr) {
+        if (!effectiveMock) {
+          // Backend :8000 is offline/unreachable -> gracefully fall back to browser preview!
+          effectiveMock = true;
+          setUseMock(true);
+          setBackendOnline(false);
+          setErrorMsg(
+            "Backend-ul Python (:8000) este Offline — am analizat automat local în browser. Pornește serverul FastAPI pe :8000 pentru rezultatele din Python."
+          );
+          data = await analyzeTrack({ ...params, useMock: true });
+        } else {
+          throw primaryErr;
+        }
+      }
+
       setAnalysis(data);
       setOriginalHooks(structuredClone(data.hooks_by_community));
 
@@ -144,7 +166,7 @@ export default function HomePage() {
 
       if (topNode) {
         setSelectedId(topNode.id);
-        await fetchConceptsForNode(data, topNode.id, useMock);
+        await fetchConceptsForNode(data, topNode.id, effectiveMock);
       }
     } catch (err) {
       setErrorMsg(
@@ -236,30 +258,30 @@ export default function HomePage() {
     <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-950/30 via-[#07090f] to-[#07090f]">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07090f]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-[1680px] items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setAnalysis(null)}
               title="Înapoi la pagina de upload"
-              className="flex items-center gap-2.5 text-left transition hover:opacity-90"
+              className="flex items-center gap-2 text-left transition hover:opacity-90 sm:gap-2.5"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 shadow-md shadow-violet-500/25">
-                <Radio className="h-5 w-5 text-white" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 shadow-md shadow-violet-500/25 sm:h-9 sm:w-9">
+                <Radio className="h-4 w-4 text-white sm:h-5 sm:w-5" />
               </div>
               <div>
                 <span className="text-sm font-bold tracking-tight text-white">
                   Sonic DNA
                 </span>
-                <span className="ml-2 rounded-md border border-violet-400/25 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-200">
+                <span className="ml-1.5 hidden rounded-md border border-violet-400/25 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-200 sm:inline">
                   Studio
                 </span>
               </div>
             </button>
 
-            {/* Flexible Workspace Mode Switcher */}
+            {/* Desktop Workspace Mode Switcher */}
             {analysis && (
-              <div className="ml-2 hidden items-center rounded-xl border border-white/10 bg-black/40 p-1 sm:flex">
+              <div className="ml-2 hidden items-center rounded-xl border border-white/10 bg-black/40 p-1 md:flex">
                 {(
                   [
                     ["studio", "Studio", LayoutGrid],
@@ -286,7 +308,7 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             {analysis && workspaceView === "studio" && (
               <button
                 type="button"
@@ -307,7 +329,7 @@ export default function HomePage() {
               </button>
             )}
 
-            <div className="hidden items-center gap-1.5 text-xs text-slate-400 md:flex">
+            <div className="flex items-center gap-1.5 text-xs text-slate-400">
               <span
                 className={`h-2 w-2 rounded-full ${
                   backendOnline
@@ -317,7 +339,9 @@ export default function HomePage() {
                     : "bg-slate-500"
                 }`}
               />
-              <span>{backendOnline ? "API :8000" : "Offline"}</span>
+              <span className="hidden md:inline">
+                {backendOnline ? "API :8000" : "Offline"}
+              </span>
             </div>
 
             <button
@@ -326,28 +350,36 @@ export default function HomePage() {
                 setUserChoseMode(true);
                 setUseMock((m) => !m);
               }}
-              className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${
                 useMock
                   ? "border-violet-400/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25"
                   : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
               }`}
             >
-              {useMock ? "Browser Preview (Offline)" : "Live Backend (:8000)"}
+              <span className="sm:hidden">{useMock ? "Offline" : "Live"}</span>
+              <span className="hidden sm:inline">
+                {useMock ? "Browser Preview (Offline)" : "Live Backend (:8000)"}
+              </span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
+      <main
+        className={cn(
+          "mx-auto max-w-[1680px] px-3 py-4 sm:px-6 sm:py-5",
+          analysis && "pb-24 md:pb-6"
+        )}
+      >
         {errorMsg && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-medium text-rose-200">
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {!analysis ? (
-          <div className="py-6 sm:py-12">
+          <div className="py-2 sm:py-10">
             <UploadHero
               isLoading={isAnalyzing}
               loadingStage={LOADING_STEPS[loadingStepIdx]}
@@ -357,7 +389,7 @@ export default function HomePage() {
             />
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3.5 sm:space-y-4">
             {/* Compact Track Bar */}
             <UploadHero
               compact
@@ -369,11 +401,11 @@ export default function HomePage() {
               onAnalyze={handleAnalyze}
             />
 
-            {/* Mobile Layout Switcher + Quick Top Niches Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0d111b]/80 px-3.5 py-2.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Top Audiențe:
+            {/* Quick Top Niches Horizontal Swipe Strip */}
+            <div className="rounded-2xl border border-white/10 bg-[#0d111b]/80 px-3 py-2 sm:px-3.5 sm:py-2.5">
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+                <span className="mr-1 shrink-0 text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:text-[11px]">
+                  Top:
                 </span>
                 {topQuickChips.map((node) => {
                   const active = node.id === selectedId;
@@ -383,7 +415,7 @@ export default function HomePage() {
                       type="button"
                       onClick={() => handleSelectCommunity(node.id)}
                       className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition",
+                        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition",
                         active
                           ? "border-violet-400/60 bg-violet-500/25 text-white"
                           : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white"
@@ -404,45 +436,12 @@ export default function HomePage() {
                   );
                 })}
               </div>
-
-              <div className="flex items-center gap-1 sm:hidden">
-                {(["studio", "graph", "creator"] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setWorkspaceView(m)}
-                    className={cn(
-                      "rounded-lg px-2.5 py-1 text-[11px] font-semibold capitalize",
-                      workspaceView === m
-                        ? "bg-violet-500/35 text-white"
-                        : "text-slate-400"
-                    )}
-                  >
-                    {m === "graph" ? "Hartă" : m === "creator" ? "9:16" : "Studio"}
-                  </button>
-                ))}
-              </div>
             </div>
 
-            {/* VIEW 1: STUDIO (Balanced, non-rigid, collapsible sidebar) */}
-            {workspaceView === "studio" && (
-              <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
-                {showDnaSidebar && (
-                  <section className="lg:col-span-3">
-                    <SonicDnaPanel
-                      data={analysis}
-                      selectedId={selectedId}
-                      onSelectCommunity={handleSelectCommunity}
-                    />
-                  </section>
-                )}
-
-                <section
-                  className={cn(
-                    "flex flex-col gap-5",
-                    showDnaSidebar ? "lg:col-span-5" : "lg:col-span-7"
-                  )}
-                >
+            {/* MOBILE-OPTIMIZED SINGLE-FOCUS TABBED VIEW (< 768px) */}
+            <div className="space-y-4 md:hidden">
+              {mobileTab === "map" && (
+                <>
                   <ObsidianGraph
                     nodes={analysis.graph_nodes}
                     links={analysis.graph_links}
@@ -450,7 +449,6 @@ export default function HomePage() {
                     onSelectNode={handleSelectCommunity}
                     onOpenAddJury={() => setIsAddJuryOpen(true)}
                   />
-
                   <WaveformPlayer
                     audioUrl={analysis.track.audio_url}
                     communityLabel={selectedNode?.label ?? "Selectează nișă"}
@@ -459,13 +457,30 @@ export default function HomePage() {
                     autoPlaySignal={autoPlaySignal}
                     onHookChange={handleHookChange}
                   />
-                </section>
+                </>
+              )}
 
-                <section
-                  className={cn(
-                    showDnaSidebar ? "lg:col-span-4" : "lg:col-span-5"
-                  )}
-                >
+              {mobileTab === "dna" && (
+                <SonicDnaPanel
+                  data={analysis}
+                  selectedId={selectedId}
+                  onSelectCommunity={(id) => {
+                    handleSelectCommunity(id);
+                    setMobileTab("map");
+                  }}
+                />
+              )}
+
+              {mobileTab === "studio" && (
+                <>
+                  <WaveformPlayer
+                    audioUrl={analysis.track.audio_url}
+                    communityLabel={selectedNode?.label ?? "Selectează nișă"}
+                    hook={selectedHook}
+                    originalHook={originalHooks[selectedId]}
+                    autoPlaySignal={autoPlaySignal}
+                    onHookChange={handleHookChange}
+                  />
                   <ConceptsPanel
                     trackTitle={analysis.track.title}
                     trackBpm={analysis.track.bpm}
@@ -477,85 +492,13 @@ export default function HomePage() {
                     concepts={concepts}
                     conceptsSource={conceptsSource}
                     isLoading={isLoadingConcepts}
+                    forcedTab="director"
                   />
-                </section>
-              </div>
-            )}
+                </>
+              )}
 
-            {/* VIEW 2: FULLSCREEN OBSIDIAN GRAPH MODE */}
-            {workspaceView === "graph" && (
-              <div className="space-y-4">
-                <ObsidianGraph
-                  tall
-                  nodes={analysis.graph_nodes}
-                  links={analysis.graph_links}
-                  selectedId={selectedId}
-                  onSelectNode={handleSelectCommunity}
-                  onOpenAddJury={() => setIsAddJuryOpen(true)}
-                />
-
-                <div className="grid gap-4 lg:grid-cols-12 lg:items-center">
-                  <div className="lg:col-span-9">
-                    <WaveformPlayer
-                      audioUrl={analysis.track.audio_url}
-                      communityLabel={selectedNode?.label ?? "Selectează nișă"}
-                      hook={selectedHook}
-                      originalHook={originalHooks[selectedId]}
-                      autoPlaySignal={autoPlaySignal}
-                      onHookChange={handleHookChange}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#0d111b]/95 p-4 lg:col-span-3">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">
-                      Pasul următor
-                    </p>
-                    <p className="text-sm font-bold text-white">
-                      {selectedNode?.label}
-                    </p>
-                    <p className="text-xs text-slate-400">
-                      Deschide studioul 9:16 ca să editezi scriptul și să vezi preview-ul TikTok.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setWorkspaceView("creator")}
-                      className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 px-3.5 py-2 text-xs font-semibold text-white transition hover:brightness-110"
-                    >
-                      <Smartphone className="h-3.5 w-3.5" />
-                      Deschide Focus 9:16
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* VIEW 3: CREATOR FOCUS (Editable Director Studio + Live 9:16 Side-by-Side) */}
-            {workspaceView === "creator" && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setWorkspaceView("studio")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                    Înapoi la Studio
-                  </button>
-                  <span className="text-xs text-slate-400">
-                    Editează textul în stânga și privește actualizarea live în telefonul 9:16
-                  </span>
-                </div>
-
-                <WaveformPlayer
-                  audioUrl={analysis.track.audio_url}
-                  communityLabel={selectedNode?.label ?? "Selectează nișă"}
-                  hook={selectedHook}
-                  originalHook={originalHooks[selectedId]}
-                  autoPlaySignal={autoPlaySignal}
-                  onHookChange={handleHookChange}
-                />
-
+              {mobileTab === "preview" && (
                 <ConceptsPanel
-                  sideBySide
                   trackTitle={analysis.track.title}
                   trackBpm={analysis.track.bpm}
                   audioUrl={analysis.track.audio_url}
@@ -566,12 +509,196 @@ export default function HomePage() {
                   concepts={concepts}
                   conceptsSource={conceptsSource}
                   isLoading={isLoadingConcepts}
+                  forcedTab="preview"
                 />
-              </div>
-            )}
+              )}
+            </div>
+
+            {/* DESKTOP / TABLET VIEWS (>= 768px) */}
+            <div className="hidden md:block">
+              {/* VIEW 1: STUDIO */}
+              {workspaceView === "studio" && (
+                <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+                  {showDnaSidebar && (
+                    <section className="lg:col-span-3">
+                      <SonicDnaPanel
+                        data={analysis}
+                        selectedId={selectedId}
+                        onSelectCommunity={handleSelectCommunity}
+                      />
+                    </section>
+                  )}
+
+                  <section
+                    className={cn(
+                      "flex flex-col gap-5",
+                      showDnaSidebar ? "lg:col-span-5" : "lg:col-span-7"
+                    )}
+                  >
+                    <ObsidianGraph
+                      nodes={analysis.graph_nodes}
+                      links={analysis.graph_links}
+                      selectedId={selectedId}
+                      onSelectNode={handleSelectCommunity}
+                      onOpenAddJury={() => setIsAddJuryOpen(true)}
+                    />
+
+                    <WaveformPlayer
+                      audioUrl={analysis.track.audio_url}
+                      communityLabel={selectedNode?.label ?? "Selectează nișă"}
+                      hook={selectedHook}
+                      originalHook={originalHooks[selectedId]}
+                      autoPlaySignal={autoPlaySignal}
+                      onHookChange={handleHookChange}
+                    />
+                  </section>
+
+                  <section
+                    className={cn(
+                      showDnaSidebar ? "lg:col-span-4" : "lg:col-span-5"
+                    )}
+                  >
+                    <ConceptsPanel
+                      trackTitle={analysis.track.title}
+                      trackBpm={analysis.track.bpm}
+                      audioUrl={analysis.track.audio_url}
+                      videoUrl={analysis.track.video_url}
+                      communityLabel={selectedNode?.label ?? "Micro-comunitate"}
+                      communityScore={selectedNode?.score}
+                      hook={selectedHook}
+                      concepts={concepts}
+                      conceptsSource={conceptsSource}
+                      isLoading={isLoadingConcepts}
+                    />
+                  </section>
+                </div>
+              )}
+
+              {/* VIEW 2: FULLSCREEN OBSIDIAN GRAPH MODE */}
+              {workspaceView === "graph" && (
+                <div className="space-y-4">
+                  <ObsidianGraph
+                    tall
+                    nodes={analysis.graph_nodes}
+                    links={analysis.graph_links}
+                    selectedId={selectedId}
+                    onSelectNode={handleSelectCommunity}
+                    onOpenAddJury={() => setIsAddJuryOpen(true)}
+                  />
+
+                  <div className="grid gap-4 lg:grid-cols-12 lg:items-center">
+                    <div className="lg:col-span-9">
+                      <WaveformPlayer
+                        audioUrl={analysis.track.audio_url}
+                        communityLabel={selectedNode?.label ?? "Selectează nișă"}
+                        hook={selectedHook}
+                        originalHook={originalHooks[selectedId]}
+                        autoPlaySignal={autoPlaySignal}
+                        onHookChange={handleHookChange}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#0d111b]/95 p-4 lg:col-span-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+                        Pasul următor
+                      </p>
+                      <p className="text-sm font-bold text-white">
+                        {selectedNode?.label}
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        Deschide studioul 9:16 ca să editezi scriptul și să vezi preview-ul TikTok.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setWorkspaceView("creator")}
+                        className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 px-3.5 py-2 text-xs font-semibold text-white transition hover:brightness-110"
+                      >
+                        <Smartphone className="h-3.5 w-3.5" />
+                        Deschide Focus 9:16
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW 3: CREATOR FOCUS */}
+              {workspaceView === "creator" && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setWorkspaceView("studio")}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      Înapoi la Studio
+                    </button>
+                    <span className="text-xs text-slate-400">
+                      Editează textul în stânga și privește actualizarea live în telefonul 9:16
+                    </span>
+                  </div>
+
+                  <WaveformPlayer
+                    audioUrl={analysis.track.audio_url}
+                    communityLabel={selectedNode?.label ?? "Selectează nișă"}
+                    hook={selectedHook}
+                    originalHook={originalHooks[selectedId]}
+                    autoPlaySignal={autoPlaySignal}
+                    onHookChange={handleHookChange}
+                  />
+
+                  <ConceptsPanel
+                    sideBySide
+                    trackTitle={analysis.track.title}
+                    trackBpm={analysis.track.bpm}
+                    audioUrl={analysis.track.audio_url}
+                    videoUrl={analysis.track.video_url}
+                    communityLabel={selectedNode?.label ?? "Micro-comunitate"}
+                    communityScore={selectedNode?.score}
+                    hook={selectedHook}
+                    concepts={concepts}
+                    conceptsSource={conceptsSource}
+                    isLoading={isLoadingConcepts}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         )}
       </main>
+
+      {/* Mobile Native-Style Sticky Bottom Navigation Bar */}
+      {analysis && (
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0e17]/95 px-2 py-2 backdrop-blur-xl md:hidden">
+          <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+            {(
+              [
+                ["map", "Hartă & Hook", Network],
+                ["dna", "ADN & Nișe", Activity],
+                ["studio", "Regie", AudioLines],
+                ["preview", "9:16", Smartphone],
+              ] as const
+            ).map(([tab, label, Icon]) => {
+              const active = mobileTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setMobileTab(tab)}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold transition",
+                    active
+                      ? "bg-gradient-to-t from-violet-500/30 to-cyan-500/20 text-white ring-1 ring-violet-400/40"
+                      : "text-slate-400 active:bg-white/5"
+                  )}
+                >
+                  <Icon className={cn("h-4 w-4", active && "text-cyan-300")} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       <AddJuryModal
         isOpen={isAddJuryOpen}
