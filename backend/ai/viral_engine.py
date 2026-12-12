@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -23,18 +24,19 @@ COMMUNITIES_PATH = ROOT_DIR / "shared" / "communities.json"
 
 load_dotenv(BACKEND_DIR / ".env")
 
-_PRIMARY_TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash-lite").strip()
+_PRIMARY_TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash").strip()
 TEXT_MODEL_CANDIDATES: tuple[str, ...] = tuple(
     dict.fromkeys(
         [
             _PRIMARY_TEXT_MODEL,
-            "gemini-3.5-flash-lite",
             "gemini-3.5-flash",
             "gemini-3.1-flash-lite",
             "gemini-3.6-flash",
+            "gemini-3.5-flash-lite",
         ]
     )
 )
+_CONCEPTS_CACHE: dict[tuple[str, str, int, int], list[dict[str, Any]]] = {}
 
 _JUNK_DOMAINS_RE = re.compile(
     r"\b(?:www\.)?(?:vidssave|y2mate|ssyoutube|savefrom|snaptik|ssstik|ytmp3|yt1s|cobalt)\.[a-z]{2,6}\b",
@@ -104,7 +106,13 @@ def _get_genai_client() -> genai.Client | None:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
-    return genai.Client(api_key=api_key)
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            retry_options=types.HttpRetryOptions(attempts=1),
+            timeout=11000,
+        ),
+    )
 
 
 def _build_prompt(
@@ -310,6 +318,10 @@ def generate_viral_concepts(
 ) -> list[dict[str, Any]]:
     """Generate 3 structured TikTok/Reels concepts using Gemini with multi-model fallback."""
     cleaned_title = clean_track_title(track_title)
+    cache_key = (cleaned_title, community_id, int(hook_start), int(hook_end))
+    if cache_key in _CONCEPTS_CACHE:
+        return _CONCEPTS_CACHE[cache_key]
+
     client = _get_genai_client()
     if client is None:
         logger.warning("GEMINI_API_KEY missing; returning fallback viral concepts.")
@@ -325,31 +337,50 @@ def generate_viral_concepts(
         hook_reason=hook_reason,
     )
 
+    race_models = TEXT_MODEL_CANDIDATES[:2]
     last_exc: Exception | None = None
-    for model_name in TEXT_MODEL_CANDIDATES:
-        try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=ViralConceptsPayload,
-                    temperature=0.85,
-                ),
-            )
-            parsed = ViralConceptsPayload.model_validate_json(response.text)
-            concepts: list[dict[str, Any]] = []
-            for idx, concept in enumerate(parsed.concepts, start=1):
-                item = concept.model_dump()
-                item["id"] = f"concept-{idx}"
-                for f_idx, frame in enumerate(item["storyboard_frames"], start=1):
-                    frame["frame"] = f_idx
-                concepts.append(item)
-            logger.info("Generated viral concepts with model=%s for track=%s", model_name, cleaned_title)
-            return concepts
-        except Exception as exc:
-            last_exc = exc
-            logger.warning("Model %s failed (%s); trying next candidate.", model_name, exc)
 
-    logger.error("All Gemini text models failed, using fallback. Last error: %s", last_exc)
+    def _call_model(model_name: str) -> tuple[str, list[dict[str, Any]]]:
+        response = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=ViralConceptsPayload,
+                temperature=0.85,
+            ),
+        )
+        parsed = ViralConceptsPayload.model_validate_json(response.text)
+        concepts: list[dict[str, Any]] = []
+        for idx, concept in enumerate(parsed.concepts, start=1):
+            item = concept.model_dump()
+            item["id"] = f"concept-{idx}"
+            for f_idx, frame in enumerate(item["storyboard_frames"], start=1):
+                frame["frame"] = f_idx
+            concepts.append(item)
+        return model_name, concepts
+
+    executor = ThreadPoolExecutor(max_workers=len(race_models))
+    futures = [executor.submit(_call_model, m) for m in race_models]
+    try:
+        for future in as_completed(futures, timeout=12):
+            try:
+                winner_model, concepts = future.result()
+                _CONCEPTS_CACHE[cache_key] = concepts
+                logger.info(
+                    "Generated viral concepts with model=%s for track=%s",
+                    winner_model,
+                    cleaned_title,
+                )
+                return concepts
+            except Exception as exc:
+                last_exc = exc
+                logger.warning("Model call failed (%s)", exc)
+    except Exception as exc:
+        last_exc = exc
+        logger.warning("Model race timed out (%s)", exc)
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
+
+    logger.error("Gemini models unavailable/timed out, using fallback. Last error: %s", last_exc)
     return _fallback_concepts(cleaned_title, community_id, community_label, hook_start, hook_end)

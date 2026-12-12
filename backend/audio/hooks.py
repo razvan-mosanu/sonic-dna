@@ -261,6 +261,24 @@ def _describe_hook(
     )
 
 
+def _find_lrc_snippet(
+    lrc_lines: List[Tuple[int, str]],
+    start_sec: int,
+    end_sec: int,
+    max_len: int = 54,
+) -> str:
+    """Return the first timestamped LRC lyric line overlapping [start_sec, end_sec], if any."""
+    if not lrc_lines:
+        return ""
+    for ts, line in lrc_lines:
+        if start_sec - 1 <= ts <= max(start_sec, end_sec - 2):
+            trimmed = line.strip()
+            if len(trimmed) > max_len:
+                trimmed = trimmed[: max_len - 1].rstrip() + "…"
+            return trimmed
+    return ""
+
+
 def select_hooks_by_community(
     analysis: AudioAnalysis,
     community_targets: Mapping[str, SonicDNA],
@@ -306,6 +324,9 @@ def select_hooks_by_community(
         section_label, reason = _describe_hook(
             best_win, snapped_start, target_dna, analysis.bpm
         )
+        lyric_snippet = _find_lrc_snippet(analysis.lrc_lines, int(snapped_start), int(end_sec))
+        if lyric_snippet:
+            reason = f'{reason} · „{lyric_snippet}”'
         hooks[cid] = HookSegment(
             start_sec=int(snapped_start),
             end_sec=int(end_sec),

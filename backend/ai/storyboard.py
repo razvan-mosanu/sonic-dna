@@ -25,6 +25,7 @@ load_dotenv(BACKEND_DIR / ".env")
 
 DEFAULT_IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-lite-image")
 _IMAGE_API_QUOTA_EXHAUSTED = False
+_IMAGE_API_PROBED = False
 
 
 def _ensure_dir() -> None:
@@ -98,7 +99,7 @@ def _generate_single_image(
     frame_idx: int,
     description: str,
 ) -> None:
-    global _IMAGE_API_QUOTA_EXHAUSTED
+    global _IMAGE_API_QUOTA_EXHAUSTED, _IMAGE_API_PROBED
     if output_path.exists() and output_path.stat().st_size > 0:
         return
 
@@ -108,7 +109,14 @@ def _generate_single_image(
         return
 
     try:
-        client = genai.Client(api_key=api_key)
+        _IMAGE_API_PROBED = True
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                retry_options=types.HttpRetryOptions(attempts=1),
+                timeout=10000,
+            ),
+        )
         response = client.models.generate_content(
             model=DEFAULT_IMAGE_MODEL,
             contents=f"Vertical 9:16 TikTok storyboard frame, cinematic photography, no text or watermarks: {prompt}",
@@ -174,6 +182,13 @@ def attach_storyboard_images(
             }
         )
 
+    if tasks and not _IMAGE_API_PROBED:
+        first_prompt, first_out, first_c, first_f, first_desc = tasks[0]
+        _generate_single_image(first_prompt, first_out, community_label, first_c, first_f, first_desc)
+        remaining_tasks = tasks[1:]
+    else:
+        remaining_tasks = tasks
+
     with ThreadPoolExecutor(max_workers=6) as executor:
         futures = [
             executor.submit(
@@ -185,7 +200,7 @@ def attach_storyboard_images(
                 f_idx,
                 desc,
             )
-            for prompt, out_path, c_idx, f_idx, desc in tasks
+            for prompt, out_path, c_idx, f_idx, desc in remaining_tasks
         ]
         for future in futures:
             future.result()
