@@ -8,7 +8,7 @@ from typing import Optional
 import numpy as np
 from PIL import Image
 
-from backend.audio.extractor import _find_ffmpeg
+from backend.audio.extractor import find_ffmpeg
 
 
 def extract_video_visual_mood(video_path: Path) -> Optional[str]:
@@ -18,14 +18,16 @@ def extract_video_visual_mood(video_path: Path) -> Optional[str]:
 
     with tempfile.TemporaryDirectory() as tmpdir:
         out_pattern = str(Path(tmpdir) / "frame_%02d.jpg")
-        # Extract up to 5 low-res frames evenly across the first 45s (very fast)
+        # Cap decode to first 24s at 1 frame / 4s (fast even on long clips, works on short ones)
         cmd = [
-            _find_ffmpeg(),
+            find_ffmpeg(),
             "-y",
+            "-t",
+            "24",
             "-i",
             str(video_path),
             "-vf",
-            "fps=1/8,scale=160:-2",
+            "fps=1/4,scale=160:-2",
             "-frames:v",
             "5",
             "-q:v",

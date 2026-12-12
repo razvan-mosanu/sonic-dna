@@ -135,7 +135,8 @@ def _norm(value: float, low: float, high: float) -> float:
     return float(np.clip((value - low) / (high - low), 0.0, 1.0))
 
 
-def _find_ffmpeg() -> str:
+def find_ffmpeg() -> str:
+    """Locate a working ffmpeg executable across PATH, WinGet, LocalAppData, and imageio."""
     found = shutil.which("ffmpeg")
     if found:
         return found
@@ -143,7 +144,15 @@ def _find_ffmpeg() -> str:
     if winget_root.exists():
         for match in winget_root.glob("Gyan.FFmpeg*/**/bin/ffmpeg.exe"):
             return str(match)
-    return "ffmpeg"
+    local_bin = Path.home() / "AppData" / "Local" / "ffmpeg" / "bin" / "ffmpeg.exe"
+    if local_bin.exists():
+        return str(local_bin)
+    try:
+        import imageio_ffmpeg  # type: ignore
+
+        return str(imageio_ffmpeg.get_ffmpeg_exe())
+    except Exception:
+        return "ffmpeg"
 
 
 def load_audio(file_path: Path, sr: int = SAMPLE_RATE) -> Tuple[np.ndarray, int]:
@@ -160,7 +169,7 @@ def load_audio(file_path: Path, sr: int = SAMPLE_RATE) -> Tuple[np.ndarray, int]
 
     try:
         cmd = [
-            _find_ffmpeg(),
+            find_ffmpeg(),
             "-y",
             "-i",
             str(file_path),
