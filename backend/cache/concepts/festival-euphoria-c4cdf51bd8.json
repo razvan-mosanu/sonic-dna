@@ -1,0 +1,149 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Festival Euphoria POV",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 95,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#facc15",
+      "#1e1b4b",
+      "#ffffff"
+    ],
+    "audio_cue": "Cut pe primul beat al refrenului când mâinile se ridică.",
+    "hook_overlay": "Momentul ăla când piesa asta lovește la ora 3 dimineața",
+    "script": "Sec 0-3: Prim plan pe tine zâmbind în mulțime. Sec 3-8: Telefonul se ridică spre scena luminată și artificii. Sec 8-15: Filmare haotică, plină de energie, dansând cu prietenii în luminile stroboscopice.",
+    "caption": "Nu există sentiment mai liber decât ăsta. 🌌✨",
+    "hashtags": [
+      "#halo0300",
+      "#technoenergy",
+      "#festivalvibes",
+      "#summernights"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Close-up pe fața entuziasmată a unei persoane în mijlocul unei mulțimi dansând.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Lumini colorate intermitente",
+        "image_prompt": "Close-up portrait of a young person dancing at a music festival, ecstatic expression, glowing stage lights in background, cinematic, 8k."
+      },
+      {
+        "frame": 2,
+        "description": "Camera se ridică brusc spre cer surprinzând laserele verzi și galbene ale scenei.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Tilt Up",
+        "lighting": "Flash-uri intense stroboscopice",
+        "image_prompt": "View of a massive festival stage with bright yellow and blue spotlights piercing through smoke, vibrant atmosphere, cinematic wide shot."
+      },
+      {
+        "frame": 3,
+        "description": "Imagine tremurată, plină de energie, cu oameni sărind pe ritmul muzicii.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Handheld Shake",
+        "lighting": "Contre-jour intens",
+        "image_prompt": "Dynamic shot of crowd jumping at a techno festival, silhouettes against strong stage lights, confetti in the air, energetic motion blur."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Beat-Drop Transition",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 92,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#000000",
+      "#facc15",
+      "#3b0764"
+    ],
+    "audio_cue": "Tranziție rapidă între două locații pe drop-ul de 132 BPM.",
+    "hook_overlay": "Așteaptă schimbarea de ritm, schimbă totul.",
+    "script": "Sec 0-3: Cadru static într-o cameră întunecată, aproape de ecran. Sec 3-4: Tranziție rapidă (whip pan). Sec 4-15: Explozie de culoare, cadre rapide cu mulțimi, confetti și dans frenetic.",
+    "caption": "Schimbă vibe-ul instant. ⚡🔥",
+    "hashtags": [
+      "#beatdrop",
+      "#electronicmusic",
+      "#transition",
+      "#festivaledit"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stă singur într-o cameră întunecată, privind fix spre obiectiv.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Portrait",
+        "lighting": "Umbre nocturne dramatice",
+        "image_prompt": "Portrait of an artist in a dark room, single yellow spotlight, moody lighting, cinematic film grain."
+      },
+      {
+        "frame": 2,
+        "description": "Mișcare rapidă de cameră laterală care estompează mediul înconjurător.",
+        "timestamp_cue": "0:03–0:04",
+        "camera_move": "Fast Whip Pan",
+        "lighting": "Lumină difuză rapidă",
+        "image_prompt": "Motion blur transition shot, abstract light trails, fast camera movement, cinematic motion."
+      },
+      {
+        "frame": 3,
+        "description": "Cadru wide cu o mulțime imensă la un festival sub lumini galbene vibrante.",
+        "timestamp_cue": "0:04–0:15",
+        "camera_move": "0.5x Wide Cut",
+        "lighting": "Neon și artificii",
+        "image_prompt": "Wide angle shot of a massive festival crowd cheering, yellow stage lighting, pyrotechnics, euphoric mood, cinematic cinematography."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Raw Artist Moment",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#facc15",
+      "#27272a",
+      "#52525b"
+    ],
+    "audio_cue": "Artistul se sincronizează cu versurile în cadru intim.",
+    "hook_overlay": "Echipa mea mi-a zis să nu postez asta, dar...",
+    "script": "Sec 0-5: Artistul în mașină, privind pe geam, lumini de oraș reflectate. Sec 5-10: Sincronizare pe versurile piesei. Sec 10-15: Privire directă spre cameră, zâmbet subtil.",
+    "caption": "Moment de respiro înainte de nebunie. 🌃",
+    "hashtags": [
+      "#artistlife",
+      "#halo0300",
+      "#studiomode",
+      "#behindthescenes"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul pe bancheta din spate a mașinii, lumini urbane trecând pe lângă chip.",
+        "timestamp_cue": "0:00–0:05",
+        "camera_move": "Slow Pan",
+        "lighting": "Lumini urbane nocturne",
+        "image_prompt": "Artist sitting in the backseat of a car at night, city lights passing through the window, moody, reflection on glass, cinematic lighting."
+      },
+      {
+        "frame": 2,
+        "description": "Prim plan pe artist în timp ce cântă refrenul, vocea vibrând pe sunet.",
+        "timestamp_cue": "0:05–0:10",
+        "camera_move": "Static Close-Up",
+        "lighting": "Lumină caldă artificială",
+        "image_prompt": "Close-up of an artist singing, intimate and raw, soft warm light, deep shadows, cinematic style."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul se uită spre cameră, zâmbește ușor, decorul devine blurat.",
+        "timestamp_cue": "0:10–0:15",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Contrast puternic",
+        "image_prompt": "Artist looking into the camera with a subtle smile, blurred background, moody lighting, cinematic, 8k resolution."
+      }
+    ]
+  }
+]

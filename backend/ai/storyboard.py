@@ -53,6 +53,10 @@ _COMMUNITY_PHOTO_SETS: dict[str, tuple[str, str, str]] = {
     "couple-edits": ("rooftop-sunset.jpg", "heartbreak-rain.jpg", "late-night-car.jpg"),
     "gaming-montage": ("street-trap-bass.jpg", "festival-rave-drop.jpg", "late-night-car.jpg"),
     "indie-art-house": ("heartbreak-rain.jpg", "rooftop-sunset.jpg", "studio-session.jpg"),
+    "acoustic-unplugged": ("studio-session.jpg", "heartbreak-rain.jpg", "rooftop-sunset.jpg"),
+    "lofi-study": ("studio-session.jpg", "late-night-car.jpg", "heartbreak-rain.jpg"),
+    "alt-rock-rebel": ("street-trap-bass.jpg", "studio-session.jpg", "festival-rave-drop.jpg"),
+    "afro-summer-groove": ("rooftop-sunset.jpg", "festival-rave-drop.jpg", "studio-session.jpg"),
 }
 _DEFAULT_PHOTO_SET: tuple[str, str, str] = (
     "studio-session.jpg",

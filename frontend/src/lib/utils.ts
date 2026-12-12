@@ -29,6 +29,10 @@ const COMMUNITY_COLORS: Record<string, string> = {
   "couple-edits": "#f472b6",
   "gaming-montage": "#22d3ee",
   "indie-art-house": "#94a3b8",
+  "acoustic-unplugged": "#f59e0b",
+  "lofi-study": "#818cf8",
+  "alt-rock-rebel": "#f97316",
+  "afro-summer-groove": "#10b981",
 };
 
 export function getNodeColor(id: string, type: NodeType): string {
