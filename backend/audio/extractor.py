@@ -305,8 +305,8 @@ def extract_audio_features(
     onset_peak = float(np.percentile(onset_env, 95))
     centroid_mean = float(np.mean(centroid))
     rolloff_mean = float(np.mean(rolloff))
-    flatness_mean = float(np.mean(flatness))
-    zcr_mean = float(np.mean(zcr))
+    flatness_median = float(np.median(flatness))
+    zcr_median = float(np.median(zcr))
     low_mean = float(np.mean(low_energy))
     mid_mean = float(np.mean(mid_energy))
     high_mean = float(np.mean(high_energy))
@@ -318,11 +318,11 @@ def extract_audio_features(
     onset_punch = _norm(onset_peak, 2.0, 7.5)
     bright_norm = _norm(centroid_mean, 750.0, 2900.0)
     air_norm = _norm(rolloff_mean, 1500.0, 5800.0)
-    grit_norm = _norm(flatness_mean, 0.002, 0.05)
-    zcr_norm = _norm(zcr_mean, 0.03, 0.13)
+    grit_norm = _norm(flatness_median, 0.001, 0.020)
+    zcr_norm = _norm(zcr_median, 0.025, 0.125)
     bass_norm = _norm(low_mean, 0.06, 0.44)
     warm_mid_norm = _norm(mid_mean, 0.30, 0.80)
-    perc_norm = _norm(perc_ratio, 0.14, 0.48)
+    perc_norm = _norm(perc_ratio, 0.14, 0.54)
     minor_affinity = _estimate_minor_affinity(chroma)
     major_affinity = 1.0 - minor_affinity
     danceability = _estimate_danceability(onset_env, sr, HOP_LENGTH, perc_norm, onset_norm)
@@ -376,8 +376,8 @@ def extract_audio_features(
             + 0.26 * grit_norm
             + 0.16 * onset_punch
             + 0.20 * zcr_norm,
-            gain=1.38,
-            center=0.45,
+            gain=1.12,
+            center=0.46,
         ),
         "euphoria": _contrast(
             0.24 * danceability
