@@ -10,6 +10,8 @@ import {
   Award,
   Hash,
   SlidersHorizontal,
+  Sparkles,
+  CircleDot,
 } from "lucide-react";
 import type { GraphLink, GraphNode } from "@/types/sonic";
 import { cn, getNodeColor } from "@/lib/utils";
@@ -68,6 +70,7 @@ export function ObsidianGraph({
   const [threshold, setThreshold] = useState<number>(72);
   const [showTags, setShowTags] = useState<boolean>(false);
   const [showJury, setShowJury] = useState<boolean>(true);
+  const [layoutMode, setLayoutMode] = useState<"force" | "rings">("force");
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -78,9 +81,11 @@ export function ObsidianGraph({
   const hoveredIdRef = useRef<string | null>(null);
   const selectedIdRef = useRef<string>(selectedId);
   const thresholdRef = useRef<number>(threshold);
+  const layoutModeRef = useRef<"force" | "rings">(layoutMode);
 
   selectedIdRef.current = selectedId;
   thresholdRef.current = threshold;
+  layoutModeRef.current = layoutMode;
 
   const totalCommunities = useMemo(
     () => nodes.filter((n) => n.type === "community").length,
@@ -180,10 +185,10 @@ export function ObsidianGraph({
 
         simNodes.push({
           ...n,
-          px: prev ? prev.px : tx * 0.88,
-          py: prev ? prev.py : ty * 0.88,
-          vx: prev ? prev.vx * 0.25 : 0,
-          vy: prev ? prev.vy * 0.25 : 0,
+          px: prev ? prev.px : tx * 0.42 + (Math.cos(angle * 3.1) * 18),
+          py: prev ? prev.py : ty * 0.42 + (Math.sin(angle * 2.7) * 18),
+          vx: prev ? prev.vx * 0.3 : Math.cos(angle) * 2.2,
+          vy: prev ? prev.vy * 0.3 : Math.sin(angle) * 2.2,
           targetX: tx,
           targetY: ty,
           radius,
@@ -249,6 +254,28 @@ export function ObsidianGraph({
 
   const resetView = () => {
     cameraRef.current = { x: 0, y: 0, zoom: 1.0 };
+  };
+
+  const untangleGraph = () => {
+    setLayoutMode("force");
+    cameraRef.current = { x: 0, y: 0, zoom: 1.0 };
+    const list = simNodesRef.current;
+    list.forEach((n, idx) => {
+      if (n.type === "track") {
+        n.px = 0;
+        n.py = 0;
+        n.vx = 0;
+        n.vy = 0;
+        return;
+      }
+      // Gentle radial scramble so the spring-electrical physics visibly untangles cleanly
+      const angle = (idx / Math.max(1, list.length)) * Math.PI * 2 + Math.random() * 0.6;
+      const dist = 48 + Math.random() * 65;
+      n.px = Math.cos(angle) * dist;
+      n.py = Math.sin(angle) * dist;
+      n.vx = Math.cos(angle) * 3.5;
+      n.vy = Math.sin(angle) * 3.5;
+    });
   };
 
   const adjustZoom = (factor: number) => {
@@ -322,7 +349,7 @@ export function ObsidianGraph({
       lastPan = pt;
       didMove = false;
       const hit = findNodeAt(pt.x, pt.y);
-      if (hit && hit.type !== "track") {
+      if (hit && (layoutModeRef.current === "force" || hit.type !== "track")) {
         draggedNode = hit;
         canvas.setPointerCapture(e.pointerId);
       } else {
@@ -357,7 +384,10 @@ export function ObsidianGraph({
 
       const hit = findNodeAt(pt.x, pt.y);
       hoveredIdRef.current = hit ? hit.id : null;
-      canvas.style.cursor = hit && hit.type !== "track" ? "pointer" : "grab";
+      canvas.style.cursor =
+        hit && (hit.type !== "track" || layoutModeRef.current === "force")
+          ? "pointer"
+          : "grab";
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -395,40 +425,146 @@ export function ObsidianGraph({
       const sNodes = simNodesRef.current;
       const sLinks = simLinksRef.current;
 
-      // Smooth spring attraction toward clean ring anchors + soft anti-overlap repulsion
-      for (let i = 0; i < sNodes.length; i++) {
-        const a = sNodes[i];
-        if (a === draggedNode) continue;
+      const isForceMode = layoutModeRef.current === "force";
 
-        const springK = a.type === "track" ? 0.14 : 0.048;
-        a.vx += (a.targetX - a.px) * springK;
-        a.vy += (a.targetY - a.py) * springK;
-
-        for (let j = i + 1; j < sNodes.length; j++) {
-          const b = sNodes[j];
-          const dx = b.px - a.px;
-          const dy = b.py - a.py;
-          const dist = Math.hypot(dx, dy) || 1;
-          const minGap = 72; // keeps floating pill labels well separated!
-          if (dist < minGap) {
-            const push = (minGap - dist) * 0.028;
+      if (isForceMode) {
+        // CS Academy-style spring-electrical force simulation:
+        // 1. All-pairs Coulomb repulsion + soft label anti-overlap barrier (auto-untangles!)
+        for (let i = 0; i < sNodes.length; i++) {
+          const a = sNodes[i];
+          for (let j = i + 1; j < sNodes.length; j++) {
+            const b = sNodes[j];
+            let dx = b.px - a.px;
+            let dy = b.py - a.py;
+            let distSq = dx * dx + dy * dy;
+            if (distSq < 1) {
+              dx = Math.cos(i * 2.1 + j) * 1.5;
+              dy = Math.sin(i * 2.1 + j) * 1.5;
+              distSq = dx * dx + dy * dy;
+            }
+            const dist = Math.sqrt(distSq);
             const nx = dx / dist;
             const ny = dy / dist;
-            if (a.type !== "track" && a !== draggedNode) {
-              a.vx -= nx * push;
-              a.vy -= ny * push;
+
+            // Electrical repulsion F = k / d^2
+            const repelK = a.type === "tag" || b.type === "tag" ? 2800 : 6200;
+            let force = Math.min(8.5, repelK / Math.max(distSq, 140));
+
+            // Extra close-range label clearance push
+            const minGap = a.type === "tag" || b.type === "tag" ? 62 : 84;
+            if (dist < minGap) {
+              force += (minGap - dist) * 0.045;
             }
-            if (b.type !== "track" && b !== draggedNode) {
-              b.vx += nx * push;
-              b.vy += ny * push;
+
+            if (a !== draggedNode) {
+              const massA = a.type === "track" ? 0.35 : 1.0;
+              a.vx -= nx * force * massA;
+              a.vy -= ny * force * massA;
+            }
+            if (b !== draggedNode) {
+              const massB = b.type === "track" ? 0.35 : 1.0;
+              b.vx += nx * force * massB;
+              b.vy += ny * force * massB;
             }
           }
         }
 
-        a.vx *= 0.8;
-        a.vy *= 0.8;
-        a.px += a.vx;
-        a.py += a.vy;
+        // 2. Hooke's Law weighted spring edges (stronger compatibility = stronger, tighter spring!)
+        for (const l of sLinks) {
+          const a = l.source;
+          const b = l.target;
+          const dx = b.px - a.px;
+          const dy = b.py - a.py;
+          const dist = Math.hypot(dx, dy) || 1;
+          const nx = dx / dist;
+          const ny = dy / dist;
+
+          const w = Math.max(0.3, Math.min(0.99, l.weight));
+          let restLen = 140;
+          let stiffness = 0.018;
+
+          if (l.kind === "primary") {
+            // High score (95%) -> tight short spring (~100px) with strong pull
+            // Lower score (55%) -> longer, looser spring (~215px)
+            restLen = 90 + (1 - w) * 265;
+            stiffness = 0.012 + w * w * 0.042;
+          } else if (l.kind === "affinity") {
+            restLen = 110 + (1 - w) * 90;
+            stiffness = 0.008 + w * 0.016;
+          } else {
+            restLen = 138;
+            stiffness = 0.012;
+          }
+
+          const displacement = dist - restLen;
+          const springForce = Math.max(-7.5, Math.min(7.5, displacement * stiffness));
+
+          if (a !== draggedNode) {
+            const pullA = a.type === "track" ? 0.22 : 1.0;
+            a.vx += nx * springForce * pullA;
+            a.vy += ny * springForce * pullA;
+          }
+          if (b !== draggedNode) {
+            const pullB = b.type === "track" ? 0.22 : 1.0;
+            b.vx -= nx * springForce * pullB;
+            b.vy -= ny * springForce * pullB;
+          }
+        }
+
+        // 3. Gentle centering gravity + smooth damping + velocity cap
+        for (const n of sNodes) {
+          if (n === draggedNode) continue;
+          const gravity = n.type === "track" ? 0.032 : 0.0028;
+          n.vx += -n.px * gravity;
+          n.vy += -n.py * gravity;
+
+          n.vx *= 0.84;
+          n.vy *= 0.84;
+
+          const speed = Math.hypot(n.vx, n.vy);
+          if (speed > 15) {
+            n.vx = (n.vx / speed) * 15;
+            n.vy = (n.vy / speed) * 15;
+          }
+          n.px += n.vx;
+          n.py += n.vy;
+        }
+      } else {
+        // Concentric Obsidian Resonance Rings mode
+        for (let i = 0; i < sNodes.length; i++) {
+          const a = sNodes[i];
+          if (a === draggedNode) continue;
+
+          const springK = a.type === "track" ? 0.14 : 0.048;
+          a.vx += (a.targetX - a.px) * springK;
+          a.vy += (a.targetY - a.py) * springK;
+
+          for (let j = i + 1; j < sNodes.length; j++) {
+            const b = sNodes[j];
+            const dx = b.px - a.px;
+            const dy = b.py - a.py;
+            const dist = Math.hypot(dx, dy) || 1;
+            const minGap = 72;
+            if (dist < minGap) {
+              const push = (minGap - dist) * 0.028;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              if (a.type !== "track" && a !== draggedNode) {
+                a.vx -= nx * push;
+                a.vy -= ny * push;
+              }
+              if (b.type !== "track" && b !== draggedNode) {
+                b.vx += nx * push;
+                b.vy += ny * push;
+              }
+            }
+          }
+
+          a.vx *= 0.8;
+          a.vy *= 0.8;
+          a.px += a.vx;
+          a.py += a.vy;
+        }
       }
 
       // Focus neighborhood (Obsidian highlight/dim)
@@ -469,75 +605,117 @@ export function ObsidianGraph({
       ctx.scale(scale, scale);
       ctx.translate(cam.x, cam.y);
 
-      // Draw crisp concentric Obsidian Resonance Rings
+      // Draw concentric Resonance Rings (full in Rings mode, subtle backdrop guide in Force mode)
+      const ringAlpha = isForceMode ? 0.45 : 1.0;
       const rings: Array<{ r: number; label: string; stroke: string }> = [
-        { r: 108, label: "≥ 85% HERO MATCH", stroke: "rgba(52, 211, 153, 0.20)" },
-        { r: 182, label: "≥ 70% STRONG FIT", stroke: "rgba(168, 85, 247, 0.16)" },
+        { r: 108, label: "≥ 85% HERO MATCH", stroke: `rgba(52, 211, 153, ${0.20 * ringAlpha})` },
+        { r: 182, label: "≥ 70% STRONG FIT", stroke: `rgba(168, 85, 247, ${0.16 * ringAlpha})` },
       ];
       if (thresholdRef.current < 70) {
         rings.push({
           r: 248,
           label: "< 70% EXPLORE",
-          stroke: "rgba(148, 163, 184, 0.12)",
+          stroke: `rgba(148, 163, 184, ${0.12 * ringAlpha})`,
         });
       }
 
       for (const ring of rings) {
         ctx.save();
         ctx.beginPath();
-        ctx.ellipse(0, 0, ring.r, ring.r * 0.86, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, ring.r, isForceMode ? ring.r : ring.r * 0.86, 0, 0, Math.PI * 2);
         ctx.setLineDash([4, 6]);
         ctx.strokeStyle = ring.stroke;
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        ctx.setLineDash([]);
-        ctx.font = "600 8.5px Inter, system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillStyle = "rgba(148, 163, 184, 0.42)";
-        ctx.fillText(ring.label, 0, -ring.r * 0.86 - 5);
+        if (!isForceMode) {
+          ctx.setLineDash([]);
+          ctx.font = "600 8.5px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "rgba(148, 163, 184, 0.42)";
+          ctx.fillText(ring.label, 0, -ring.r * 0.86 - 5);
+        }
         ctx.restore();
       }
 
-      // Draw clean links
+      // Draw weighted spring edges (thickness & glow directly reflect edge pull strength)
       for (const l of sLinks) {
         const isPrimaryFocus =
           focusId && (l.source.id === focusId || l.target.id === focusId);
+        const isDraggedEdge =
+          draggedNode && (l.source === draggedNode || l.target === draggedNode);
+        const w = Math.max(0.25, Math.min(1, l.weight));
+        const baseWidth =
+          l.kind === "primary"
+            ? 0.9 + Math.pow(w, 2.2) * 2.4
+            : l.kind === "affinity"
+            ? 0.7 + w * 0.9
+            : 0.75;
 
         ctx.beginPath();
         ctx.moveTo(l.source.px, l.source.py);
         ctx.lineTo(l.target.px, l.target.py);
 
-        if (isPrimaryFocus) {
+        if (isDraggedEdge) {
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.92)";
+          ctx.lineWidth = baseWidth + 0.9;
+        } else if (isPrimaryFocus) {
           ctx.strokeStyle =
             l.kind === "tag"
-              ? "rgba(148, 163, 184, 0.45)"
-              : "rgba(168, 85, 247, 0.82)";
-          ctx.lineWidth = l.kind === "primary" ? 2.1 : 1.3;
+              ? "rgba(148, 163, 184, 0.48)"
+              : w >= 0.85
+              ? "rgba(52, 211, 153, 0.88)"
+              : "rgba(168, 85, 247, 0.84)";
+          ctx.lineWidth = baseWidth + 0.7;
         } else if (focusId) {
           ctx.strokeStyle =
             l.kind === "primary"
-              ? "rgba(148, 163, 184, 0.13)"
+              ? `rgba(148, 163, 184, ${0.10 + w * 0.14})`
               : "rgba(148, 163, 184, 0.06)";
-          ctx.lineWidth = 0.85;
+          ctx.lineWidth = Math.max(0.75, baseWidth * 0.7);
         } else {
           ctx.strokeStyle =
             l.kind === "primary"
-              ? "rgba(148, 163, 184, 0.25)"
-              : "rgba(148, 163, 184, 0.11)";
-          ctx.lineWidth = l.kind === "primary" ? 1.2 : 0.8;
+              ? w >= 0.85
+                ? "rgba(52, 211, 153, 0.44)"
+                : `rgba(168, 85, 247, ${0.16 + w * 0.28})`
+              : l.kind === "affinity"
+              ? "rgba(56, 189, 248, 0.16)"
+              : "rgba(148, 163, 184, 0.12)";
+          ctx.lineWidth = baseWidth;
         }
         ctx.stroke();
 
-        // Smooth light pulse traveling along the focused primary link
-        if (isPrimaryFocus && l.kind === "primary") {
-          const p = (tick * 0.65) % 1;
+        // Animated energy pulse (faster on stronger springs!) + force weight pill on focused primary edge
+        if ((isPrimaryFocus || isDraggedEdge) && l.kind === "primary") {
+          const speed = 0.45 + w * 0.55;
+          const p = (tick * speed) % 1;
           const x = l.source.px + (l.target.px - l.source.px) * p;
           const y = l.source.py + (l.target.py - l.source.py) * p;
           ctx.beginPath();
           ctx.arc(x, y, 2.8, 0, Math.PI * 2);
-          ctx.fillStyle = "#38bdf8";
+          ctx.fillStyle = w >= 0.85 ? "#34d399" : "#38bdf8";
           ctx.fill();
+
+          if (isForceMode) {
+            const mx = (l.source.px + l.target.px) / 2;
+            const my = (l.source.py + l.target.py) / 2;
+            const tag = `${Math.round(w * 100)}%`;
+            ctx.save();
+            ctx.font = "700 8.5px Inter, system-ui, sans-serif";
+            const tw = ctx.measureText(tag).width + 8;
+            drawRoundedRect(ctx, mx - tw / 2, my - 7.5, tw, 15, 6);
+            ctx.fillStyle = "rgba(10, 14, 24, 0.9)";
+            ctx.fill();
+            ctx.strokeStyle = w >= 0.85 ? "rgba(52, 211, 153, 0.55)" : "rgba(56, 189, 248, 0.45)";
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+            ctx.fillStyle = w >= 0.85 ? "#6ee7b7" : "#bae6fd";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(tag, mx, my + 0.5);
+            ctx.restore();
+          }
         }
       }
 
@@ -685,7 +863,32 @@ export function ObsidianGraph({
         </div>
 
         {/* Right Quick Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setLayoutMode((m) => (m === "force" ? "rings" : "force"))}
+            title="Comută între Fizică Elastică (auto-descalcire) și Inele Concentrice"
+            className={cn(
+              "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition",
+              layoutMode === "force"
+                ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-100"
+                : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"
+            )}
+          >
+            <CircleDot className="h-3 w-3" />
+            {layoutMode === "force" ? "Fizică" : "Inele"}
+          </button>
+
+          <button
+            type="button"
+            onClick={untangleGraph}
+            title="Descalcă graful automat (simulare cu forțe pe muchii)"
+            className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-2 py-1 text-[11px] font-medium text-emerald-200 transition hover:bg-emerald-500/25 hover:text-white"
+          >
+            <Sparkles className="h-3 w-3" />
+            Descalcă
+          </button>
+
           <button
             type="button"
             onClick={() => setShowTags((v) => !v)}
