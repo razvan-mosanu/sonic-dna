@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 from typing import Dict, List, Optional, Tuple
@@ -91,6 +92,17 @@ def _norm(value: float, low: float, high: float) -> float:
     return float(np.clip((value - low) / (high - low), 0.0, 1.0))
 
 
+def _find_ffmpeg() -> str:
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    winget_root = Path.home() / "AppData" / "Local" / "Microsoft" / "WinGet" / "Packages"
+    if winget_root.exists():
+        for match in winget_root.glob("Gyan.FFmpeg*/**/bin/ffmpeg.exe"):
+            return str(match)
+    return "ffmpeg"
+
+
 def load_audio(file_path: Path, sr: int = SAMPLE_RATE) -> Tuple[np.ndarray, int]:
     """Load an audio file as mono float32, falling back to FFmpeg if needed."""
     try:
@@ -105,7 +117,7 @@ def load_audio(file_path: Path, sr: int = SAMPLE_RATE) -> Tuple[np.ndarray, int]
 
     try:
         cmd = [
-            "ffmpeg",
+            _find_ffmpeg(),
             "-y",
             "-i",
             str(file_path),
