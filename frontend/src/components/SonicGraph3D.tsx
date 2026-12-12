@@ -88,7 +88,7 @@ export function SonicGraph3D({
   }, [nodes]);
 
   return (
-    <div className="relative flex h-[340px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#070a14] sm:h-[380px]">
+    <div className="relative flex h-[410px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d14] sm:h-[460px]">
       {/* Top HUD */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-3">
         <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/10 bg-[#0d111b]/85 px-3 py-1 backdrop-blur-md">
