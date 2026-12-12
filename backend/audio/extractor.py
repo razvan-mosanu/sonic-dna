@@ -1,11 +1,13 @@
 """Audio loading and Sonic DNA feature extraction using librosa + FFmpeg."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
 from typing import Dict, List, Optional, Tuple
+import unicodedata
 
 import librosa
 import numpy as np
@@ -28,29 +30,69 @@ _MINOR_PROFILE = np.array(
 
 _LYRIC_KEYWORDS: Dict[str, Tuple[str, ...]] = {
     "melancholy": (
-        "singur", "plang", "ploi", "ploaie", "lacrimi", "dor", "trist", "gol",
-        "noapte", "umbre", "pierdut", "departe", "ranit", "frant", "alone",
-        "cry", "tears", "lonely", "broken", "hurt", "sad", "empty", "miss",
+        "singur", "singura", "plang", "ploi", "ploaie", "lacrimi", "dor", "trist",
+        "trista", "gol", "noapte", "umbre", "pierdut", "departe", "ranit", "frant",
+        "durere", "sufer", "uitat", "plecat", "despartire", "depresie", "rece",
+        "alone", "cry", "tears", "lonely", "broken", "hurt", "sad", "empty",
+        "miss", "pain", "heartbreak", "goodbye", "cold", "llorar", "triste",
     ),
     "nostalgia": (
         "amintiri", "trecut", "odata", "vara", "copilarie", "strada", "acasa",
-        "vechi", "poze", "noi doi", "memories", "yesterday", "summer", "old",
-        "home", "back then", "forever", "retro", "fade",
+        "vechi", "poze", "noi doi", "apus", "oras", "cartier", "timpul", "candva",
+        "memories", "yesterday", "summer", "old", "home", "back then", "forever",
+        "retro", "fade", "vintage", "polaroid", "youth", "recuerdos",
     ),
     "aggression": (
-        "foc", "sange", "razboi", "rup", "sparg", "fara mila", "top", "hard",
-        "rage", "fight", "kill", "war", "burn", "beast", "trap", "flex",
-        "street", "gang", "hate", "scream",
+        "foc", "sange", "razboi", "rup", "sparg", "fara mila", "dur", "nervi",
+        "strada", "benzina", "dusmani", "haos", "ura", "hard", "rage", "fight",
+        "kill", "war", "burn", "beast", "trap", "flex", "street", "gang", "hate",
+        "scream", "savage", "drill", "riot", "fuego",
     ),
     "euphoria": (
-        "dans", "petrecere", "lumini", "cer", "zbor", "fericit", "liber",
-        "soare", "iubire", "sus", "party", "dance", "lights", "fly", "high",
-        "free", "sun", "love", "shine", "alive", "euphoria",
+        "dans", "dansez", "petrecere", "lumini", "cer", "zbor", "fericit", "liber",
+        "soare", "iubire", "extaz", "mare", "stele", "zambet", "party", "dance",
+        "lights", "fly", "high", "free", "sun", "love", "shine", "alive",
+        "euphoria", "heaven", "magic", "fiesta", "baile", "amor",
     ),
     "energy": (
         "ritm", "bass", "club", "noaptea", "fuga", "viteza", "drop", "jump",
-        "run", "fast", "rush", "move", "loud", "pulse", "turbo",
+        "adrenalina", "rave", "boxe", "volum", "turbo", "run", "fast", "rush",
+        "move", "loud", "pulse", "electric", "wild", "go", "boom",
     ),
+}
+
+_LRC_TAG_RE = re.compile(r"\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]")
+
+
+def _fold_diacritics(text: str) -> str:
+    """Fold Romanian/European diacritics (ăâîșț -> aaist) into lowercase ASCII."""
+    decomposed = unicodedata.normalize("NFKD", text.lower())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def _parse_lrc_lines(lyrics: Optional[str]) -> List[Tuple[int, str]]:
+    """Parse optional LRC timestamped lyrics (`[mm:ss] text`) into sorted `(sec, text)` pairs."""
+    if not lyrics or "[" not in lyrics:
+        return []
+    parsed: List[Tuple[int, str]] = []
+    for raw_line in lyrics.splitlines():
+        tags = list(_LRC_TAG_RE.finditer(raw_line))
+        if not tags:
+            continue
+        clean_text = _LRC_TAG_RE.sub("", raw_line).strip()
+        if not clean_text:
+            continue
+        for match in tags:
+            mins = int(match.group(1))
+            secs = int(match.group(2))
+            parsed.append((mins * 60 + secs, clean_text))
+    parsed.sort(key=lambda item: item[0])
+    return parsed
+
+
+_COMPILED_LYRIC_PATTERNS: Dict[str, Tuple[re.Pattern[str], ...]] = {
+    dim: tuple(re.compile(rf"\b{re.escape(kw)}\b") for kw in keywords)
+    for dim, keywords in _LYRIC_KEYWORDS.items()
 }
 
 
@@ -74,6 +116,7 @@ class AudioAnalysis:
     genre: str
     mood_summary: str
     energy_curve: List[float]
+    lrc_lines: List[Tuple[int, str]] = field(default_factory=list)
 
 
 def _clamp01(value: float, low: float = 0.05, high: float = 0.97) -> float:
@@ -241,17 +284,30 @@ def _infer_genre_and_mood(
 
 
 def _apply_lyrics_nudge(dna: Dict[str, float], lyrics: Optional[str]) -> Dict[str, float]:
-    """Apply subtle vibe nudges from lyrics without overriding audio acoustics."""
+    """Apply diacritic-aware whole-word lyric nudges without overriding audio acoustics."""
     if not lyrics or not lyrics.strip():
         return dna
 
-    text = lyrics.lower()
+    cleaned = _LRC_TAG_RE.sub(" ", lyrics)
+    folded = _fold_diacritics(cleaned)
     updated = dict(dna)
-    for dim, keywords in _LYRIC_KEYWORDS.items():
-        hits = sum(1 for kw in keywords if kw in text)
+    hit_counts: Dict[str, int] = {}
+
+    for dim, patterns in _COMPILED_LYRIC_PATTERNS.items():
+        hits = sum(1 for pat in patterns if pat.search(folded))
+        hit_counts[dim] = hits
         if hits > 0:
-            boost = min(0.14, 0.035 * hits)
+            boost = min(0.16, 0.035 * hits)
             updated[dim] = _clamp01(updated[dim] + boost)
+
+    # Gentle emotional contrast when lyrics strongly contradict euphoria/melancholy
+    mel_hits = hit_counts.get("melancholy", 0)
+    eup_hits = hit_counts.get("euphoria", 0)
+    if mel_hits >= 2 and mel_hits > eup_hits:
+        updated["euphoria"] = _clamp01(updated["euphoria"] - min(0.06, 0.015 * (mel_hits - eup_hits)))
+    elif eup_hits >= 2 and eup_hits > mel_hits:
+        updated["melancholy"] = _clamp01(updated["melancholy"] - min(0.06, 0.015 * (eup_hits - mel_hits)))
+
     return updated
 
 
@@ -406,6 +462,7 @@ def extract_audio_features(
     nudged_dna = _apply_lyrics_nudge(raw_dna, lyrics)
     sonic_dna = SonicDNA(**nudged_dna)
     energy_curve = _compute_energy_curve(rms, bins=48)
+    lrc_lines = _parse_lrc_lines(lyrics)
     genre, mood_summary = _infer_genre_and_mood(
         bpm=bpm,
         dna=sonic_dna,
@@ -431,4 +488,5 @@ def extract_audio_features(
         genre=genre,
         mood_summary=mood_summary,
         energy_curve=energy_curve,
+        lrc_lines=lrc_lines,
     )
