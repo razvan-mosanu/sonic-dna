@@ -1,0 +1,114 @@
+{
+  "track": {
+    "id": "demo-noapte-alba",
+    "title": "Noapte Albă (Demo Track)",
+    "bpm": 124,
+    "duration_sec": 195,
+    "audio_url": "/demo-track.wav"
+  },
+  "sonic_dna": {
+    "energy": 0.82,
+    "melancholy": 0.35,
+    "nostalgia": 0.61,
+    "aggression": 0.40,
+    "euphoria": 0.74
+  },
+  "graph_nodes": [
+    { "id": "track", "label": "Noapte Albă", "type": "track", "score": 1.0, "x": 0, "y": 0, "z": 0 },
+    { "id": "late-night", "label": "Late-Night Drive", "type": "community", "score": 0.94, "x": 18, "y": 8, "z": 12 },
+    { "id": "main-character", "label": "Main Character Energy", "type": "community", "score": 0.89, "x": -16, "y": 14, "z": 10 },
+    { "id": "sunset-rooftop", "label": "Golden Hour Rooftop", "type": "community", "score": 0.85, "x": 14, "y": -14, "z": 16 },
+    { "id": "roadtrip-crew", "label": "Roadtrip With The Crew", "type": "community", "score": 0.81, "x": -12, "y": -16, "z": 14 },
+    { "id": "festival-euphoria", "label": "Festival Euphoria", "type": "community", "score": 0.77, "x": 22, "y": 4, "z": -14 },
+    { "id": "dark-romance", "label": "Dark Romance", "type": "community", "score": 0.72, "x": -20, "y": 4, "z": -16 },
+    { "id": "underground-club", "label": "Underground Club 03:00", "type": "community", "score": 0.68, "x": 8, "y": 22, "z": -12 },
+    { "id": "nostalgic-2000s", "label": "2000s Throwback Kid", "type": "community", "score": 0.64, "x": -8, "y": -20, "z": -18 },
+    { "id": "gym-adrenaline", "label": "Gym Adrenaline", "type": "community", "score": 0.56, "x": 28, "y": -12, "z": -20 },
+    { "id": "heartbreak-pov", "label": "Heartbreak POV", "type": "community", "score": 0.49, "x": -26, "y": -12, "z": 20 },
+    { "id": "jury-1", "label": "Juriu #1 · A&R Label", "type": "jury", "score": 0.88, "x": 10, "y": 16, "z": 4 },
+    { "id": "jury-2", "label": "Juriu #2 · TikTok Lead", "type": "jury", "score": 0.85, "x": -14, "y": 10, "z": 18 },
+    { "id": "jury-3", "label": "Juriu #3 · Festival Promoter", "type": "jury", "score": 0.79, "x": 16, "y": -6, "z": -10 }
+  ],
+  "graph_links": [
+    { "source": "track", "target": "late-night", "weight": 0.94 },
+    { "source": "track", "target": "main-character", "weight": 0.89 },
+    { "source": "track", "target": "sunset-rooftop", "weight": 0.85 },
+    { "source": "track", "target": "roadtrip-crew", "weight": 0.81 },
+    { "source": "track", "target": "festival-euphoria", "weight": 0.77 },
+    { "source": "track", "target": "dark-romance", "weight": 0.72 },
+    { "source": "track", "target": "underground-club", "weight": 0.68 },
+    { "source": "track", "target": "nostalgic-2000s", "weight": 0.64 },
+    { "source": "track", "target": "gym-adrenaline", "weight": 0.56 },
+    { "source": "track", "target": "heartbreak-pov", "weight": 0.49 },
+    { "source": "track", "target": "jury-1", "weight": 0.88 },
+    { "source": "track", "target": "jury-2", "weight": 0.85 },
+    { "source": "track", "target": "jury-3", "weight": 0.79 }
+  ],
+  "hooks_by_community": {
+    "late-night": {
+      "start_sec": 48,
+      "end_sec": 63,
+      "reason": "Drop atmosferic + synth cald și vers introspectiv ideal pentru cadre de noapte din mașină"
+    },
+    "main-character": {
+      "start_sec": 74,
+      "end_sec": 89,
+      "reason": "Explozie pe refren cu bas plin și dinamică de walk-up cinematic"
+    },
+    "sunset-rooftop": {
+      "start_sec": 18,
+      "end_sec": 33,
+      "reason": "Groove aerisit de început + armonii calde perfecte pentru golden hour"
+    },
+    "roadtrip-crew": {
+      "start_sec": 76,
+      "end_sec": 91,
+      "reason": "Hook melodic ușor de fredonat în grup pe refren"
+    },
+    "festival-euphoria": {
+      "start_sec": 112,
+      "end_sec": 127,
+      "reason": "Build-up + impact maxim pe drop-ul final al piesei"
+    },
+    "dark-romance": {
+      "start_sec": 34,
+      "end_sec": 49,
+      "reason": "Tensiune vocală joasă înainte de primul drop, ritm seducător"
+    },
+    "underground-club": {
+      "start_sec": 128,
+      "end_sec": 143,
+      "reason": "Secțiune instrumentală cu percuție densă și sub-bass pronunțat"
+    },
+    "nostalgic-2000s": {
+      "start_sec": 4,
+      "end_sec": 19,
+      "reason": "Intro nostalgic cu textură retro și progresie melancolică"
+    },
+    "gym-adrenaline": {
+      "start_sec": 114,
+      "end_sec": 129,
+      "reason": "Vârf de energie acustică și percuție agresivă la 124 BPM"
+    },
+    "heartbreak-pov": {
+      "start_sec": 92,
+      "end_sec": 107,
+      "reason": "Break vocal minimalist cu rezonanță emoțională ridicată"
+    },
+    "jury-1": {
+      "start_sec": 74,
+      "end_sec": 89,
+      "reason": "Refrenul cu cel mai mare potențial radio/streaming și retenție rapidă"
+    },
+    "jury-2": {
+      "start_sec": 48,
+      "end_sec": 63,
+      "reason": "Tranziție clară la secunda 3, ideală pentru format POV pe TikTok"
+    },
+    "jury-3": {
+      "start_sec": 112,
+      "end_sec": 127,
+      "reason": "Moment de crowd-jump și energie live de festival"
+    }
+  }
+}

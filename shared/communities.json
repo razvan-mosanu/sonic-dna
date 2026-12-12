@@ -1,0 +1,107 @@
+[
+  {
+    "id": "late-night",
+    "label": "Late-Night Drive",
+    "description": "Atmospheric nocturnal tracks, highway lights, introspective city mood",
+    "target_dna": { "energy": 0.62, "melancholy": 0.58, "nostalgia": 0.78, "aggression": 0.18, "euphoria": 0.52 },
+    "color": "#38bdf8"
+  },
+  {
+    "id": "main-character",
+    "label": "Main Character Energy",
+    "description": "Confident cinematic walk-up, mirror confidence, empowerment edits",
+    "target_dna": { "energy": 0.80, "melancholy": 0.18, "nostalgia": 0.42, "aggression": 0.36, "euphoria": 0.86 },
+    "color": "#c084fc"
+  },
+  {
+    "id": "gym-adrenaline",
+    "label": "Gym Adrenaline",
+    "description": "High-BPM PR sets, heavy bass drops, relentless drive and focus",
+    "target_dna": { "energy": 0.96, "melancholy": 0.08, "nostalgia": 0.12, "aggression": 0.89, "euphoria": 0.72 },
+    "color": "#fb7185"
+  },
+  {
+    "id": "heartbreak-pov",
+    "label": "Heartbreak POV",
+    "description": "Raw emotional confessionals, rainy window edits, unsent messages",
+    "target_dna": { "energy": 0.34, "melancholy": 0.92, "nostalgia": 0.84, "aggression": 0.14, "euphoria": 0.16 },
+    "color": "#60a5fa"
+  },
+  {
+    "id": "festival-euphoria",
+    "label": "Festival Euphoria",
+    "description": "Hands-in-the-air chorus drops, crowd POV, summer stage energy",
+    "target_dna": { "energy": 0.94, "melancholy": 0.10, "nostalgia": 0.48, "aggression": 0.30, "euphoria": 0.97 },
+    "color": "#facc15"
+  },
+  {
+    "id": "sunset-rooftop",
+    "label": "Golden Hour Rooftop",
+    "description": "Warm dusk aesthetics, friends laughing, weekend city skyline",
+    "target_dna": { "energy": 0.71, "melancholy": 0.22, "nostalgia": 0.74, "aggression": 0.10, "euphoria": 0.82 },
+    "color": "#fb923c"
+  },
+  {
+    "id": "underground-club",
+    "label": "Underground Club 03:00",
+    "description": "Dark strobe warehouse, hypnotic groove, minimal vocal chops",
+    "target_dna": { "energy": 0.88, "melancholy": 0.28, "nostalgia": 0.20, "aggression": 0.68, "euphoria": 0.64 },
+    "color": "#f43f5e"
+  },
+  {
+    "id": "nostalgic-2000s",
+    "label": "2000s Throwback Kid",
+    "description": "Camcorder vibes, childhood summers, retro hooks and memory dumps",
+    "target_dna": { "energy": 0.58, "melancholy": 0.48, "nostalgia": 0.95, "aggression": 0.12, "euphoria": 0.66 },
+    "color": "#a78bfa"
+  },
+  {
+    "id": "street-cypher",
+    "label": "Street & Car Bass",
+    "description": "Subwoofer flex, urban night shots, punchy flows and attitude",
+    "target_dna": { "energy": 0.86, "melancholy": 0.15, "nostalgia": 0.22, "aggression": 0.82, "euphoria": 0.58 },
+    "color": "#ef4444"
+  },
+  {
+    "id": "coffee-focus",
+    "label": "Morning Coffee & Glow-Up",
+    "description": "Clean GRWM routines, journaling, productive morning aesthetics",
+    "target_dna": { "energy": 0.54, "melancholy": 0.20, "nostalgia": 0.45, "aggression": 0.08, "euphoria": 0.71 },
+    "color": "#34d399"
+  },
+  {
+    "id": "roadtrip-crew",
+    "label": "Roadtrip With The Crew",
+    "description": "Windows down sing-along, highway montage, spontaneous weekend trips",
+    "target_dna": { "energy": 0.83, "melancholy": 0.16, "nostalgia": 0.68, "aggression": 0.18, "euphoria": 0.91 },
+    "color": "#2dd4bf"
+  },
+  {
+    "id": "dark-romance",
+    "label": "Dark Romance / Villain Era",
+    "description": "Moody slow-mo, bold eyeliner, dramatic tension and allure",
+    "target_dna": { "energy": 0.68, "melancholy": 0.52, "nostalgia": 0.34, "aggression": 0.64, "euphoria": 0.42 },
+    "color": "#e879f9"
+  },
+  {
+    "id": "couple-edits",
+    "label": "Soft Couple Edits",
+    "description": "Intimate moments, forehead kisses, gentle acoustic or warm synth",
+    "target_dna": { "energy": 0.42, "melancholy": 0.38, "nostalgia": 0.72, "aggression": 0.05, "euphoria": 0.76 },
+    "color": "#f472b6"
+  },
+  {
+    "id": "gaming-montage",
+    "label": "Gaming & Clutch Edits",
+    "description": "Fast-cut highlights, sync transitions on beat drops, hyper-focus",
+    "target_dna": { "energy": 0.92, "melancholy": 0.12, "nostalgia": 0.24, "aggression": 0.78, "euphoria": 0.70 },
+    "color": "#22d3ee"
+  },
+  {
+    "id": "indie-art-house",
+    "label": "Film & Art Dump",
+    "description": "35mm grain photo dumps, gallery walks, poetic captions",
+    "target_dna": { "energy": 0.38, "melancholy": 0.66, "nostalgia": 0.88, "aggression": 0.10, "euphoria": 0.44 },
+    "color": "#94a3b8"
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "community_id": "late-night",
+  "concepts": [
+    {
+      "id": "concept-1",
+      "title": "POV: Orașul la 02:00 după ce ai închis tot",
+      "trend_angle": "Slow-motion car window + lyric overlay sincronizat pe drop",
+      "hook_overlay": "Piesa asta sună exact ca ultimul drum spre casă la 2 noaptea.",
+      "script": "Sec 0–3: Cadru din mașină cu luminile bulevardului în bokeh înainte de beat. Sec 3–10: Trecere bruscă pe drop spre oglinda retrovizoare + versurile centrale pe ecran. Sec 10–15: Cadru spre șoseaua goală + numele piesei și CTA în colț.",
+      "caption": "Cine mai ascultă asta pe repeat la 2 noaptea prin București? 🌃🎧",
+      "hashtags": ["#latenightdrive", "#muzicaromaneasca", "#fyp", "#newmusic"],
+      "storyboard_frames": [
+        {
+          "frame": 1,
+          "description": "Interior mașină noaptea, lumini neon calde reflectate pe geamul lateral",
+          "image_url": "/storyboards/frame-1.svg"
+        },
+        {
+          "frame": 2,
+          "description": "Close-up pe volan și bord în momentul exact al drop-ului audio",
+          "image_url": "/storyboards/frame-2.svg"
+        },
+        {
+          "frame": 3,
+          "description": "Cadru larg cu bulevardul luminat și titlul piesei centrat minimalist",
+          "image_url": "/storyboards/frame-3.svg"
+        }
+      ]
+    },
+    {
+      "id": "concept-2",
+      "title": "Același drum, dar piesa schimbă complet filmul",
+      "trend_angle": "Split-screen înainte / după cu audio transition",
+      "hook_overlay": "Când dai play la secunda 0:48 și orașul devine film.",
+      "script": "Sec 0–3: Mers banal pe stradă fără sunet / sunet ambiental crud. Sec 3–11: Se activează hook-ul de 15s cu tranziție color grading cinematic (albastru-violet). Sec 11–15: Privire scurtă spre cameră + link presave.",
+      "caption": "Salvează sunetul pentru următorul drum singur cu căștile. ✨",
+      "hashtags": ["#maincharacter", "#sonicdna", "#romanianmusic", "#reelsro"],
+      "storyboard_frames": [
+        {
+          "frame": 1,
+          "description": "Cadru realist rece, lumină naturală de stradă înainte de hook",
+          "image_url": "/storyboards/frame-1.svg"
+        },
+        {
+          "frame": 2,
+          "description": "Tranziție bruscă în tonuri cyan & magenta sincronizată cu basul",
+          "image_url": "/storyboards/frame-2.svg"
+        },
+        {
+          "frame": 3,
+          "description": "Final minimalist cu artwork-ul piesei și CTA Save Sound",
+          "image_url": "/storyboards/frame-3.svg"
+        }
+      ]
+    },
+    {
+      "id": "concept-3",
+      "title": "3 lucruri pe care nu le spui la final de zi",
+      "trend_angle": "Confessional text overlay + b-roll atmosferic din studio",
+      "hook_overlay": "Pentru nopțile în care nu vrei să dormi încă.",
+      "script": "Sec 0–4: Artistul în studio cu lumina stinsă, doar monitorul aprins. Sec 4–11: Apar pe rând 3 replici scurte sincronizate cu percuția. Sec 11–15: Invitație în comentarii („Trimite-i cuiva care are nevoie de piesa asta”).",
+      "caption": "Tag persoanei cu care ai pleca acum fără destinație. 🚗💨",
+      "hashtags": ["#studiovibes", "#latenight", "#tiktokromania", "#indiepop"],
+      "storyboard_frames": [
+        {
+          "frame": 1,
+          "description": "Studio întunecat, lumină difuză de la sintetizator și ecran",
+          "image_url": "/storyboards/frame-1.svg"
+        },
+        {
+          "frame": 2,
+          "description": "Siluetă la microfon cu text tipografic curat în centru",
+          "image_url": "/storyboards/frame-2.svg"
+        },
+        {
+          "frame": 3,
+          "description": "Cadru final pe forma de undă și butonul de pre-save",
+          "image_url": "/storyboards/frame-3.svg"
+        }
+      ]
+    }
+  ]
+}
