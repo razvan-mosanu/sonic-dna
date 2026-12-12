@@ -1,18 +1,106 @@
-"""End-to-end audio analysis pipeline and cached Instant Demo loader."""
+"""End-to-end audio analysis pipeline, hash cache, and Instant Demo loader."""
 
+from collections import OrderedDict
+import hashlib
 import json
 from pathlib import Path
-from typing import List, Optional
+import threading
+from typing import Dict, List, Optional, Tuple
 
 from backend.audio.extractor import extract_audio_features
 from backend.audio.hooks import select_hooks_by_community
 from backend.audio.matcher import build_3d_graph, load_community_profiles
-from backend.schemas import AnalyzeResponse, DemoItem, TrackInfo
+from backend.schemas import AnalyzeResponse, DemoItem, HookSegment, SonicDNA, TrackInfo
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 ROOT_DIR = BACKEND_DIR.parent
 CACHE_DIR = BACKEND_DIR / "cache"
 MOCK_ANALYZE_PATH = ROOT_DIR / "shared" / "mock_analyze.json"
+
+_MAX_MEMORY_CACHE = 32
+_CACHE_LOCK = threading.Lock()
+_ANALYSIS_CACHE: "OrderedDict[Tuple[str, str], AnalyzeResponse]" = OrderedDict()
+
+# Instant Demo presets aligned with frontend/src/components/UploadHero.tsx
+_BUILTIN_DEMO_PRESETS: Dict[str, Dict[str, object]] = {
+    "demo-noapte-alba": {
+        "title": "Noapte Albă (Demo Track)",
+        "bpm": 124,
+        "duration_sec": 195,
+        "audio_url": "/demo-track.wav",
+        "genre": "Synth-Pop / Melodic",
+        "mood_summary": "Atmosferic, cinematic, ideal pentru cadre nocturne și storytelling vizual.",
+        "sonic_dna": SonicDNA(energy=0.76, melancholy=0.44, nostalgia=0.72, aggression=0.24, euphoria=0.68),
+    },
+    "demo-808-bucharest": {
+        "title": "808 BUCHAREST",
+        "bpm": 142,
+        "duration_sec": 182,
+        "audio_url": "/demo-track.wav",
+        "genre": "Trap / Hip-Hop",
+        "mood_summary": "Sub-bass agresiv, percuție tăioasă, impact maxim pe car-bass & gym edits.",
+        "sonic_dna": SonicDNA(energy=0.95, melancholy=0.12, nostalgia=0.18, aggression=0.91, euphoria=0.62),
+    },
+    "demo-ecoul-tau": {
+        "title": "Ecoul Tău (Acoustic)",
+        "bpm": 86,
+        "duration_sec": 204,
+        "audio_url": "/demo-track.wav",
+        "genre": "Indie Pop / Ballad",
+        "mood_summary": "Intim, vulnerabil, perfect pentru POV-uri melancolice și 35mm photo dumps.",
+        "sonic_dna": SonicDNA(energy=0.36, melancholy=0.91, nostalgia=0.88, aggression=0.09, euphoria=0.26),
+    },
+    "demo-halo-0300": {
+        "title": "HALO 03:00",
+        "bpm": 132,
+        "duration_sec": 198,
+        "audio_url": "/demo-track.wav",
+        "genre": "Electronic / Techno",
+        "mood_summary": "Build-up hipnotic + drop de festival, strobo & lasere pentru club/rave.",
+        "sonic_dna": SonicDNA(energy=0.92, melancholy=0.26, nostalgia=0.34, aggression=0.66, euphoria=0.94),
+    },
+}
+
+
+def _compute_file_sha256(file_path: Path) -> str:
+    digest = hashlib.sha256()
+    with file_path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _clone_for_track(
+    cached: AnalyzeResponse,
+    track_id: str,
+    title: str,
+    audio_url: str,
+) -> AnalyzeResponse:
+    """Return a copy of a cached analysis updated with the current track metadata."""
+    updated_nodes = [
+        node.model_copy(update={"label": title or node.label})
+        if node.type == "track"
+        else node.model_copy()
+        for node in cached.graph_nodes
+    ]
+    return AnalyzeResponse(
+        track=TrackInfo(
+            id=track_id,
+            title=title,
+            bpm=cached.track.bpm,
+            duration_sec=cached.track.duration_sec,
+            audio_url=audio_url,
+            genre=cached.track.genre,
+            mood_summary=cached.track.mood_summary,
+            energy_curve=list(cached.track.energy_curve) if cached.track.energy_curve else None,
+        ),
+        sonic_dna=cached.sonic_dna.model_copy(),
+        graph_nodes=updated_nodes,
+        graph_links=[link.model_copy() for link in cached.graph_links],
+        hooks_by_community={
+            cid: hook.model_copy() for cid, hook in cached.hooks_by_community.items()
+        },
+    )
 
 
 def analyze_track_file(
@@ -23,6 +111,16 @@ def analyze_track_file(
     lyrics: Optional[str] = None,
 ) -> AnalyzeResponse:
     """Run feature extraction, community 3D matching, and 15s hook selection."""
+    file_hash = _compute_file_sha256(file_path)
+    lyrics_key = (lyrics or "").strip().lower()
+    cache_key = (file_hash, lyrics_key)
+
+    with _CACHE_LOCK:
+        cached = _ANALYSIS_CACHE.get(cache_key)
+        if cached is not None:
+            _ANALYSIS_CACHE.move_to_end(cache_key)
+            return _clone_for_track(cached, track_id=track_id, title=title, audio_url=audio_url)
+
     analysis = extract_audio_features(file_path, lyrics=lyrics)
     profiles = load_community_profiles()
 
@@ -35,15 +133,72 @@ def analyze_track_file(
     community_targets = {p.id: p.sonic_dna for p in profiles}
     hooks_by_community = select_hooks_by_community(analysis, community_targets)
 
-    return AnalyzeResponse(
+    result = AnalyzeResponse(
         track=TrackInfo(
             id=track_id,
             title=title,
             bpm=analysis.bpm,
             duration_sec=analysis.duration_sec,
             audio_url=audio_url,
+            genre=analysis.genre,
+            mood_summary=analysis.mood_summary,
+            energy_curve=analysis.energy_curve,
         ),
         sonic_dna=analysis.sonic_dna,
+        graph_nodes=graph_nodes,
+        graph_links=graph_links,
+        hooks_by_community=hooks_by_community,
+    )
+
+    with _CACHE_LOCK:
+        _ANALYSIS_CACHE[cache_key] = result
+        _ANALYSIS_CACHE.move_to_end(cache_key)
+        while len(_ANALYSIS_CACHE) > _MAX_MEMORY_CACHE:
+            _ANALYSIS_CACHE.popitem(last=False)
+
+    return result
+
+
+def _build_preset_response(demo_id: str) -> Optional[AnalyzeResponse]:
+    preset = _BUILTIN_DEMO_PRESETS.get(demo_id)
+    if preset is None:
+        return None
+
+    profiles = load_community_profiles()
+    dna = preset["sonic_dna"]
+    assert isinstance(dna, SonicDNA)
+    title = str(preset["title"])
+    bpm = int(preset["bpm"])  # type: ignore[arg-type]
+    duration_sec = int(preset["duration_sec"])  # type: ignore[arg-type]
+    genre = str(preset["genre"])
+
+    graph_nodes, graph_links = build_3d_graph(
+        track_title=title,
+        track_dna=dna,
+        profiles=profiles,
+    )
+
+    hooks_by_community: Dict[str, HookSegment] = {}
+    for idx, profile in enumerate(profiles):
+        start_sec = 18 + (idx * 11) % max(15, duration_sec - 30)
+        hooks_by_community[profile.id] = HookSegment(
+            start_sec=start_sec,
+            end_sec=start_sec + 15,
+            reason=f"Hook optimizat pentru {profile.label} ({bpm} BPM · {genre})",
+            section_label="Refren Principal" if idx % 2 == 0 else "Drop Dinamic",
+        )
+
+    return AnalyzeResponse(
+        track=TrackInfo(
+            id=demo_id,
+            title=title,
+            bpm=bpm,
+            duration_sec=duration_sec,
+            audio_url=str(preset["audio_url"]),
+            genre=genre,
+            mood_summary=str(preset["mood_summary"]),
+        ),
+        sonic_dna=dna,
         graph_nodes=graph_nodes,
         graph_links=graph_links,
         hooks_by_community=hooks_by_community,
@@ -64,7 +219,7 @@ def _to_demo_item(demo_id: str, parsed: AnalyzeResponse) -> DemoItem:
 
 
 def list_cached_demos() -> List[DemoItem]:
-    """List pre-computed Instant Demo entries stored in backend/cache/*.json."""
+    """List pre-computed Instant Demo entries stored in backend/cache/*.json + presets."""
     demos: List[DemoItem] = []
     seen_ids = set()
 
@@ -78,20 +233,19 @@ def list_cached_demos() -> List[DemoItem]:
             except Exception:
                 continue
 
-    if MOCK_ANALYZE_PATH.exists():
-        try:
-            data = json.loads(MOCK_ANALYZE_PATH.read_text(encoding="utf-8"))
-            parsed = AnalyzeResponse.model_validate(data)
-            if parsed.track.id not in seen_ids:
-                demos.append(_to_demo_item(parsed.track.id, parsed))
-        except Exception:
-            pass
+    for preset_id in _BUILTIN_DEMO_PRESETS:
+        if preset_id in seen_ids:
+            continue
+        built = _build_preset_response(preset_id)
+        if built is not None:
+            demos.append(_to_demo_item(preset_id, built))
+            seen_ids.add(preset_id)
 
     return demos
 
 
 def get_cached_demo(demo_id: str) -> Optional[AnalyzeResponse]:
-    """Load a cached Instant Demo by demo_id, falling back to shared/mock_analyze.json."""
+    """Load a cached Instant Demo by demo_id, falling back to built-in presets or mock."""
     safe_id = Path(demo_id).name
     if not safe_id or safe_id != demo_id:
         return None
@@ -100,6 +254,10 @@ def get_cached_demo(demo_id: str) -> Optional[AnalyzeResponse]:
     if candidate.exists():
         data = json.loads(candidate.read_text(encoding="utf-8"))
         return AnalyzeResponse.model_validate(data)
+
+    preset_resp = _build_preset_response(safe_id)
+    if preset_resp is not None:
+        return preset_resp
 
     if MOCK_ANALYZE_PATH.exists():
         data = json.loads(MOCK_ANALYZE_PATH.read_text(encoding="utf-8"))
