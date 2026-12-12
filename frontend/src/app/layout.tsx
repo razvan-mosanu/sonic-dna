@@ -6,13 +6,13 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#07090f",
+  themeColor: "#0c0b0a",
 };
 
 export const metadata: Metadata = {
-  title: "Sonic DNA — Hook Engine",
+  title: "Sonic DNA — Acoustic Intelligence & Visual Direction",
   description:
-    "AI platform that extracts a song's Sonic DNA, maps fan micro-communities in 3D, and generates 15-second viral TikTok & Reels concepts.",
+    "Editorial music studio for extracting a track's Sonic DNA, mapping resonant listener niches, and cutting 9:16 visual hooks.",
 };
 
 export default function RootLayout({
@@ -22,7 +22,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ro" className="dark">
-      <body className="min-h-screen bg-[#07090f] text-slate-100 antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        />
+      </head>
+      <body className="min-h-screen bg-[#0c0b0a] font-sans text-[#f4efe6] antialiased selection:bg-[#ff4d2e]/30 selection:text-[#f4efe6]">
         {children}
       </body>
     </html>

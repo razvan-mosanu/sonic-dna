@@ -103,7 +103,7 @@ export function TikTokPublishBar({
       triggerBrowserDownload(res.export_url, res.filename);
       setFeedback({
         type: "success",
-        text: `MP4 9:16 exportat (${res.duration_sec}s · ${(res.size_bytes / (1024 * 1024)).toFixed(1)} MB)!`,
+        text: `MP4 9:16 exportat (${res.duration_sec}s · ${(res.size_bytes / (1024 * 1024)).toFixed(1)} MB).`,
         exportUrl: res.export_url,
         filename: res.filename,
       });
@@ -124,7 +124,6 @@ export function TikTokPublishBar({
     setIsPublishing(true);
     setFeedback(null);
     try {
-      // Copy caption + hashtags automatically so the user has them ready
       const fullCaption = `${concept.caption}\n\n${concept.hashtags.join(" ")}`;
       navigator.clipboard?.writeText(fullCaption).catch(() => {});
 
@@ -147,11 +146,10 @@ export function TikTokPublishBar({
         const authUrl = await getTikTokAuthUrl();
         window.location.href = authUrl;
       } else {
-        // Fallback mode: download the real 9:16 MP4 + open TikTok Studio Upload
         triggerBrowserDownload(res.export_url, res.filename);
         setFeedback({
           type: "ready",
-          text: "MP4 9:16 descărcat & caption copiat în clipboard! Trage fișierul în TikTok Studio.",
+          text: "MP4 9:16 descărcat & caption copiat în clipboard. Încarcă fișierul în TikTok Studio.",
           exportUrl: res.export_url,
           filename: res.filename,
           studioUrl: res.tiktok_upload_url || "https://www.tiktok.com/tiktokstudio/upload",
@@ -171,39 +169,41 @@ export function TikTokPublishBar({
   };
 
   return (
-    <div className="mt-3.5 w-full max-w-[305px] space-y-2.5 rounded-2xl border border-white/10 bg-black/35 p-3">
+    <div className="mt-3.5 w-full max-w-[305px] space-y-2.5 rounded-xl border border-[#f4efe6]/10 bg-[#0e0d0b] p-3">
       {/* Connected account indicator */}
-      <div className="flex items-center justify-between gap-2 text-[11px]">
+      <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
         {status.connected ? (
           <>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              TikTok: {status.username || "Conectat"}
+            <span className="inline-flex items-center gap-1.5 text-[#f4efe6]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />
+              TikTok · {status.username || "Conectat"}
             </span>
             <button
               type="button"
               onClick={handleDisconnect}
-              className="inline-flex items-center gap-1 text-slate-400 hover:text-rose-300"
+              className="inline-flex items-center gap-1 text-[#9b9387] transition hover:text-[#ff4d2e]"
             >
               <LogOut className="h-3 w-3" />
-              Deconectează
+              Ieși
             </button>
           </>
         ) : status.configured ? (
           <>
-            <span className="text-slate-400">TikTok API pregătit</span>
+            <span className="uppercase tracking-wider text-[#9b9387]">
+              TikTok API
+            </span>
             <button
               type="button"
               onClick={handleConnect}
-              className="inline-flex items-center gap-1 font-semibold text-cyan-300 hover:text-cyan-200"
+              className="inline-flex items-center gap-1 text-[#ff8973] transition hover:text-[#f4efe6]"
             >
               <Link2 className="h-3 w-3" />
-              Conectează o dată
+              Conectează
             </button>
           </>
         ) : (
-          <span className="text-slate-400">
-            Export real 9:16 (FFmpeg) · TikTok Ready
+          <span className="uppercase tracking-wider text-[#756e64]">
+            Export 9:16 · FFmpeg
           </span>
         )}
       </div>
@@ -214,7 +214,7 @@ export function TikTokPublishBar({
           type="button"
           disabled={isExporting || isPublishing}
           onClick={handleExportOnly}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#f4efe6]/12 bg-[#1b1916] px-2.5 py-2 text-[11px] font-medium text-[#d6cfc3] transition hover:border-[#f4efe6]/30 hover:text-[#f4efe6] disabled:opacity-40"
         >
           {isExporting ? (
             <>
@@ -223,7 +223,7 @@ export function TikTokPublishBar({
             </>
           ) : (
             <>
-              <Download className="h-3.5 w-3.5 text-cyan-300" />
+              <Download className="h-3.5 w-3.5 text-[#9b9387]" />
               Export MP4
             </>
           )}
@@ -233,7 +233,7 @@ export function TikTokPublishBar({
           type="button"
           disabled={isPublishing || isExporting}
           onClick={handlePublish}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#fe2c55] to-[#25f4ee] px-2.5 py-2 text-[11px] font-bold text-slate-950 shadow-md transition hover:brightness-110 disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#f4efe6] px-2.5 py-2 text-[11px] font-semibold text-[#0c0b0a] transition hover:bg-white disabled:opacity-40"
         >
           {isPublishing ? (
             <>
@@ -242,17 +242,17 @@ export function TikTokPublishBar({
             </>
           ) : status.connected ? (
             <>
-              <Send className="h-3.5 w-3.5" />
+              <Send className="h-3.5 w-3.5 text-[#ff4d2e]" />
               Push Drafts
             </>
           ) : status.configured ? (
             <>
-              <Link2 className="h-3.5 w-3.5" />
+              <Link2 className="h-3.5 w-3.5 text-[#ff4d2e]" />
               Connect TikTok
             </>
           ) : (
             <>
-              <Send className="h-3.5 w-3.5" />
+              <Send className="h-3.5 w-3.5 text-[#ff4d2e]" />
               Post TikTok
             </>
           )}
@@ -262,17 +262,17 @@ export function TikTokPublishBar({
       {/* Feedback Banner */}
       {feedback && (
         <div
-          className={`rounded-xl border p-2.5 text-[11px] leading-snug ${
+          className={`rounded-lg border p-2.5 text-[11px] leading-snug ${
             feedback.type === "error"
-              ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
-              : "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
+              ? "border-[#ff4d2e]/35 bg-[#ff4d2e]/10 text-[#ffb4a6]"
+              : "border-[#f4efe6]/15 bg-[#1b1916] text-[#d6cfc3]"
           }`}
         >
           <div className="flex items-start gap-1.5">
             {feedback.type === "error" ? (
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ff4d2e]" />
             ) : (
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4ade80]" />
             )}
             <span>{feedback.text}</span>
           </div>
@@ -283,10 +283,10 @@ export function TikTokPublishBar({
                 href={feedback.studioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 font-semibold text-white hover:bg-white/25"
+                className="inline-flex items-center gap-1 rounded-md bg-[#f4efe6] px-2.5 py-1 font-medium text-[#0c0b0a] hover:bg-white"
               >
                 <ExternalLink className="h-3 w-3" />
-                Deschide TikTok Studio
+                TikTok Studio
               </a>
             )}
             {feedback.exportUrl && feedback.filename && (
@@ -295,7 +295,7 @@ export function TikTokPublishBar({
                 download={feedback.filename}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2 py-1 text-slate-200 hover:bg-white/10"
+                className="inline-flex items-center gap-1 rounded-md border border-[#f4efe6]/15 px-2 py-1 text-[#d6cfc3] hover:border-[#f4efe6]/30 hover:text-[#f4efe6]"
               >
                 <Download className="h-3 w-3" />
                 Descarcă din nou

@@ -8,15 +8,21 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      colors: {
-        studio: {
-          bg: "#07090f",
-          panel: "#0d111b",
-          border: "rgba(255, 255, 255, 0.08)",
-        },
+      fontFamily: {
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
-      animation: {
-        "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+      colors: {
+        ink: {
+          bg: "#0c0b0a",
+          surface: "#141311",
+          elevated: "#1b1916",
+          bone: "#f4efe6",
+          muted: "#9b9387",
+          vermilion: "#ff4d2e",
+          brass: "#e5a93c",
+        },
       },
     },
   },

@@ -1,18 +1,18 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Radio,
   AlertCircle,
   LayoutGrid,
   Network,
   Smartphone,
   PanelLeftClose,
   PanelLeftOpen,
-  Award,
   ArrowLeft,
   Activity,
   AudioLines,
+  Upload,
+  Loader2,
 } from "lucide-react";
 import type {
   AnalyzeResponse,
@@ -29,7 +29,7 @@ import {
   generateConcepts,
 } from "@/lib/api";
 import { addCustomJuryToAnalysis } from "@/lib/audioAnalyzer";
-import { cn, getNodeColor } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { UploadHero } from "@/components/UploadHero";
 import { SonicDnaPanel } from "@/components/SonicDnaPanel";
 import { ObsidianGraph } from "@/components/ObsidianGraph";
@@ -43,14 +43,13 @@ type MobileTab = "map" | "dna" | "studio" | "preview";
 const LOADING_STEPS = [
   "Extragem caracteristicile acustice (BPM, energie, drop-uri)...",
   "Construim vectorul emoțional Sonic DNA...",
-  "Generăm graful Obsidian cu micro-comunități & hook-uri de 15s...",
+  "Mapăm micro-comunitățile & decupăm hook-urile de 15s...",
 ];
 
 export default function HomePage() {
   const [useMock, setUseMock] = useState<boolean>(DEFAULT_USE_MOCK);
-  const [userChoseMode, setUserChoseMode] = useState<boolean>(false);
-  const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
   const [backendDemos, setBackendDemos] = useState<DemoItem[]>([]);
+  const headerFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [analysis, setAnalysis] = useState<AnalyzeResponse | null>(null);
   const [originalHooks, setOriginalHooks] = useState<Record<string, HookWindow>>({});
@@ -86,15 +85,12 @@ export default function HomePage() {
 
   useEffect(() => {
     checkBackendHealth().then((online) => {
-      setBackendOnline(online);
       if (online) {
-        if (!userChoseMode) {
-          setUseMock(false);
-        }
+        setUseMock(false);
         fetchBackendDemos().then(setBackendDemos);
       }
     });
-  }, [userChoseMode]);
+  }, []);
 
   useEffect(() => {
     if (!isAnalyzing) return;
@@ -157,13 +153,8 @@ export default function HomePage() {
         data = await analyzeTrack({ ...params, useMock: effectiveMock });
       } catch (primaryErr) {
         if (!effectiveMock) {
-          // Backend :8000 is offline/unreachable -> gracefully fall back to browser preview!
           effectiveMock = true;
           setUseMock(true);
-          setBackendOnline(false);
-          setErrorMsg(
-            "Backend-ul Python (:8000) este Offline — am analizat automat local în browser. Pornește serverul FastAPI pe :8000 pentru rezultatele din Python."
-          );
           data = await analyzeTrack({ ...params, useMock: true });
         } else {
           throw primaryErr;
@@ -262,49 +253,42 @@ export default function HomePage() {
     [analysis, selectedId]
   );
 
-  const topQuickChips = useMemo(() => {
-    if (!analysis) return [];
-    return analysis.graph_nodes
-      .filter((n) => n.type === "community" || n.type === "jury")
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 6);
-  }, [analysis]);
-
   const selectedHook = analysis?.hooks_by_community[selectedId];
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-950/30 via-[#07090f] to-[#07090f]">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07090f]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1680px] items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
-          <div className="flex items-center gap-2.5 sm:gap-3">
+    <div className="analog-grain min-h-screen bg-[#0c0b0a] text-[#f4efe6]">
+      {/* Minimalist Editorial Studio Header */}
+      <header className="sticky top-0 z-30 border-b border-[#f4efe6]/[0.08] bg-[#0c0b0a]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1680px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setAnalysis(null)}
-              title="Înapoi la pagina de upload"
-              className="flex items-center gap-2 text-left transition hover:opacity-90 sm:gap-2.5"
+              title="Înapoi la pagina de start"
+              className="group flex items-center gap-2.5 text-left transition"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 shadow-md shadow-violet-500/25 sm:h-9 sm:w-9">
-                <Radio className="h-4 w-4 text-white sm:h-5 sm:w-5" />
+              {/* Tactile Vinyl Spindle Mark */}
+              <div className="flex h-7 w-7 items-center justify-center rounded-full border border-[#f4efe6]/20 bg-[#141311] transition group-hover:border-[#ff4d2e]/70">
+                <span className="h-2 w-2 rounded-full bg-[#ff4d2e]" />
               </div>
-              <div>
-                <span className="text-sm font-bold tracking-tight text-white">
+              <div className="flex items-baseline gap-2">
+                <span className="font-serif text-xl tracking-tight text-[#f4efe6]">
                   Sonic DNA
                 </span>
-                <span className="ml-1.5 hidden rounded-md border border-violet-400/25 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-200 sm:inline">
-                  Studio
+                <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-[#756e64] sm:inline">
+                  Atelier
                 </span>
               </div>
             </button>
 
-            {/* Desktop Workspace Mode Switcher */}
+            {/* Desktop Workspace View Switcher */}
             {analysis && (
-              <div className="ml-2 hidden items-center rounded-xl border border-white/10 bg-black/40 p-1 md:flex">
+              <div className="hidden items-center rounded-lg border border-[#f4efe6]/10 bg-[#141311] p-0.5 md:flex">
                 {(
                   [
-                    ["studio", "Studio", LayoutGrid],
-                    ["graph", "Hartă Mare", Network],
-                    ["creator", "Focus 9:16", Smartphone],
+                    ["studio", "Atelier", LayoutGrid],
+                    ["graph", "Hartă", Network],
+                    ["creator", "Regie 9:16", Smartphone],
                   ] as const
                 ).map(([mode, label, Icon]) => (
                   <button
@@ -312,10 +296,10 @@ export default function HomePage() {
                     type="button"
                     onClick={() => setWorkspaceView(mode)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition",
+                      "inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition",
                       workspaceView === mode
-                        ? "bg-gradient-to-r from-violet-500/35 to-cyan-500/35 text-white ring-1 ring-violet-400/40"
-                        : "text-slate-400 hover:text-white"
+                        ? "bg-[#f4efe6] text-[#0c0b0a]"
+                        : "text-[#9b9387] hover:text-[#f4efe6]"
                     )}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -331,7 +315,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setShowDnaSidebar((s) => !s)}
-                className="hidden items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white lg:inline-flex"
+                className="hidden items-center gap-1.5 rounded-lg border border-[#f4efe6]/10 bg-[#141311] px-2.5 py-1.5 text-xs font-medium text-[#9b9387] transition hover:border-[#f4efe6]/25 hover:text-[#f4efe6] lg:inline-flex"
               >
                 {showDnaSidebar ? (
                   <>
@@ -347,55 +331,56 @@ export default function HomePage() {
               </button>
             )}
 
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  backendOnline
-                    ? "bg-emerald-400"
-                    : backendOnline === false
-                    ? "bg-amber-400"
-                    : "bg-slate-500"
-                }`}
-              />
-              <span className="hidden md:inline">
-                {backendOnline ? "API :8000" : "Offline"}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setUserChoseMode(true);
-                setUseMock((m) => !m);
-              }}
-              className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${
-                useMock
-                  ? "border-violet-400/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25"
-                  : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
-              }`}
-            >
-              <span className="sm:hidden">{useMock ? "Offline" : "Live"}</span>
-              <span className="hidden sm:inline">
-                {useMock ? "Browser Preview (Offline)" : "Live Backend (:8000)"}
-              </span>
-            </button>
+            {analysis && (
+              <>
+                <input
+                  ref={headerFileInputRef}
+                  type="file"
+                  accept="audio/*,video/mp4,video/quicktime,.mp3,.wav,.m4a,.mp4"
+                  className="hidden"
+                  onChange={(e) => {
+                    const picked = e.target.files?.[0];
+                    if (picked) {
+                      handleAnalyze({ file: picked });
+                      e.target.value = "";
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={isAnalyzing}
+                  onClick={() => headerFileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f4efe6] px-3.5 py-1.5 text-xs font-semibold text-[#0c0b0a] transition hover:bg-white disabled:opacity-50"
+                >
+                  {isAnalyzing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" />
+                  )}
+                  <span>Încarcă piesă</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>
 
       <main
         className={cn(
-          "mx-auto max-w-[1680px] px-3 py-4 sm:px-6 sm:py-5",
-          analysis && "pb-24 md:pb-6"
+          "mx-auto max-w-[1680px] px-3 py-4 sm:px-6 sm:py-6",
+          analysis && "pb-24 md:pb-8"
         )}
       >
         {tiktokNotice && (
-          <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-medium text-emerald-200">
-            <span>✓ {tiktokNotice}</span>
+          <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-[#4ade80]/30 bg-[#141311] px-4 py-2.5 text-xs text-[#d6cfc3]">
+            <span className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#4ade80]" />
+              {tiktokNotice}
+            </span>
             <button
               type="button"
               onClick={() => setTiktokNotice(null)}
-              className="text-emerald-300 hover:text-white"
+              className="font-mono text-[#9b9387] hover:text-[#f4efe6]"
             >
               ✕
             </button>
@@ -403,14 +388,14 @@ export default function HomePage() {
         )}
 
         {errorMsg && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-[#ff4d2e]/35 bg-[#ff4d2e]/10 px-4 py-2.5 text-xs text-[#ffb4a6]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#ff4d2e]" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {!analysis ? (
-          <div className="py-2 sm:py-10">
+          <div className="py-2 sm:py-8">
             <UploadHero
               isLoading={isAnalyzing}
               loadingStage={LOADING_STEPS[loadingStepIdx]}
@@ -420,56 +405,8 @@ export default function HomePage() {
             />
           </div>
         ) : (
-          <div className="space-y-3.5 sm:space-y-4">
-            {/* Compact Track Bar */}
-            <UploadHero
-              compact
-              activeTrackId={analysis.track.id}
-              backendDemos={backendDemos}
-              useMock={useMock}
-              isLoading={isAnalyzing}
-              loadingStage={LOADING_STEPS[loadingStepIdx]}
-              onAnalyze={handleAnalyze}
-            />
-
-            {/* Quick Top Niches Horizontal Swipe Strip */}
-            <div className="rounded-2xl border border-white/10 bg-[#0d111b]/80 px-3 py-2 sm:px-3.5 sm:py-2.5">
-              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-                <span className="mr-1 shrink-0 text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:text-[11px]">
-                  Top:
-                </span>
-                {topQuickChips.map((node) => {
-                  const active = node.id === selectedId;
-                  return (
-                    <button
-                      key={node.id}
-                      type="button"
-                      onClick={() => handleSelectCommunity(node.id)}
-                      className={cn(
-                        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition",
-                        active
-                          ? "border-violet-400/60 bg-violet-500/25 text-white"
-                          : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white"
-                      )}
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: getNodeColor(node.id, node.type) }}
-                      />
-                      <span>{node.label}</span>
-                      {node.type === "jury" && (
-                        <Award className="h-3 w-3 text-amber-400" />
-                      )}
-                      <span className="font-mono text-[10px] text-emerald-300">
-                        {Math.round(node.score * 100)}%
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* MOBILE-OPTIMIZED SINGLE-FOCUS TABBED VIEW (< 768px) */}
+          <div className="space-y-4">
+            {/* MOBILE SINGLE-FOCUS TABBED VIEW (< 768px) */}
             <div className="space-y-4 md:hidden">
               {mobileTab === "map" && (
                 <>
@@ -551,7 +488,7 @@ export default function HomePage() {
 
             {/* DESKTOP / TABLET VIEWS (>= 768px) */}
             <div className="hidden md:block">
-              {/* VIEW 1: STUDIO */}
+              {/* VIEW 1: ATELIER */}
               {workspaceView === "studio" && (
                 <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
                   {showDnaSidebar && (
@@ -611,7 +548,7 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* VIEW 2: FULLSCREEN OBSIDIAN GRAPH MODE */}
+              {/* VIEW 2: FULLSCREEN RESONANCE MAP */}
               {workspaceView === "graph" && (
                 <div className="space-y-4">
                   <ObsidianGraph
@@ -636,43 +573,43 @@ export default function HomePage() {
                         onRegenerateForHook={handleRegenerateForHook}
                       />
                     </div>
-                    <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#0d111b]/95 p-4 lg:col-span-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+                    <div className="studio-card flex flex-col gap-2 rounded-2xl p-4 lg:col-span-3">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9b9387]">
                         Pasul următor
                       </p>
-                      <p className="text-sm font-bold text-white">
+                      <p className="font-serif text-xl leading-tight text-[#f4efe6]">
                         {selectedNode?.label}
                       </p>
-                      <p className="text-xs text-slate-400">
-                        Deschide studioul 9:16 ca să editezi scriptul și să vezi preview-ul TikTok.
+                      <p className="text-xs leading-relaxed text-[#9b9387]">
+                        Deschide regia 9:16 pentru scenariu, monitorul vertical și exportul MP4.
                       </p>
                       <button
                         type="button"
                         onClick={() => setWorkspaceView("creator")}
-                        className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 px-3.5 py-2 text-xs font-semibold text-white transition hover:brightness-110"
+                        className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#ff4d2e] px-3.5 py-2 text-xs font-semibold text-[#0c0b0a] transition hover:bg-[#ff6247]"
                       >
                         <Smartphone className="h-3.5 w-3.5" />
-                        Deschide Focus 9:16
+                        Deschide Regie 9:16
                       </button>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* VIEW 3: CREATOR FOCUS */}
+              {/* VIEW 3: DIRECTOR 9:16 FOCUS */}
               {workspaceView === "creator" && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => setWorkspaceView("studio")}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#f4efe6]/12 bg-[#141311] px-3 py-1.5 text-xs font-medium text-[#d6cfc3] transition hover:border-[#f4efe6]/30 hover:text-[#f4efe6]"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" />
-                      Înapoi la Studio
+                      Înapoi la Atelier
                     </button>
-                    <span className="text-xs text-slate-400">
-                      Editează textul în stânga și privește actualizarea live în telefonul 9:16
+                    <span className="font-mono text-[11px] text-[#756e64]">
+                      Editează textul în stânga · monitor 9:16 live în dreapta
                     </span>
                   </div>
 
@@ -709,12 +646,12 @@ export default function HomePage() {
 
       {/* Mobile Native-Style Sticky Bottom Navigation Bar */}
       {analysis && (
-        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0e17]/95 px-2 py-2 backdrop-blur-xl md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#f4efe6]/10 bg-[#0e0d0b]/95 px-2 py-2 backdrop-blur-xl md:hidden">
           <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
             {(
               [
-                ["map", "Hartă & Hook", Network],
-                ["dna", "ADN & Nișe", Activity],
+                ["map", "Hartă", Network],
+                ["dna", "ADN", Activity],
                 ["studio", "Regie", AudioLines],
                 ["preview", "9:16", Smartphone],
               ] as const
@@ -726,13 +663,16 @@ export default function HomePage() {
                   type="button"
                   onClick={() => setMobileTab(tab)}
                   className={cn(
-                    "flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold transition",
+                    "relative flex flex-col items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition",
                     active
-                      ? "bg-gradient-to-t from-violet-500/30 to-cyan-500/20 text-white ring-1 ring-violet-400/40"
-                      : "text-slate-400 active:bg-white/5"
+                      ? "bg-[#1b1916] text-[#f4efe6]"
+                      : "text-[#756e64] active:bg-[#141311]"
                   )}
                 >
-                  <Icon className={cn("h-4 w-4", active && "text-cyan-300")} />
+                  {active && (
+                    <span className="absolute inset-x-5 top-0 h-[2px] rounded-full bg-[#ff4d2e]" />
+                  )}
+                  <Icon className={cn("h-4 w-4", active && "text-[#ff4d2e]")} />
                   <span>{label}</span>
                 </button>
               );

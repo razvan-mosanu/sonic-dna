@@ -54,7 +54,7 @@ export function WaveformPlayer({
     const reg = regions.addRegion({
       start: targetHook.start_sec,
       end: targetHook.end_sec,
-      color: "rgba(139, 92, 246, 0.28)",
+      color: "rgba(255, 77, 46, 0.24)",
       drag: true,
       resize: true,
     });
@@ -78,13 +78,13 @@ export function WaveformPlayer({
 
     const ws = WaveSurfer.create({
       container,
-      waveColor: "rgba(148, 163, 184, 0.32)",
-      progressColor: "#38bdf8",
-      cursorColor: "#c084fc",
+      waveColor: "rgba(244, 239, 230, 0.22)",
+      progressColor: "#f4efe6",
+      cursorColor: "#ff4d2e",
       cursorWidth: 2,
-      barWidth: 2.5,
+      barWidth: 2.2,
       barGap: 2,
-      barRadius: 4,
+      barRadius: 3,
       height: 76,
       normalize: true,
       plugins: [regions],
@@ -324,37 +324,34 @@ export function WaveformPlayer({
   const currentLen = hook ? Math.max(1, hook.end_sec - hook.start_sec) : 15;
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0d111b]/95 p-4 backdrop-blur-md">
-      {/* Top row: Hook status + interactive duration presets */}
+    <div className="studio-card rounded-2xl p-4 sm:p-5">
+      {/* Top row: Tape Transport header + hardware duration pills */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-            <Sliders className="h-3.5 w-3.5 text-violet-400" />
-            <span>Hook Editor</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#9b9387]">
+            <Sliders className="h-3.5 w-3.5 text-[#ff4d2e]" />
+            <span>Hook Transport</span>
           </span>
           {hook && (
-            <span className="rounded-full border border-violet-400/35 bg-violet-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-violet-200">
-              {communityLabel}: {formatSeconds(hook.start_sec)} – {formatSeconds(hook.end_sec)} ({currentLen}s)
+            <span className="rounded-full border border-[#ff4d2e]/35 bg-[#ff4d2e]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#f4efe6]">
+              {formatSeconds(hook.start_sec)} — {formatSeconds(hook.end_sec)} · {currentLen}s
             </span>
           )}
-          <span className="hidden text-[11px] text-slate-500 xl:inline">
-            · Trage sau redimensionează zona violet pe waveform
-          </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {hook && onHookChange && (
-            <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-black/35 p-0.5">
+            <div className="flex items-center gap-0.5 rounded-full border border-[#f4efe6]/10 bg-[#0c0b0a] p-0.5">
               {HOOK_LENGTHS.map((len) => (
                 <button
                   key={len}
                   type="button"
                   onClick={() => setHookDuration(len)}
                   className={cn(
-                    "rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold transition",
+                    "rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold transition",
                     currentLen === len
-                      ? "bg-violet-500/35 text-white"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-[#f4efe6] text-[#0c0b0a]"
+                      : "text-[#9b9387] hover:text-[#f4efe6]"
                   )}
                 >
                   {len}s
@@ -369,7 +366,7 @@ export function WaveformPlayer({
               disabled={isRegenerating}
               onClick={onRegenerateForHook}
               title="Regenerează conceptele și cadrele pentru noul interval ales"
-              className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-1 text-[10px] font-semibold text-cyan-200 transition hover:bg-cyan-500/25 hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-full border border-[#ff4d2e]/45 bg-[#ff4d2e]/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#f4efe6] transition hover:bg-[#ff4d2e] hover:text-[#0c0b0a] disabled:opacity-50"
             >
               <RefreshCw className={cn("h-3 w-3", isRegenerating && "animate-spin")} />
               <span>
@@ -383,28 +380,28 @@ export function WaveformPlayer({
               type="button"
               onClick={() => onHookChange(originalHook)}
               title="Revino la hook-ul recomandat de AI"
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-full border border-[#f4efe6]/12 px-2.5 py-1 text-[10px] font-medium text-[#9b9387] hover:text-[#f4efe6]"
             >
-              <RotateCcw className="h-3 w-3" /> Reset AI
+              <RotateCcw className="h-3 w-3" /> Reset
             </button>
           )}
         </div>
       </div>
 
-      {/* Interactive Waveform */}
-      <div className="mt-3 rounded-xl border border-white/5 bg-black/45 px-3 py-2">
+      {/* Interactive Analog Waveform */}
+      <div className="mt-3.5 rounded-xl border border-[#f4efe6]/8 bg-[#0c0b0a] px-3 py-2.5">
         <div ref={containerRef} className="w-full cursor-pointer" />
       </div>
 
       {/* Controls row */}
-      <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={!isReady}
             onClick={togglePlay}
             title="Shortcut: Space"
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-40 sm:flex-none"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#f4efe6]/15 bg-[#1b1916] px-4 py-2 text-xs font-semibold text-[#f4efe6] transition hover:border-[#f4efe6]/35 hover:bg-[#24211d] disabled:opacity-40 sm:flex-none"
           >
             {isPlaying ? (
               <>
@@ -424,10 +421,10 @@ export function WaveformPlayer({
               onClick={toggleHookWindow}
               title="Shortcut: H"
               className={cn(
-                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-md transition disabled:opacity-40 sm:flex-none",
+                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition disabled:opacity-40 sm:flex-none",
                 isLoopingHook && isPlaying
-                  ? "bg-gradient-to-r from-rose-500 to-orange-500 shadow-rose-500/25 hover:brightness-110"
-                  : "bg-gradient-to-r from-violet-500 to-cyan-500 shadow-violet-500/20 hover:brightness-110"
+                  ? "bg-[#f4efe6] text-[#0c0b0a] hover:bg-white"
+                  : "bg-[#ff4d2e] text-[#0c0b0a] hover:bg-[#ff6246]"
               )}
             >
               {isLoopingHook && isPlaying ? (
@@ -449,14 +446,14 @@ export function WaveformPlayer({
               <button
                 type="button"
                 onClick={() => nudgeHook(-5)}
-                className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 font-mono text-[11px] text-slate-300 hover:bg-white/10 hover:text-white"
+                className="rounded-full border border-[#f4efe6]/10 bg-[#0c0b0a] px-2.5 py-1.5 font-mono text-[11px] text-[#9b9387] hover:border-[#f4efe6]/25 hover:text-[#f4efe6]"
               >
                 −5s
               </button>
               <button
                 type="button"
                 onClick={() => nudgeHook(5)}
-                className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 font-mono text-[11px] text-slate-300 hover:bg-white/10 hover:text-white"
+                className="rounded-full border border-[#f4efe6]/10 bg-[#0c0b0a] px-2.5 py-1.5 font-mono text-[11px] text-[#9b9387] hover:border-[#f4efe6]/25 hover:text-[#f4efe6]"
               >
                 +5s
               </button>
@@ -465,9 +462,9 @@ export function WaveformPlayer({
         </div>
 
         {/* Time + Volume */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
           <div className="hidden items-center gap-1.5 sm:flex">
-            <Volume2 className="h-3.5 w-3.5 text-slate-400" />
+            <Volume2 className="h-3.5 w-3.5 text-[#9b9387]" />
             <input
               type="range"
               min={0}
@@ -476,18 +473,21 @@ export function WaveformPlayer({
               value={volume}
               onChange={(e) => setVolume(Number(e.target.value))}
               aria-label="Volum"
-              className="w-16 accent-cyan-400"
+              className="w-16"
             />
           </div>
-          <span className="font-mono text-xs text-slate-400">
-            {formatSeconds(currentTime)} / {formatSeconds(duration)}
+          <span className="font-mono text-xs text-[#9b9387]">
+            {formatSeconds(currentTime)}{" "}
+            <span className="text-[#6f685f]">/</span> {formatSeconds(duration)}
           </span>
         </div>
       </div>
 
       {hook && (
-        <p className="mt-2.5 text-xs text-slate-400">
-          <span className="font-semibold text-slate-300">De ce funcționează:</span>{" "}
+        <p className="mt-3 border-t border-[#f4efe6]/8 pt-2.5 text-xs leading-relaxed text-[#9b9387]">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-[#f4efe6]">
+            {communityLabel} ·{" "}
+          </span>
           {hook.reason}
         </p>
       )}

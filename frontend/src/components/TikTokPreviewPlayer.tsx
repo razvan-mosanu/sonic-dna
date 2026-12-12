@@ -63,7 +63,6 @@ export function TikTokPreviewPlayer({
     Math.min(30, hook ? hook.end_sec - hook.start_sec : 15)
   );
 
-  // Switch automatically to real video mode whenever a video is uploaded
   useEffect(() => {
     setVisualMode(videoUrl ? "video" : "storyboard");
   }, [videoUrl]);
@@ -79,7 +78,6 @@ export function TikTokPreviewPlayer({
   const getActiveMediaEl = (): HTMLMediaElement | null =>
     useRealVideo ? videoRef.current : audioRef.current;
 
-  // Seek preview cleanly whenever hookStart, videoUrl, or concept changes
   useEffect(() => {
     setIsPlaying(false);
     setElapsed(0);
@@ -102,7 +100,6 @@ export function TikTokPreviewPlayer({
     }
   }, [concept.id, audioUrl, videoUrl, hookStart, useRealVideo]);
 
-  // Cleanup & pause automatically if WaveformPlayer starts playing
   useEffect(() => {
     const onOtherAudioActive = (e: Event) => {
       const source = (e as CustomEvent<string>).detail;
@@ -124,7 +121,6 @@ export function TikTokPreviewPlayer({
     };
   }, []);
 
-  // Synced 60fps loop driven by active video or audio element
   useEffect(() => {
     if (!isPlaying) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -167,12 +163,10 @@ export function TikTokPreviewPlayer({
       return;
     }
 
-    // Pause any other active player (e.g. WaveformPlayer) before starting 9:16 preview
     window.dispatchEvent(
       new CustomEvent("sonic-dna:audio-active", { detail: "preview" })
     );
 
-    // Ensure the inactive media element stays paused (no double audio)
     if (useRealVideo) {
       audioRef.current?.pause();
     } else {
@@ -233,41 +227,40 @@ export function TikTokPreviewPlayer({
     <div className="flex flex-col items-center py-1">
       {!useRealVideo && <audio ref={audioRef} src={audioUrl} preload="metadata" />}
 
-      {/* Toggle Real Video Clip vs Storyboard when a video file is loaded */}
+      {/* Toggle Real Video Clip vs Storyboard */}
       {videoUrl && (
-        <div className="mb-3 flex rounded-xl border border-white/10 bg-black/45 p-1 text-[11px]">
+        <div className="mb-3 flex rounded-lg border border-[#f4efe6]/10 bg-[#0e0d0b] p-0.5 text-[11px]">
           <button
             type="button"
             onClick={() => setVisualMode("video")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition",
+              "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition",
               visualMode === "video"
-                ? "bg-gradient-to-r from-violet-500/40 to-cyan-500/40 text-white ring-1 ring-cyan-400/40"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#f4efe6] text-[#0c0b0a]"
+                : "text-[#9b9387] hover:text-[#f4efe6]"
             )}
           >
             <Film className="h-3.5 w-3.5" />
-            Clip Video Real ({hookDuration}s)
+            Clip Real ({hookDuration}s)
           </button>
           <button
             type="button"
             onClick={() => setVisualMode("storyboard")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition",
+              "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition",
               visualMode === "storyboard"
-                ? "bg-white/15 text-white"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#f4efe6] text-[#0c0b0a]"
+                : "text-[#9b9387] hover:text-[#f4efe6]"
             )}
           >
             <ImageIcon className="h-3.5 w-3.5" />
-            Storyboard AI
+            Storyboard
           </button>
         </div>
       )}
 
-      {/* 9:16 Vertical Phone Bezel */}
-      <div className="relative aspect-[9/16] w-full max-w-[295px] overflow-hidden rounded-[2rem] border-[5px] border-slate-800 bg-black shadow-2xl shadow-violet-950/50 ring-1 ring-white/15">
-        {/* REAL UPLOADED MUSIC VIDEO CLIP or STORYBOARD STILL */}
+      {/* 9:16 Vertical Matte Anodized Phone Bezel */}
+      <div className="relative aspect-[9/16] w-full max-w-[295px] overflow-hidden rounded-[2rem] border-[5px] border-[#25221e] bg-[#0a0908] shadow-2xl shadow-black/75 ring-1 ring-[#f4efe6]/12">
         {useRealVideo ? (
           <video
             ref={videoRef}
@@ -290,15 +283,15 @@ export function TikTokPreviewPlayer({
             src={activeFrame.image_url}
             alt={activeFrame.description}
             className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[4500ms] ease-out ${
-              isPlaying ? "scale-110" : "scale-100"
+              isPlaying ? "scale-105" : "scale-100"
             }`}
           />
         ) : null}
 
-        {/* Subtle top/bottom vignette so video remains crisp & legible */}
+        {/* Subtle Top/Bottom Cinema Vignette */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/85" />
 
-        {/* Top 3-Segment TikTok/Reels Progress Bar */}
+        {/* Top 3-Segment Progress Bar */}
         <div className="absolute inset-x-3 top-3 z-20 flex gap-1">
           {dynamicBounds.map((seg, idx) => {
             const segLen = Math.max(0.1, seg.end - seg.start);
@@ -314,10 +307,10 @@ export function TikTokPreviewPlayer({
                 type="button"
                 onClick={() => jumpToSegment(idx)}
                 title={`Sari la ${seg.label}`}
-                className="h-1 flex-1 overflow-hidden rounded-full bg-white/30"
+                className="h-1 flex-1 overflow-hidden rounded-full bg-[#f4efe6]/25"
               >
                 <div
-                  className="h-full rounded-full bg-white transition-all duration-75"
+                  className="h-full rounded-full bg-[#f4efe6] transition-all duration-75"
                   style={{ width: `${fillPct}%` }}
                 />
               </button>
@@ -325,39 +318,38 @@ export function TikTokPreviewPlayer({
           })}
         </div>
 
-        {/* Top Live Status Row */}
+        {/* Top Status Row */}
         <div className="absolute inset-x-3 top-6 z-20 flex items-center justify-between text-[10px]">
-          <span className="rounded-full border border-white/20 bg-black/60 px-2 py-0.5 font-mono font-bold text-cyan-300 backdrop-blur-md">
+          <span className="rounded-md border border-[#f4efe6]/15 bg-[#0c0b0a]/70 px-2 py-0.5 font-mono text-[#f4efe6] backdrop-blur-sm">
             {useRealVideo
               ? `CLIP ${formatSeconds(hookStart)}–${formatSeconds(hookStart + hookDuration)}`
               : dynamicBounds[activeFrameIdx].label}
           </span>
-          <span className="rounded-full bg-black/60 px-2 py-0.5 font-mono text-white/90 backdrop-blur-md">
+          <span className="rounded-md bg-[#0c0b0a]/70 px-2 py-0.5 font-mono text-[#d6cfc3] backdrop-blur-sm">
             {elapsed.toFixed(1)}s / {hookDuration}s
           </span>
         </div>
 
-        {/* Center Interactive Play Overlay + Phase Overlays */}
+        {/* Center Interactive Play & Phase Overlays */}
         <div
           onClick={togglePlay}
           className="absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center px-5 text-center"
         >
           {activeFrameIdx === 0 && (
-            <div className="rounded-xl bg-black/60 px-3.5 py-2.5 shadow-lg ring-1 ring-white/20 backdrop-blur-md">
-              <p className="text-sm font-extrabold leading-snug text-white drop-shadow">
+            <div className="rounded-xl bg-[#0c0b0a]/70 px-3.5 py-2.5 ring-1 ring-[#f4efe6]/20 backdrop-blur-md">
+              <p className="text-sm font-semibold leading-snug text-[#f4efe6]">
                 {concept.hook_overlay}
               </p>
             </div>
           )}
 
-          {/* In storyboard mode show drop card; in real video mode keep frame clean so user sees the real clip! */}
           {activeFrameIdx === 1 && !useRealVideo && (
-            <div className="space-y-1.5">
-              <span className="inline-block rounded-full bg-violet-500/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            <div className="space-y-2">
+              <span className="inline-block rounded-md bg-[#ff4d2e] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0c0b0a]">
                 BEAT DROP SYNC
               </span>
-              <div className="rounded-xl bg-black/60 px-3 py-2 ring-1 ring-violet-400/40 backdrop-blur-md">
-                <p className="text-xs font-semibold leading-snug text-violet-100">
+              <div className="rounded-xl bg-[#0c0b0a]/70 px-3 py-2 ring-1 ring-[#f4efe6]/15 backdrop-blur-md">
+                <p className="text-xs leading-snug text-[#f4efe6]">
                   {activeFrame?.description}
                 </p>
               </div>
@@ -365,28 +357,28 @@ export function TikTokPreviewPlayer({
           )}
 
           {activeFrameIdx === 2 && (
-            <div className="rounded-2xl border border-cyan-400/50 bg-black/70 px-4 py-3 backdrop-blur-md">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">
+            <div className="rounded-xl border border-[#f4efe6]/25 bg-[#0c0b0a]/80 px-4 py-3 backdrop-blur-md">
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#9b9387]">
                 OUT NOW · {communityLabel}
               </p>
-              <p className="mt-1 text-base font-extrabold text-white">
+              <p className="mt-1 font-serif text-xl text-[#f4efe6]">
                 {trackTitle}
               </p>
-              <span className="mt-2 inline-block rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-3 py-1 text-[10px] font-bold text-slate-950">
-                Save Sound 🎵
+              <span className="mt-2 inline-block rounded-full bg-[#f4efe6] px-3 py-0.5 font-mono text-[10px] font-semibold text-[#0c0b0a]">
+                Save Sound
               </span>
             </div>
           )}
 
           {!isPlaying && (
-            <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/55 text-white shadow-xl backdrop-blur-md transition hover:scale-105">
-              <Play className="ml-0.5 h-5 w-5 fill-white" />
+            <div className="mt-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#f4efe6]/30 bg-[#0c0b0a]/70 text-[#f4efe6] shadow-xl backdrop-blur-sm transition hover:scale-105 hover:border-[#ff4d2e]">
+              <Play className="ml-0.5 h-5 w-5 fill-[#f4efe6]" />
             </div>
           )}
         </div>
 
-        {/* TikTok Right-Side Action Rail */}
-        <div className="absolute bottom-20 right-2.5 z-20 flex flex-col items-center gap-3 text-white">
+        {/* Right-Side Action Rail */}
+        <div className="absolute bottom-20 right-2.5 z-20 flex flex-col items-center gap-3 text-[#f4efe6]">
           <button
             type="button"
             onClick={() => setLiked((v) => !v)}
@@ -394,17 +386,17 @@ export function TikTokPreviewPlayer({
           >
             <Heart
               className={`h-6 w-6 drop-shadow ${
-                liked ? "fill-rose-500 text-rose-500" : "text-white"
+                liked ? "fill-[#ff4d2e] text-[#ff4d2e]" : "text-[#f4efe6]"
               }`}
             />
-            <span className="text-[10px] font-semibold">
+            <span className="font-mono text-[10px]">
               {liked ? "48.3K" : "48.2K"}
             </span>
           </button>
 
           <div className="flex flex-col items-center gap-0.5">
             <MessageCircle className="h-6 w-6 drop-shadow" />
-            <span className="text-[10px] font-semibold">1,240</span>
+            <span className="font-mono text-[10px]">1,240</span>
           </div>
 
           <button
@@ -414,42 +406,43 @@ export function TikTokPreviewPlayer({
           >
             <Bookmark
               className={`h-6 w-6 drop-shadow ${
-                saved ? "fill-amber-400 text-amber-400" : "text-white"
+                saved ? "fill-[#e5a93c] text-[#e5a93c]" : "text-[#f4efe6]"
               }`}
             />
-            <span className="text-[10px] font-semibold">
+            <span className="font-mono text-[10px]">
               {saved ? "9.5K" : "9.4K"}
             </span>
           </button>
 
           <div className="flex flex-col items-center gap-0.5">
             <Share2 className="h-5 w-5 drop-shadow" />
-            <span className="text-[10px] font-semibold">3.1K</span>
+            <span className="font-mono text-[10px]">3.1K</span>
           </div>
 
+          {/* Analog Vinyl Disc Icon */}
           <div
-            className={`mt-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-slate-500 bg-gradient-to-tr from-violet-600 to-cyan-400 ${
+            className={`mt-1 flex h-8 w-8 items-center justify-center rounded-full border border-[#f4efe6]/25 bg-[#161412] ${
               isPlaying ? "animate-spin" : ""
             }`}
             style={{ animationDuration: "4s" }}
           >
-            <div className="h-2.5 w-2.5 rounded-full bg-black" />
+            <div className="h-2.5 w-2.5 rounded-full bg-[#ff4d2e]" />
           </div>
         </div>
 
         {/* Bottom Caption & Audio Bar */}
         <div className="absolute inset-x-3 bottom-3 z-20 pr-10 text-left">
-          <p className="text-xs font-bold text-white drop-shadow">
+          <p className="text-xs font-semibold text-[#f4efe6] drop-shadow">
             @artist.official
           </p>
-          <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-100 drop-shadow">
+          <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#e8e2d7] drop-shadow">
             {concept.caption}
           </p>
-          <p className="mt-1 truncate text-[10px] font-semibold text-cyan-200">
+          <p className="mt-1 truncate font-mono text-[10px] text-[#d6cfc3]">
             {concept.hashtags.slice(0, 4).join(" ")}
           </p>
-          <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-white/90">
-            <Music2 className="h-3 w-3 shrink-0 text-cyan-300" />
+          <div className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] text-[#f4efe6]/90">
+            <Music2 className="h-3 w-3 shrink-0 text-[#ff4d2e]" />
             <span className="truncate">
               {trackTitle} · {formatSeconds(hookStart)}–{formatSeconds(hookStart + hookDuration)}
             </span>
@@ -457,21 +450,26 @@ export function TikTokPreviewPlayer({
         </div>
       </div>
 
-      {/* Compact Controls below Phone */}
+      {/* Hardware Transport Controls Below Monitor */}
       <div className="mt-3 flex items-center gap-2">
         <button
           type="button"
           onClick={togglePlay}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md transition hover:brightness-110"
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition",
+            isPlaying
+              ? "bg-[#f4efe6] text-[#0c0b0a] hover:bg-white"
+              : "bg-[#ff4d2e] text-[#0c0b0a] hover:bg-[#ff6247]"
+          )}
         >
           {isPlaying ? (
             <>
-              <Pause className="h-3.5 w-3.5" /> Pauză
+              <Pause className="h-3.5 w-3.5 fill-current" /> Pauză
             </>
           ) : (
             <>
-              <Play className="h-3.5 w-3.5" />
-              {useRealVideo ? `Redă Clip Video (${hookDuration}s)` : `Redă Preview (${hookDuration}s)`}
+              <Play className="h-3.5 w-3.5 fill-current" />
+              {useRealVideo ? `Redă Clip (${hookDuration}s)` : `Redă Preview (${hookDuration}s)`}
             </>
           )}
         </button>
@@ -480,7 +478,7 @@ export function TikTokPreviewPlayer({
           type="button"
           onClick={restart}
           title="Restart clip"
-          className="rounded-xl border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+          className="rounded-lg border border-[#f4efe6]/12 bg-[#1b1916] p-2 text-[#9b9387] transition hover:border-[#f4efe6]/30 hover:text-[#f4efe6]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
@@ -489,10 +487,10 @@ export function TikTokPreviewPlayer({
           type="button"
           onClick={toggleMute}
           title={isMuted ? "Unmute" : "Mute"}
-          className="rounded-xl border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+          className="rounded-lg border border-[#f4efe6]/12 bg-[#1b1916] p-2 text-[#9b9387] transition hover:border-[#f4efe6]/30 hover:text-[#f4efe6]"
         >
           {isMuted ? (
-            <VolumeX className="h-3.5 w-3.5 text-rose-400" />
+            <VolumeX className="h-3.5 w-3.5 text-[#ff4d2e]" />
           ) : (
             <Volume2 className="h-3.5 w-3.5" />
           )}
