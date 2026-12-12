@@ -62,12 +62,39 @@ _LYRIC_KEYWORDS: Dict[str, Tuple[str, ...]] = {
 }
 
 _LRC_TAG_RE = re.compile(r"\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]")
+_BRACKET_META_RE = re.compile(r"\[[^\]]{1,80}\]")
+_PAREN_STRUCT_RE = re.compile(
+    r"\(\s*(?:x\d+|\d+x|bis|refren|strof[aă]|pre-?refren|chorus|pre-?chorus|post-?chorus|"
+    r"verse|bridge|intro|outro|hook|solo|instrumental|interlude|break|drop|"
+    r"feat\.?|ft\.?|cu)\b[^)\n]{0,50}\)",
+    re.IGNORECASE,
+)
+_PAREN_SPEAKER_RE = re.compile(
+    r"(?:^\s*\([A-ZĂÂÎȘȚ0-9][^\n()]{0,40}\)\s*:?\s*$|\([^\n()]{1,40}\)\s*:)",
+    re.MULTILINE,
+)
+_LINE_SECTION_RE = re.compile(
+    r"^\s*(?:refren|strof[aă]|pre-?refren|chorus|pre-?chorus|post-?chorus|"
+    r"verse|bridge|intro|outro|hook)\b[^\n:]{0,35}:\s*",
+    re.IGNORECASE | re.MULTILINE,
+)
+_REPEAT_SUFFIX_RE = re.compile(r"\b(?:x\d+|\d+x)\b", re.IGNORECASE)
 
 
 def _fold_diacritics(text: str) -> str:
     """Fold Romanian/European diacritics (ăâîșț -> aaist) into lowercase ASCII."""
     decomposed = unicodedata.normalize("NFKD", text.lower())
     return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def _strip_lyric_annotations(text: str) -> str:
+    """Strip Genius/Versuri.ro section headers, repeat tags (Refren x2), and speaker labels."""
+    cleaned = _BRACKET_META_RE.sub(" ", text)
+    cleaned = _PAREN_STRUCT_RE.sub(" ", cleaned)
+    cleaned = _PAREN_SPEAKER_RE.sub(" ", cleaned)
+    cleaned = _LINE_SECTION_RE.sub("", cleaned)
+    cleaned = _REPEAT_SUFFIX_RE.sub(" ", cleaned)
+    return re.sub(r"[ \t]+", " ", cleaned).strip()
 
 
 def _parse_lrc_lines(lyrics: Optional[str]) -> List[Tuple[int, str]]:
@@ -79,7 +106,7 @@ def _parse_lrc_lines(lyrics: Optional[str]) -> List[Tuple[int, str]]:
         tags = list(_LRC_TAG_RE.finditer(raw_line))
         if not tags:
             continue
-        clean_text = _LRC_TAG_RE.sub("", raw_line).strip()
+        clean_text = _strip_lyric_annotations(_LRC_TAG_RE.sub("", raw_line)).strip()
         if not clean_text:
             continue
         for match in tags:
@@ -297,7 +324,7 @@ def _apply_lyrics_nudge(dna: Dict[str, float], lyrics: Optional[str]) -> Dict[st
     if not lyrics or not lyrics.strip():
         return dna
 
-    cleaned = _LRC_TAG_RE.sub(" ", lyrics)
+    cleaned = _strip_lyric_annotations(_LRC_TAG_RE.sub(" ", lyrics))
     folded = _fold_diacritics(cleaned)
     updated = dict(dna)
     hit_counts: Dict[str, int] = {}
