@@ -1,0 +1,152 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Gaming Late Night",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#000000",
+      "#22d3ee",
+      "#ff00ff"
+    ],
+    "audio_cue": "Cut pe fiecare lovitură de tobe la începutul drop-ului.",
+    "hook_overlay": "Când prietenii zic că e doar un joc, dar e viața mea.",
+    "script": "Sec 0-3: Cadru cu tastatura luminată în întuneric. Sec 3-8: Close-up pe reacția feței, transpirată și concentrată. Sec 8-15: Monitorul reflectat în ochelari în timp ce ecranul afișează victorie.",
+    "caption": "Nu înțeleg presiunea până nu sunt în meci. ⚡🎮",
+    "hashtags": [
+      "#808bucharest",
+      "#gaminglife",
+      "#clutch",
+      "#romania",
+      "#nocap"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Close-up pe mâini nervoase tastând rapid pe un setup iluminat neon.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Neon albastru intens",
+        "image_prompt": "Close-up of gamer hands on a mechanical keyboard, neon cyan lighting, dark room, cinematic bokeh."
+      },
+      {
+        "frame": 2,
+        "description": "Chipul artistului luminat doar de strălucirea monitorului în întuneric.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Glow monitor rece",
+        "image_prompt": "Portrait of a focused young man, face illuminated by monitor glow, dark bedroom, cinematic aesthetic, high contrast."
+      },
+      {
+        "frame": 3,
+        "description": "Ecranul monitorului afișând un mesaj de victorie reflectat în lentilele ochelarilor.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Static Close-Up",
+        "lighting": "Reflexie magenta",
+        "image_prompt": "Extreme close-up of glasses reflecting a bright digital victory screen, dark background, cyberpunk vibe."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Velocity Transition",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 96,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#1e1e1e",
+      "#00ffff",
+      "#ffffff"
+    ],
+    "audio_cue": "Tranziție rapidă pe prima bătaie a basului la secunda 3.",
+    "hook_overlay": "Schimbă perspectiva, schimbă totul. Vezi finalul.",
+    "script": "Sec 0-3: Mers alert pe stradă noaptea. Sec 3-8: Tranziție rapidă (whip pan) spre interiorul mașinii. Sec 8-15: Artistul gesticulând în ritmul basului.",
+    "caption": "Schimbăm vibe-ul instant. 🚀💨",
+    "hashtags": [
+      "#bucharestnight",
+      "#808",
+      "#transition",
+      "#rapromania",
+      "#velocity"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Picioare mergând rapid pe asfaltul umed dintr-un oraș nocturn.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Low Angle Tracking",
+        "lighting": "Neon urban rece",
+        "image_prompt": "Low angle shot of sneakers walking on wet city asphalt at night, neon reflections, cinematic street photography."
+      },
+      {
+        "frame": 2,
+        "description": "Mişcare rapidă a camerei tip whip-pan ce trece prin fereastra mașinii.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Whip Pan Transition",
+        "lighting": "Lumina orașului difuză",
+        "image_prompt": "Motion blur whip pan shot through a car window, urban night lights streaking, cinematic transition."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul în interiorul mașinii, mișcându-se energic în ritmul piesei.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Gimbal Orbit",
+        "lighting": "Umbre nocturne dinamice",
+        "image_prompt": "Artist sitting in a car, energetic movement, dynamic shadows, city lights passing by, cinematic trap music video style."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Studio Energy",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#000000",
+      "#ff2288",
+      "#22d3ee"
+    ],
+    "audio_cue": "Cut sincronizat pe fiecare ad-lib al artistului.",
+    "hook_overlay": "Așa se naște piesa asta în studio.",
+    "script": "Sec 0-3: Artistul verifică sound-ul la căști. Sec 3-8: Artistul fredonează cu pasiune. Sec 8-15: Zoom brusc pe ecranul cu proiectul muzical.",
+    "caption": "Procesul e tot ce contează. 🎙️🔥",
+    "hashtags": [
+      "#studiovibes",
+      "#808bucharest",
+      "#makingmusic",
+      "#artistlife",
+      "#trap"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul punându-și căștile mari în studioul întunecat.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Handheld Close-Up",
+        "lighting": "Lumina caldă studio",
+        "image_prompt": "Close-up of an artist putting on professional headphones, dark studio environment, warm subtle light on face."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul cântând pasional, cu ochii închiși, în fața microfonului.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Static Close-Up",
+        "lighting": "Contre-jour magenta",
+        "image_prompt": "Artist singing passionately into a studio microphone, silhouette lighting, cinematic atmosphere, purple and blue ambient lights."
+      },
+      {
+        "frame": 3,
+        "description": "Zoom rapid pe monitorul ce arată undele audio ale piesei.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Rapid Zoom-In",
+        "lighting": "Neon cyan monitor",
+        "image_prompt": "Extreme close-up shot of a DAW software monitor showing complex audio waveforms, neon cyan interface, cinematic focus."
+      }
+    ]
+  }
+]

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Mentalitatea de Fier",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#1a1a1a",
+      "#fb7185",
+      "#ffffff"
+    ],
+    "audio_cue": "Cut pe primul beat agresiv al refrenului.",
+    "hook_overlay": "Când toată lumea doarme, tu construiești ceva diferit.",
+    "script": "Sec 0-3: Privire fixă în oglinda vestiarului, respiri adânc. Sec 3-8: Te filmezi în timp ce îți legi șireturile cu determinare. Sec 8-15: Începi setul de forță, fața concentrată sub lumina rece.",
+    "caption": "Disciplina e singura scurtătură. ⛓️‍💥",
+    "hashtags": [
+      "#gymtok",
+      "#bucharest",
+      "#808",
+      "#discipline",
+      "#lifestyle"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul se privește intens în oglinda vestiarului cu lumini reci.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Neon & Contrast",
+        "image_prompt": "Cinematic close-up of a determined person looking into a locker room mirror, cool blue lighting, high contrast."
+      },
+      {
+        "frame": 2,
+        "description": "Detaliu cu mâinile transpirate care își strâng șireturile pantofilor sport.",
+        "timestamp_cue": "0:03–0:08",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Umbre Nocturne",
+        "image_prompt": "Close-up of hands tying shoelaces in a gym environment, dark atmosphere, dramatic shadows, cinematic grain."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul execută o repetare grea, fundalul e neclar cu greutăți.",
+        "timestamp_cue": "0:08–0:15",
+        "camera_move": "Handheld Tracking",
+        "lighting": "Lumină Laterală",
+        "image_prompt": "Person lifting a heavy barbell in a dark gym, side lighting highlighting muscle tension and chalk dust in the air."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Drop-ul de la 200kg",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 98,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#000000",
+      "#fb7185",
+      "#333333"
+    ],
+    "audio_cue": "Tranziția vizuală se sincronizează perfect cu basul care intră.",
+    "hook_overlay": "Așteaptă până la drop. Aici se vede cine a muncit.",
+    "script": "Sec 0-3: Te pregătești sub bară, liniște totală. Sec 3-5: Pregătire mentală cu privirea în jos. Sec 5-15: Explozie de energie odată cu drop-ul, ridicare în forță maximă.",
+    "caption": "808 în boxe, greutăți în mână. ⚡",
+    "hashtags": [
+      "#gymmotivation",
+      "#trapmusic",
+      "#bucharestgym",
+      "#pr",
+      "#fitness"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stă sub bară, concentrat, în liniște deplină.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Slow Pan",
+        "lighting": "Contre-Jour Cald",
+        "image_prompt": "Wide shot of a person standing under a heavy barbell in a gym, dim lighting, cinematic silhouette."
+      },
+      {
+        "frame": 2,
+        "description": "Prim-plan cu fața artistului, ochii închiși înainte de efort.",
+        "timestamp_cue": "0:03–0:05",
+        "camera_move": "Static Close-Up",
+        "lighting": "Umbre Nocturne",
+        "image_prompt": "Extreme close-up of a face with eyes closed, intense expression, sweat drops, moody dark lighting."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul împinge bara sus, lumina scânteiază pe discuri.",
+        "timestamp_cue": "0:05–0:15",
+        "camera_move": "Fast Zoom In",
+        "lighting": "Neon & Contrast",
+        "image_prompt": "Dynamic action shot of a person lifting a heavy barbell, gym lights reflecting on plates, high energy motion blur."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Vibe de Noapte",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 85,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#000000",
+      "#525252",
+      "#fb7185"
+    ],
+    "audio_cue": "Cut pe vocea artistului la intrarea în refren.",
+    "hook_overlay": "Bucharest la 3 dimineața. Nicio scuză.",
+    "script": "Sec 0-3: Artistul stă lângă o mașină, lumina orașului pe fundal. Sec 3-8: Privire directă la cameră, vibe de artist. Sec 8-15: Mișcări naturale pe ritm, focus pe detaliile vestimentare.",
+    "caption": "Direct din stradă. #808BUCHAREST 🌃",
+    "hashtags": [
+      "#bucharestnight",
+      "#rapromania",
+      "#artistlife",
+      "#808",
+      "#vibe"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul sprijinit de capota unei mașini într-o parcare goală.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "0.5x Wide Cut",
+        "lighting": "Neon & Asfalt Ud",
+        "image_prompt": "Person leaning against a car in an empty parking lot, night city lights, wet asphalt reflecting neon colors."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul privind fix spre cameră cu lumini care trec pe lângă.",
+        "timestamp_cue": "0:03–0:08",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Lumini Urbane",
+        "image_prompt": "Medium shot of an artist staring into the camera, cinematic night city atmosphere, blurred street lights in background."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul își aranjează haina, mișcare naturală, look încrezător.",
+        "timestamp_cue": "0:08–0:15",
+        "camera_move": "Static Close-Up",
+        "lighting": "Umbre Nocturne",
+        "image_prompt": "Close-up of a person adjusting their jacket, confident gaze, moody urban night lighting, high contrast."
+      }
+    ]
+  }
+]

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Ecoul mesajelor nescrise",
+    "trend_angle": "Heartbreak POV",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#1e3a8a",
+      "#60a5fa",
+      "#0f172a"
+    ],
+    "audio_cue": "Cut pe ecranul telefonului la secunda 2 cand incepe vocea.",
+    "hook_overlay": "Cea mai grea parte e sa stergi mesajul inainte sa-l trimiti.",
+    "script": "Sec 0-3: Filmare in camera intunecata, privire fixa in telefon. Sec 3-8: Tastez un mesaj lung pe telefon, apoi sterg totul cu backspace. Sec 8-15: Inchid telefonul si ma uit pe fereastra spre orasul luminat.",
+    "caption": "Uneori, tăcerea spune mai mult decât orice mesaj aș putea scrie. 🌙",
+    "hashtags": [
+      "#ecoultau",
+      "#dor",
+      "#pov",
+      "#romania",
+      "#heartbreak"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Close-up pe fata artistului luminat doar de lumina rece a ecranului.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Lumina albastra ecran",
+        "image_prompt": "Cinematic close-up of a person in a dark room, face illuminated only by the cold blue light of a smartphone screen, melancholic expression, high contrast."
+      },
+      {
+        "frame": 2,
+        "description": "Mana scriind rapid pe tastatura telefonului, apoi stergand tot textul.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Close-Up",
+        "lighting": "Umbre nocturne",
+        "image_prompt": "Macro shot of fingers typing on a smartphone screen in a dark environment, focus on the screen reflection, moody atmosphere, cinematic photography."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul se uita pe geamul plin de picaturi de ploaie spre oras.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Slow Pan",
+        "lighting": "Lumina stradala difuza",
+        "image_prompt": "Side profile of a person looking out of a window with raindrops on the glass, blurred city lights in the background, night time, melancholic aesthetic."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Reflexia in fereastra",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 88,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#0f172a",
+      "#3b82f6",
+      "#93c5fd"
+    ],
+    "audio_cue": "Tranzitie rapida pe drop la secunda 6.",
+    "hook_overlay": "Povestea pe care n-am spus-o niciodata.",
+    "script": "Sec 0-6: Cadru cu profilul meu privind spre geamul intunecat. Sec 6-12: Tranzitie brusca (zoom in) pe reflexia mea in geam. Sec 12-15: Cadru larg cu camera goala, melancolie.",
+    "caption": "Ecoul tău rămâne aici, în fiecare colț de cameră. 🕯️",
+    "hashtags": [
+      "#muzica",
+      "#acoustic",
+      "#mood",
+      "#indiepop",
+      "#dor"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Prim-plan cu artistul uitandu-se fix in camera intr-o camera intunecata.",
+        "timestamp_cue": "0:00–0:06",
+        "camera_move": "Static Close-Up",
+        "lighting": "Umbre profunde",
+        "image_prompt": "Cinematic portrait of an artist in a dim bedroom, shadows obscuring half the face, deep blue tones, emotional atmosphere, high resolution."
+      },
+      {
+        "frame": 2,
+        "description": "Tranzitie spre reflexia artistului intr-un geam plin de condens.",
+        "timestamp_cue": "0:06–0:12",
+        "camera_move": "Gimbal Push-In",
+        "lighting": "Contre-jour difuz",
+        "image_prompt": "Reflection of a person in a misty window pane, raindrops visible on the glass, ethereal and blurry, cool blue color grading, cinematic style."
+      },
+      {
+        "frame": 3,
+        "description": "Cadru larg al unei camere goale cu lumina albastra de la fereastra.",
+        "timestamp_cue": "0:12–0:15",
+        "camera_move": "Static Wide Shot",
+        "lighting": "Lumina albastra rece",
+        "image_prompt": "Wide shot of an empty bedroom at night, cold blue light streaming through the window, minimalist and lonely aesthetic, cinematic composition."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Confesiune in masina",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 95,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#1e293b",
+      "#60a5fa",
+      "#ffffff"
+    ],
+    "audio_cue": "Cut pe buzele artistului la inceputul versului.",
+    "hook_overlay": "Unele piese sunt pur si simplu grele.",
+    "script": "Sec 0-5: Stau in masina parcata, ploua afara, lumina difuza. Sec 5-10: Cânt versul cu ochii inchisi, foarte intim. Sec 10-15: Privesc in camera cu melancolie.",
+    "caption": "Am scris asta într-o noapte în care nu puteam să dorm. 🌧️",
+    "hashtags": [
+      "#artist",
+      "#acustic",
+      "#romania",
+      "#ecoultau",
+      "#newmusic"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul in masina, ploaia se vede pe parbriz in fundal.",
+        "timestamp_cue": "0:00–0:05",
+        "camera_move": "Handheld Static",
+        "lighting": "Lumina stradala difuza",
+        "image_prompt": "Artist sitting in a car at night, rain streaking down the windshield, city lights blurred in the background, moody and intimate atmosphere."
+      },
+      {
+        "frame": 2,
+        "description": "Close-up pe fata artistului cantand cu pasiune si emotie.",
+        "timestamp_cue": "0:05–0:10",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Lumina albastra rece",
+        "image_prompt": "Extreme close-up of an artist singing with eyes closed, intense emotion, cool blue lighting, cinematic soft focus, high quality."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul priveste prin geamul masinii spre bezna noptii.",
+        "timestamp_cue": "0:10–0:15",
+        "camera_move": "Slow Pan",
+        "lighting": "Umbre nocturne",
+        "image_prompt": "Artist looking out of the car window into the dark night, melancholic expression, soft blue highlights on the face, cinematic night photography."
+      }
+    ]
+  }
+]

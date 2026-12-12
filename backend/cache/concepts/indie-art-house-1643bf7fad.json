@@ -1,0 +1,149 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Ecoul de duminică",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#475569",
+      "#94a3b8",
+      "#cbd5e1"
+    ],
+    "audio_cue": "Cut pe text la fiecare vers, sincronizare cu respirația artistului",
+    "hook_overlay": "Unele amintiri dor mai mult când plouă afară",
+    "script": "Sec 0-3: Cadru cu o fereastră aburită. Sec 3-8: Mână care scrie ceva pe o foaie mototolită. Sec 8-15: Privire melancolică spre cerul gri.",
+    "caption": "Uneori e nevoie doar de un ecou ca să știi că ești acolo. 🌧️🕯️",
+    "hashtags": [
+      "#ecoultau",
+      "#melancolie",
+      "#analogvibe",
+      "#artdump"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Fereastră cu picături de ploaie reflectând lumina difuză a zilei.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Lumina naturală gri",
+        "image_prompt": "Close-up of a window pane with raindrops, moody overcast sky, 35mm film aesthetic, cinematic grain, soft focus."
+      },
+      {
+        "frame": 2,
+        "description": "Mână care scrie poezie cu un stilou vechi pe hârtie texturată.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Umbre moi interioare",
+        "image_prompt": "Hand writing on vintage paper with a fountain pen, soft indoor lighting, 35mm film style, high grain, cinematic composition."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul privește melancolic pe fereastră, siluetă conturată de lumină.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Slow Pan",
+        "lighting": "Contre-jour difuz",
+        "image_prompt": "Silhouette of a young person looking out a window, overcast daylight, cinematic atmosphere, 35mm film grain, melancholic mood."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Tranziția Galeriei",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 94,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#1e293b",
+      "#334155",
+      "#64748b"
+    ],
+    "audio_cue": "Tranziție rapidă pe lovitura de tobă la secunda 5",
+    "hook_overlay": "O seară într-o galerie care nu există",
+    "script": "Sec 0-5: Mers lent printr-o galerie goală. Sec 5-10: Zoom rapid pe un tablou abstract. Sec 10-15: Cadru cu reflexia în sticlă.",
+    "caption": "Artă pentru momentele în care tăcerea spune totul. 🎞️🖼️",
+    "hashtags": [
+      "#gallerywalk",
+      "#cinematic",
+      "#ecoultau",
+      "#visualdiary"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Coridor lung și gol într-o galerie de artă minimalistă.",
+        "timestamp_cue": "0:00–0:05",
+        "camera_move": "Gimbal Steady Walk",
+        "lighting": "Spoturi reci",
+        "image_prompt": "Empty minimalist art gallery corridor, long perspective, cinematic lighting, 35mm film style, high grain, desaturated colors."
+      },
+      {
+        "frame": 2,
+        "description": "Zoom rapid pe o textură abstractă de pe un perete gri.",
+        "timestamp_cue": "0:05–0:10",
+        "camera_move": "Rapid Zoom In",
+        "lighting": "Lumină laterală dură",
+        "image_prompt": "Abstract painting detail, sharp shadows, cinematic lighting, grain, 35mm photography, high contrast."
+      },
+      {
+        "frame": 3,
+        "description": "Reflexia feței artistului într-o ramă de sticlă a tabloului.",
+        "timestamp_cue": "0:10–0:15",
+        "camera_move": "Static Close-Up",
+        "lighting": "Reflexie difuză",
+        "image_prompt": "Self-reflection on a glass frame in a gallery, cinematic atmosphere, 35mm film grain, moody lighting."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Autentic în oraș",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 91,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#57534e",
+      "#a8a29e",
+      "#d6d3d1"
+    ],
+    "audio_cue": "Cut la finalul frazei muzicale pe fiecare cadru",
+    "hook_overlay": "Momentele în care muzica preia controlul",
+    "script": "Sec 0-5: Artistul stând pe o bancă udă în oraș. Sec 5-10: Prim-plan cu artistul fredonând. Sec 10-15: Cadru cu picioarele mergând pe asfalt.",
+    "caption": "Sunt doar eu, muzica și orașul de ieri. 🎧🌆",
+    "hashtags": [
+      "#artistlife",
+      "#raw",
+      "#ecoultau",
+      "#moodygram"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artist așezat pe o bancă de lemn udă, privire pierdută.",
+        "timestamp_cue": "0:00–0:05",
+        "camera_move": "Low Angle Static",
+        "lighting": "Neon și asfalt ud",
+        "image_prompt": "Artist sitting on a wet wooden bench in the city, rain, moody lighting, cinematic, 35mm grain, urban atmosphere."
+      },
+      {
+        "frame": 2,
+        "description": "Prim-plan cu fața artistului, fredonând lin, ochi închiși.",
+        "timestamp_cue": "0:05–0:10",
+        "camera_move": "Handheld Drift",
+        "lighting": "Lumină difuză de seară",
+        "image_prompt": "Close-up of artist singing softly, eyes closed, emotional expression, cinematic lighting, 35mm film grain, soft focus."
+      },
+      {
+        "frame": 3,
+        "description": "Picioare mergând pe asfaltul lucios după ploaie.",
+        "timestamp_cue": "0:10–0:15",
+        "camera_move": "Low Angle Follow",
+        "lighting": "Reflexii urbane",
+        "image_prompt": "Walking feet on wet city asphalt, reflections, rainy atmosphere, cinematic color grading, 35mm film grain."
+      }
+    ]
+  }
+]

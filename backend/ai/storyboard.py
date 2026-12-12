@@ -1,4 +1,4 @@
-"""Storyboard image generation for Sonic DNA using Gemini image models with Pillow fallback."""
+"""Storyboard 16:9 image generation: FFmpeg video keyframes, Gemini images, and graded mood photography."""
 
 from __future__ import annotations
 
@@ -6,140 +6,245 @@ import hashlib
 import io
 import logging
 import os
-import textwrap
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+
+try:
+    from backend.ai.viral_engine import find_ffmpeg_bin, find_uploaded_media
+except ImportError:
+    from ai.viral_engine import find_ffmpeg_bin, find_uploaded_media
 
 logger = logging.getLogger(__name__)
 
+ROOT_DIR = Path(__file__).resolve().parents[2]
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 STORYBOARD_DIR = BACKEND_DIR / "static" / "storyboards"
+UPLOADS_DIR = BACKEND_DIR / "static" / "uploads"
+MOOD_PHOTOS_DIR = ROOT_DIR / "frontend" / "public" / "storyboards"
 
 load_dotenv(BACKEND_DIR / ".env")
 
 DEFAULT_IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-lite-image")
+TARGET_SIZE = (960, 540)  # 16:9 cinematic frame matching ConceptsPanel aspect-video
 _IMAGE_API_QUOTA_EXHAUSTED = False
 _IMAGE_API_PROBED = False
+
+_COMMUNITY_PHOTO_SETS: dict[str, tuple[str, str, str]] = {
+    "late-night": ("late-night-car.jpg", "street-trap-bass.jpg", "studio-session.jpg"),
+    "main-character": ("rooftop-sunset.jpg", "late-night-car.jpg", "studio-session.jpg"),
+    "gym-adrenaline": ("street-trap-bass.jpg", "festival-rave-drop.jpg", "studio-session.jpg"),
+    "heartbreak-pov": ("heartbreak-rain.jpg", "late-night-car.jpg", "studio-session.jpg"),
+    "festival-euphoria": ("festival-rave-drop.jpg", "rooftop-sunset.jpg", "studio-session.jpg"),
+    "sunset-rooftop": ("rooftop-sunset.jpg", "late-night-car.jpg", "studio-session.jpg"),
+    "underground-club": ("festival-rave-drop.jpg", "street-trap-bass.jpg", "studio-session.jpg"),
+    "nostalgic-2000s": ("rooftop-sunset.jpg", "heartbreak-rain.jpg", "studio-session.jpg"),
+    "street-cypher": ("street-trap-bass.jpg", "late-night-car.jpg", "studio-session.jpg"),
+    "coffee-focus": ("rooftop-sunset.jpg", "studio-session.jpg", "heartbreak-rain.jpg"),
+    "roadtrip-crew": ("rooftop-sunset.jpg", "late-night-car.jpg", "festival-rave-drop.jpg"),
+    "dark-romance": ("late-night-car.jpg", "heartbreak-rain.jpg", "street-trap-bass.jpg"),
+    "couple-edits": ("rooftop-sunset.jpg", "heartbreak-rain.jpg", "late-night-car.jpg"),
+    "gaming-montage": ("street-trap-bass.jpg", "festival-rave-drop.jpg", "late-night-car.jpg"),
+    "indie-art-house": ("heartbreak-rain.jpg", "rooftop-sunset.jpg", "studio-session.jpg"),
+}
+_DEFAULT_PHOTO_SET: tuple[str, str, str] = (
+    "studio-session.jpg",
+    "festival-rave-drop.jpg",
+    "rooftop-sunset.jpg",
+)
 
 
 def _ensure_dir() -> None:
     STORYBOARD_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def _slug_hash(track_title: str) -> str:
-    return hashlib.sha1(track_title.strip().lower().encode("utf-8")).hexdigest()[:6]
+def _slug_hash(track_title: str, hook_start: float, hook_end: float) -> str:
+    raw = f"v2|{track_title.strip().lower()}|{int(hook_start)}|{int(hook_end)}"
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:7]
 
 
-def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for candidate in (
-        Path("C:/Windows/Fonts/segoeui.ttf"),
-        Path("C:/Windows/Fonts/arial.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-    ):
-        if candidate.exists():
-            try:
-                return ImageFont.truetype(str(candidate), size=size)
-            except OSError:
-                continue
-    return ImageFont.load_default(size=size)
+def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    cleaned = (hex_color or "").lstrip("#")
+    if len(cleaned) == 6:
+        try:
+            return (int(cleaned[0:2], 16), int(cleaned[2:4], 16), int(cleaned[4:6], 16))
+        except ValueError:
+            pass
+    return (99, 102, 241)
 
 
-def _render_fallback_card(
+def _resolve_video_path(track_title: str, video_url: str | None) -> Path | None:
+    """Resolve uploaded video file on disk either from video_url or upload filename slug."""
+    if video_url:
+        parsed_path = urlparse(video_url).path
+        name = Path(parsed_path).name
+        if name:
+            candidate = UPLOADS_DIR / name
+            if candidate.exists() and candidate.is_file():
+                return candidate
+    return find_uploaded_media(track_title, {".mp4", ".webm", ".mov", ".m4v"})
+
+
+def _extract_video_keyframe(
+    video_path: Path,
+    timestamp_sec: float,
     output_path: Path,
-    community_label: str,
+    accent_hex: str,
+) -> bool:
+    """Extract a real 16:9 keyframe from an uploaded music video via FFmpeg."""
+    cmd = [
+        find_ffmpeg_bin(),
+        "-y",
+        "-ss",
+        f"{max(0.0, timestamp_sec):.2f}",
+        "-i",
+        str(video_path),
+        "-frames:v",
+        "1",
+        "-vf",
+        f"scale={TARGET_SIZE[0]}:{TARGET_SIZE[1]}:force_original_aspect_ratio=increase,crop={TARGET_SIZE[0]}:{TARGET_SIZE[1]}",
+        str(output_path),
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, timeout=5, check=False)
+        if proc.returncode == 0 and output_path.exists() and output_path.stat().st_size > 0:
+            # Apply subtle LUT polish so the frame feels cohesive in Director Studio
+            with Image.open(output_path) as raw_img:
+                graded = _apply_lut_grade(raw_img.convert("RGB"), accent_hex, blend=0.10)
+                graded.save(output_path, format="PNG")
+            return True
+    except Exception as exc:
+        logger.debug("FFmpeg keyframe extraction failed at %.2fs: %s", timestamp_sec, exc)
+    return False
+
+
+def _apply_lut_grade(img: Image.Image, accent_hex: str, blend: float = 0.14) -> Image.Image:
+    """Apply subtle cinematic color tint and contrast polish without obscuring the photo."""
+    tint = Image.new("RGB", img.size, _hex_to_rgb(accent_hex))
+    mixed = Image.blend(img, tint, alpha=blend)
+    return ImageEnhance.Contrast(mixed).enhance(1.08)
+
+
+def _crop_directorial_shot(img: Image.Image, frame_idx: int) -> Image.Image:
+    """Create 3 distinct shot compositions (Wide / Medium / Close-Up) from a high-res photo."""
+    # Shot 1: Wide establishing shot; Shot 2: Medium rule-of-thirds push-in; Shot 3: Close-up detail
+    zoom_and_focus = {
+        1: (1.02, (0.50, 0.50)),
+        2: (1.24, (0.34, 0.44)),
+        3: (1.46, (0.68, 0.54)),
+    }
+    zoom, centering = zoom_and_focus.get(frame_idx, (1.0, (0.5, 0.5)))
+    base = ImageOps.fit(img, (int(TARGET_SIZE[0] * zoom), int(TARGET_SIZE[1] * zoom)), centering=centering)
+    if base.size == TARGET_SIZE:
+        return base
+    w, h = base.size
+    cx = int((w - TARGET_SIZE[0]) * centering[0])
+    cy = int((h - TARGET_SIZE[1]) * centering[1])
+    return base.crop((cx, cy, cx + TARGET_SIZE[0], cy + TARGET_SIZE[1]))
+
+
+def _render_cinematic_photo_card(
+    output_path: Path,
+    community_id: str,
     concept_idx: int,
     frame_idx: int,
-    description: str,
+    accent_hex: str,
 ) -> None:
-    """Create a clean 9:16 vertical storyboard placeholder PNG when image API is unavailable."""
-    width, height = 540, 960
-    img = Image.new("RGB", (width, height), color=(14, 16, 28))
-    draw = ImageDraw.Draw(img)
+    """Render a clean, text-free 16:9 cinematic storyboard photo graded to the concept LUT."""
+    photo_set = _COMMUNITY_PHOTO_SETS.get(community_id, _DEFAULT_PHOTO_SET)
+    photo_name = photo_set[(concept_idx - 1) % len(photo_set)]
+    source_photo = MOOD_PHOTOS_DIR / photo_name
 
-    # Subtle vertical gradient bands
-    palettes = [
-        ((24, 24, 58), (92, 42, 132)),
-        ((16, 36, 52), (34, 118, 128)),
-        ((38, 20, 44), (146, 54, 92)),
-    ]
-    top_c, bot_c = palettes[(concept_idx - 1) % len(palettes)]
+    if source_photo.exists():
+        try:
+            with Image.open(source_photo) as src:
+                shot = _crop_directorial_shot(src.convert("RGB"), frame_idx)
+                graded = _apply_lut_grade(shot, accent_hex, blend=0.14 + 0.03 * (frame_idx - 1))
+                graded.save(output_path, format="PNG")
+                return
+        except Exception as exc:
+            logger.warning("Failed processing mood photo %s: %s", source_photo.name, exc)
+
+    # Pure text-free atmospheric bokeh fallback if static photo assets are absent
+    width, height = TARGET_SIZE
+    img = Image.new("RGB", (width, height), color=(12, 15, 26))
+    draw = ImageDraw.Draw(img)
+    accent = _hex_to_rgb(accent_hex)
     for y in range(height):
         t = y / height
-        r = int(top_c[0] * (1 - t) + bot_c[0] * t)
-        g = int(top_c[1] * (1 - t) + bot_c[1] * t)
-        b = int(top_c[2] * (1 - t) + bot_c[2] * t)
+        r = int(14 * (1 - t) + (accent[0] // 3) * t)
+        g = int(18 * (1 - t) + (accent[1] // 3) * t)
+        b = int(32 * (1 - t) + (accent[2] // 3) * t)
         draw.line([(0, y), (width, y)], fill=(r, g, b))
-
-    # Frame border
-    draw.rectangle([(24, 24), (width - 24, height - 24)], outline=(255, 255, 255), width=2)
-
-    font_title = _load_font(26)
-    font_body = _load_font(22)
-
-    draw.text((48, 56), f"SONIC DNA // {community_label.upper()}", fill=(210, 220, 255), font=font_title)
-    draw.text((48, 102), f"CONCEPT {concept_idx}  |  FRAME {frame_idx}/3", fill=(140, 240, 210), font=font_body)
-
-    wrapped = textwrap.fill(description, width=32)
-    draw.multiline_text((48, 380), wrapped, fill=(245, 245, 250), font=font_body, spacing=10)
-
+    orb_x = int(width * (0.25 + 0.22 * frame_idx))
+    orb_y = int(height * (0.38 + 0.08 * concept_idx))
+    draw.ellipse([(orb_x - 140, orb_y - 140), (orb_x + 140, orb_y + 140)], fill=accent)
+    img = img.filter(ImageFilter.GaussianBlur(radius=64))
     img.save(output_path, format="PNG")
 
 
 def _generate_single_image(
     prompt: str,
     output_path: Path,
-    community_label: str,
+    community_id: str,
     concept_idx: int,
     frame_idx: int,
-    description: str,
+    accent_hex: str,
+    video_path: Path | None,
+    keyframe_ts: float,
 ) -> None:
     global _IMAGE_API_QUOTA_EXHAUSTED, _IMAGE_API_PROBED
     if output_path.exists() and output_path.stat().st_size > 0:
         return
 
+    # 1. If the user uploaded a real music video, extract a genuine 16:9 keyframe from the hook!
+    if video_path is not None:
+        if _extract_video_keyframe(video_path, keyframe_ts, output_path, accent_hex):
+            return
+
+    # 2. Try Gemini image generation when quota is available
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key or _IMAGE_API_QUOTA_EXHAUSTED:
-        _render_fallback_card(output_path, community_label, concept_idx, frame_idx, description)
-        return
+    if api_key and not _IMAGE_API_QUOTA_EXHAUSTED:
+        try:
+            _IMAGE_API_PROBED = True
+            client = genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                    timeout=10000,
+                ),
+            )
+            response = client.models.generate_content(
+                model=DEFAULT_IMAGE_MODEL,
+                contents=f"Widescreen 16:9 cinematic storyboard photograph, no text or watermarks: {prompt}",
+                config=types.GenerateContentConfig(
+                    response_modalities=["IMAGE"],
+                ),
+            )
+            for candidate in response.candidates or []:
+                if not candidate.content or not candidate.content.parts:
+                    continue
+                for part in candidate.content.parts:
+                    inline = getattr(part, "inline_data", None)
+                    if inline and inline.data:
+                        img = Image.open(io.BytesIO(inline.data)).convert("RGB")
+                        fitted = ImageOps.fit(img, TARGET_SIZE)
+                        fitted.save(output_path, format="PNG")
+                        return
+        except Exception as exc:
+            if "RESOURCE_EXHAUSTED" in str(exc) and "limit: 0" in str(exc):
+                _IMAGE_API_QUOTA_EXHAUSTED = True
+            logger.debug("Gemini image API unavailable for %s (%s); using cinematic photo card.", output_path.name, exc)
 
-    try:
-        _IMAGE_API_PROBED = True
-        client = genai.Client(
-            api_key=api_key,
-            http_options=types.HttpOptions(
-                retry_options=types.HttpRetryOptions(attempts=1),
-                timeout=10000,
-            ),
-        )
-        response = client.models.generate_content(
-            model=DEFAULT_IMAGE_MODEL,
-            contents=f"Vertical 9:16 TikTok storyboard frame, cinematic photography, no text or watermarks: {prompt}",
-            config=types.GenerateContentConfig(
-                response_modalities=["IMAGE"],
-            ),
-        )
-        for candidate in response.candidates or []:
-            if not candidate.content or not candidate.content.parts:
-                continue
-            for part in candidate.content.parts:
-                inline = getattr(part, "inline_data", None)
-                if inline and inline.data:
-                    img = Image.open(io.BytesIO(inline.data))
-                    img.save(output_path, format="PNG")
-                    return
-        logger.warning("No image bytes returned for %s; using fallback card.", output_path.name)
-    except Exception as exc:
-        if "RESOURCE_EXHAUSTED" in str(exc) and "limit: 0" in str(exc):
-            _IMAGE_API_QUOTA_EXHAUSTED = True
-        logger.warning("Image generation failed for %s (%s); using fallback card.", output_path.name, exc)
-
-    _render_fallback_card(output_path, community_label, concept_idx, frame_idx, description)
+    # 3. Render graded 16:9 cinematic photography (Wide / Medium / Close-Up, zero burned-in text)
+    _render_cinematic_photo_card(output_path, community_id, concept_idx, frame_idx, accent_hex)
 
 
 def attach_storyboard_images(
@@ -147,33 +252,61 @@ def attach_storyboard_images(
     track_title: str,
     community_id: str,
     community_label: str,
+    hook_start: float = 0.0,
+    hook_end: float = 15.0,
+    video_url: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Generate storyboard PNGs concurrently and populate `image_url` on each frame."""
+    """Generate 16:9 storyboard PNGs concurrently and preserve all Director Studio fields."""
     _ensure_dir()
-    track_hash = _slug_hash(track_title)
-    tasks: list[tuple[str, Path, int, int, str]] = []
+    track_hash = _slug_hash(track_title, hook_start, hook_end)
+    video_path = _resolve_video_path(track_title, video_url)
+    hook_span = max(3.0, float(hook_end - hook_start))
 
+    # Staggered fractional offsets inside [hook_start, hook_end] across 3 concepts × 3 frames
+    concept_offsets = {
+        1: (0.12, 0.48, 0.84),
+        2: (0.20, 0.56, 0.90),
+        3: (0.08, 0.40, 0.76),
+    }
+
+    tasks: list[tuple[str, Path, int, int, str, float]] = []
     cleaned_concepts: list[dict[str, Any]] = []
+
     for c_idx, concept in enumerate(concepts, start=1):
+        palette = concept.get("color_palette") or ["#6366f1", "#0ea5e9", "#1e1b4b"]
+        accent_hex = palette[0] if palette else "#6366f1"
+        offsets = concept_offsets.get(c_idx, (0.15, 0.50, 0.85))
         frames_out: list[dict[str, Any]] = []
+
         for f_idx, frame in enumerate(concept.get("storyboard_frames", []), start=1):
             filename = f"{community_id}-{track_hash}-c{c_idx}-f{f_idx}.png"
             out_path = STORYBOARD_DIR / filename
             prompt = frame.get("image_prompt") or frame.get("description") or community_label
-            desc = frame.get("description", "")
-            tasks.append((prompt, out_path, c_idx, f_idx, desc))
+            frac = offsets[(f_idx - 1) % len(offsets)]
+            keyframe_ts = float(hook_start) + hook_span * frac
+            tasks.append((prompt, out_path, c_idx, f_idx, accent_hex, keyframe_ts))
+
             frames_out.append(
                 {
                     "frame": f_idx,
-                    "description": desc,
+                    "description": frame.get("description", ""),
                     "image_url": f"/static/storyboards/{filename}",
+                    "timestamp_cue": frame.get("timestamp_cue"),
+                    "camera_move": frame.get("camera_move"),
+                    "lighting": frame.get("lighting"),
                 }
             )
+
         cleaned_concepts.append(
             {
                 "id": concept.get("id", f"concept-{c_idx}"),
                 "title": concept["title"],
                 "trend_angle": concept["trend_angle"],
+                "format_type": concept.get("format_type"),
+                "retention_score": concept.get("retention_score"),
+                "difficulty": concept.get("difficulty"),
+                "color_palette": palette,
+                "audio_cue": concept.get("audio_cue"),
                 "hook_overlay": concept["hook_overlay"],
                 "script": concept["script"],
                 "caption": concept["caption"],
@@ -182,9 +315,9 @@ def attach_storyboard_images(
             }
         )
 
-    if tasks and not _IMAGE_API_PROBED:
-        first_prompt, first_out, first_c, first_f, first_desc = tasks[0]
-        _generate_single_image(first_prompt, first_out, community_label, first_c, first_f, first_desc)
+    if tasks and video_path is None and not _IMAGE_API_PROBED:
+        p0, out0, c0, f0, hex0, ts0 = tasks[0]
+        _generate_single_image(p0, out0, community_id, c0, f0, hex0, video_path, ts0)
         remaining_tasks = tasks[1:]
     else:
         remaining_tasks = tasks
@@ -195,12 +328,14 @@ def attach_storyboard_images(
                 _generate_single_image,
                 prompt,
                 out_path,
-                community_label,
+                community_id,
                 c_idx,
                 f_idx,
-                desc,
+                accent_hex,
+                video_path,
+                keyframe_ts,
             )
-            for prompt, out_path, c_idx, f_idx, desc in remaining_tasks
+            for prompt, out_path, c_idx, f_idx, accent_hex, keyframe_ts in remaining_tasks
         ]
         for future in futures:
             future.result()

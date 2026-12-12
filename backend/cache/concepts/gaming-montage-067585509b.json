@@ -1,0 +1,152 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Gaming Midnight Flow",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#000000",
+      "#22d3ee",
+      "#ff00ff"
+    ],
+    "audio_cue": "Cut pe ecranul monitorului exact când intră beat-ul la a doua secundă",
+    "hook_overlay": "Când pierzi noțiunea timpului în timpul meciului decisiv",
+    "script": "Sec 0-2: Artistul privește intens spre monitor. Sec 2-8: Close-up rapid pe mâini și mouse. Sec 8-15: Artistul se lasă pe spate, zâmbind satisfăcut în lumina albastră.",
+    "caption": "E 3 dimineața și sunt încă aici. 🎮✨",
+    "hashtags": [
+      "#gaming",
+      "#halo0300",
+      "#noaptea",
+      "#vibes",
+      "#setup"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Chipul artistului luminat doar de strălucirea albastră a unui monitor mare.",
+        "timestamp_cue": "0:00–0:02",
+        "camera_move": "Static Close-Up",
+        "lighting": "Contre-jour monitor",
+        "image_prompt": "Close-up portrait of a young man looking at a glowing monitor in a dark room, blue screen light reflecting on face, cinematic lighting, sharp focus."
+      },
+      {
+        "frame": 2,
+        "description": "Mâini agitate pe tastatură și mouse, mișcări rapide sincronizate cu ritmul.",
+        "timestamp_cue": "0:02–0:09",
+        "camera_move": "Handheld Quick Cuts",
+        "lighting": "Neon cyan highlights",
+        "image_prompt": "Extreme close-up of hands typing fast on a backlit mechanical keyboard, glowing cyan keys, motion blur, dark gaming room environment."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul se lasă pe spate în scaunul de gaming, fundalul e blurat.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Slow Pull Back",
+        "lighting": "Umbre nocturne",
+        "image_prompt": "Wide shot of a gamer leaning back in a high-end chair, dark room, ambient purple and blue LED lights in the background, cinematic mood."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Velocity Sync",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 96,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#0f172a",
+      "#22d3ee",
+      "#ffffff"
+    ],
+    "audio_cue": "Tranziție rapidă tip whip-pan fix pe schimbarea ritmului",
+    "hook_overlay": "Sincronizează-ți pulsul cu sunetul de la ora 03:00",
+    "script": "Sec 0-3: Cadru static cu artistul în picioare. Sec 3-9: Whip-pan rapid către setul de lumini RGB. Sec 9-15: Flash-uri de lumină sincronizate pe fiecare lovitură de tobă.",
+    "caption": "Simte frecvența. ⚡🎧",
+    "hashtags": [
+      "#techno",
+      "#velocity",
+      "#edit",
+      "#music",
+      "#halo"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stă nemișcat în întuneric, doar conturul este vizibil.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Shot",
+        "lighting": "Umbre conturate",
+        "image_prompt": "Silhouette of a man standing in a dark studio, minimalist, cinematic rim lighting, sharp contours, 8k resolution."
+      },
+      {
+        "frame": 2,
+        "description": "Camera se rotește violent spre peretele cu benzi LED colorate.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Whip-Pan Transition",
+        "lighting": "Neon RGB",
+        "image_prompt": "Fast motion blur transition showing colorful LED strips on a dark wall, vibrant magenta and cyan colors, high energy."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul se mișcă sacadat în timp ce luminile pulsează pe ritm.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Handheld Shaky Cam",
+        "lighting": "Stroboscop RGB",
+        "image_prompt": "Man dancing in a dark room with fast stroboscopic light effects, cyan and magenta pulses, cinematic film grain, intense energy."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Raw Studio Vibe",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#1e293b",
+      "#38bdf8",
+      "#020617"
+    ],
+    "audio_cue": "Zoom in digital pe ochi la începutul versului",
+    "hook_overlay": "Aici se naște sunetul de la 3 dimineața",
+    "script": "Sec 0-3: Prim-plan pe fața artistului concentrat. Sec 3-9: Cadru pe mixerul audio și butoanele luminate. Sec 9-15: Artistul dă din cap pe drop.",
+    "caption": "Procesul e cel mai important. 🎹🔥",
+    "hashtags": [
+      "#studiolife",
+      "#artist",
+      "#producție",
+      "#halo0300",
+      "#romania"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Ochiul artistului reflectând lumina rece a ecranului.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Macro Zoom In",
+        "lighting": "Lumină albă rece",
+        "image_prompt": "Extreme close-up of a human eye with digital code reflection, cinematic, sharp details, blue light, dark background."
+      },
+      {
+        "frame": 2,
+        "description": "Mâna artistului mutând un fader pe consola audio.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Tracking",
+        "lighting": "Butoane luminate neon",
+        "image_prompt": "Close-up of fingers adjusting a mixing console fader, glowing buttons, shallow depth of field, professional studio equipment."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul stă în fața consolei, siluetă în lumina ecranelor.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Slow Push-In",
+        "lighting": "Contrast puternic",
+        "image_prompt": "Medium shot of an artist working at a desk in a dark studio, blue screen glow, silhouette, cinematic atmosphere, high contrast."
+      }
+    ]
+  }
+]

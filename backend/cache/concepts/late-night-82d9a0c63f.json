@@ -1,0 +1,152 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Ecoul singurătății la semafor",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#0f172a",
+      "#38bdf8",
+      "#1e293b"
+    ],
+    "audio_cue": "Cut pe imagine la fiecare schimbare de acord în refren",
+    "hook_overlay": "Uneori liniștea de la 2 dimineața spune totul",
+    "script": "Sec 0-3: Cadru cu mâna pe volan, mașina stă la semafor în ploaie. Sec 3-8: Privire pe geam spre luminile orașului blurate. Sec 8-15: Artistul se uită în oglinda retrovizoare, reflexie melancolică.",
+    "caption": "Piesele astea lovesc altfel când ești singur în mașină. 🌧️🌙",
+    "hashtags": [
+      "#romania",
+      "#indiepop",
+      "#nightdrive",
+      "#melancolie",
+      "#muzicanoua"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Mâna artistului pe volan, lumini stradale reflectate în parbrizul ud.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Neon & Asfalt Ud",
+        "image_prompt": "Close-up of a hand resting on a car steering wheel at night, rain streaks on windshield, blurry city neon lights in background, cinematic lighting."
+      },
+      {
+        "frame": 2,
+        "description": "Cadru prin geamul lateral spre clădirile luminate difuz în noapte.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Slow Pan Left",
+        "lighting": "Umbre Nocturne",
+        "image_prompt": "View from a car window at night, rainy street, out of focus street lights, cool blue tones, cinematic moody atmosphere."
+      },
+      {
+        "frame": 3,
+        "description": "Reflexia artistului în oglinda retrovizoare, privire pierdută spre drum.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Contre-Jour Cald",
+        "image_prompt": "Reflective shot in a car rearview mirror, silhouette of a person looking forward, warm dashboard glow hitting the face, cinematic dark aesthetic."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Tranziția nocturnă",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 96,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#000000",
+      "#38bdf8",
+      "#334155"
+    ],
+    "audio_cue": "Cut rapid pe percuție la secunda 5 pentru tranziția de locație",
+    "hook_overlay": "Drumul spre nicăieri începe cu piesa potrivită",
+    "script": "Sec 0-5: Cadru static cu bordul mașinii aprins. Sec 5-8: Tranziție rapidă (whip pan) spre exteriorul mașinii. Sec 8-15: Cadru larg cu mașina trecând prin intersecția pustie.",
+    "caption": "Noaptea e mai frumoasă cu muzica asta. 🌌🚗",
+    "hashtags": [
+      "#nightdrive",
+      "#cinematic",
+      "#ecoultau",
+      "#romaniamusic",
+      "#vibes"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Dashboard-ul mașinii cu ecrane și butoane iluminate în albastru electric.",
+        "timestamp_cue": "0:00–0:05",
+        "camera_move": "Static Macro",
+        "lighting": "Neon Dash",
+        "image_prompt": "Close-up of a car dashboard with glowing blue digital displays and buttons, dark interior, cinematic night lighting."
+      },
+      {
+        "frame": 2,
+        "description": "Mișcare rapidă de cameră spre exterior prin geamul deschis.",
+        "timestamp_cue": "0:05–0:08",
+        "camera_move": "Whip Pan Transition",
+        "lighting": "Lumina Stradala",
+        "image_prompt": "Motion blur transition shot moving from inside a car to the outside, street lights streaking, high speed feeling."
+      },
+      {
+        "frame": 3,
+        "description": "Mașina văzută din spate depărtându-se pe un bulevard pustiu.",
+        "timestamp_cue": "0:08–0:15",
+        "camera_move": "Wide Angle Cut",
+        "lighting": "Neon & Asfalt Ud",
+        "image_prompt": "Wide shot of a car driving away on an empty city street at night, wet asphalt reflecting neon signs, cinematic composition."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Intimitatea din studio",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#1e1b4b",
+      "#60a5fa",
+      "#000000"
+    ],
+    "audio_cue": "Sincronizează mișcarea capului cu ritmul vocii",
+    "hook_overlay": "Momentul în care piesa asta prinde sens",
+    "script": "Sec 0-4: Artistul stă la microfon, lumină slabă pe față. Sec 4-10: Close-up pe mâini care ating o chitară. Sec 10-15: Artistul închide ochii și trăiește versul.",
+    "caption": "Uneori trebuie doar să simți muzica. 🎤✨",
+    "hashtags": [
+      "#raw",
+      "#studio",
+      "#artist",
+      "#ecoultau",
+      "#acustic"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artist la microfon, profil iluminat de o lumină albastră discretă.",
+        "timestamp_cue": "0:00–0:04",
+        "camera_move": "Static Close-Up",
+        "lighting": "Blue Hour Studio",
+        "image_prompt": "Portrait of a musician in a recording studio, dim blue lighting, profile view, cinematic moody atmosphere, no text."
+      },
+      {
+        "frame": 2,
+        "description": "Cadru detaliat pe mâinile artistului pe corzile chitarei.",
+        "timestamp_cue": "0:04–0:10",
+        "camera_move": "Macro Handheld",
+        "lighting": "Warm Backlight",
+        "image_prompt": "Close-up of hands playing an acoustic guitar, shallow depth of field, warm light hitting the strings, cinematic texture."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul cu ochii închiși, transpus în starea piesei.",
+        "timestamp_cue": "0:10–0:15",
+        "camera_move": "Slow Push-In",
+        "lighting": "Umbre Nocturne",
+        "image_prompt": "Close-up shot of an artist with eyes closed, lost in music, moody lighting, dark background, cinematic focus."
+      }
+    ]
+  }
+]
