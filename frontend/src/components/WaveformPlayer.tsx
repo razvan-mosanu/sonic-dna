@@ -41,6 +41,9 @@ export function WaveformPlayer({
     setIsPlaying(false);
     setCurrentTime(0);
 
+    let isCancelled = false;
+    const fetchController = new AbortController();
+
     const regions = RegionsPlugin.create();
     regionsRef.current = regions;
 
@@ -60,7 +63,13 @@ export function WaveformPlayer({
 
     wsRef.current = ws;
 
+    ws.on("error", (err) => {
+      if ((err as unknown as Error)?.name === "AbortError") return;
+      console.error("WaveSurfer error:", err);
+    });
+
     ws.on("ready", () => {
+      if (isCancelled) return;
       setIsReady(true);
       setDuration(ws.getDuration());
       const activeHook = hookRef.current;
@@ -91,10 +100,27 @@ export function WaveformPlayer({
       }
     });
 
-    ws.load(audioUrl);
+    (async () => {
+      try {
+        const res = await fetch(audioUrl, { signal: fetchController.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        if (isCancelled) return;
+        await ws.loadBlob(blob);
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError" || isCancelled) return;
+        console.error("Failed to load audio:", err);
+      }
+    })();
 
     return () => {
-      ws.destroy();
+      isCancelled = true;
+      fetchController.abort();
+      try {
+        ws.destroy();
+      } catch {
+        // Ignore cleanup abort errors during React StrictMode unmount
+      }
       wsRef.current = null;
       regionsRef.current = null;
     };
