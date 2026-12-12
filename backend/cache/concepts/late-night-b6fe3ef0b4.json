@@ -1,0 +1,149 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Gânduri la 2 AM",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#0f172a",
+      "#38bdf8",
+      "#bae6fd"
+    ],
+    "audio_cue": "Cut pe vizorul geamului la intrarea percuției.",
+    "hook_overlay": "Acele nopți când orașul tace dar mintea ta urlă.",
+    "script": "Sec 0-3: Privire prin geamul mașinii spre luminile orașului. Sec 3-8: Detaliu pe picăturile de ploaie care se scurg pe geam. Sec 8-15: Artistul privește în gol, luminat doar de farurile din sens opus.",
+    "caption": "Uneori liniștea e cea mai zgomotoasă. 🌃",
+    "hashtags": [
+      "#noaptealba",
+      "#stare",
+      "#romania",
+      "#melancolie"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Cadru prin parbrizul mașinii, farurile din față creează reflexii albastre.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Wide",
+        "lighting": "Neon & Asfalt Ud",
+        "image_prompt": "Cinematic shot from inside a car through the windshield at night, rain streaks, blurred blue city neon lights, wet dark asphalt, melancholic mood, 8k resolution."
+      },
+      {
+        "frame": 2,
+        "description": "Macro pe picăturile de ploaie care se preling pe geamul lateral.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Drift",
+        "lighting": "Reflexii Urbane",
+        "image_prompt": "Extreme macro close-up of raindrops on a car window at night, city lights blurred in the background into soft bokeh, deep navy and cyan color palette, cinematic lighting."
+      },
+      {
+        "frame": 3,
+        "description": "Chipul artistului luminat slab de bord, privirea pierdută spre stradă.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Slow Push-In",
+        "lighting": "Lumina Bordului",
+        "image_prompt": "Portrait of a young person inside a car, soft warm dashboard glow illuminating the face, dark moody interior shadows, cinematic blue exterior lighting, introspective look."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Vibrația orașului",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 95,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#1e293b",
+      "#0ea5e9",
+      "#f1f5f9"
+    ],
+    "audio_cue": "Tranziție rapidă între cadre exact pe beat-ul percuției.",
+    "hook_overlay": "Orașul meu în 15 secunde.",
+    "script": "Sec 0-3: Cadru static cu semaforul roșu. Sec 3-8: Tranziții rapide pe ritm între detalii de stradă. Sec 8-15: Mișcare fluidă de gimbal prin trafic.",
+    "caption": "Noaptea asta are un alt ritm. 🎧",
+    "hashtags": [
+      "#noaptealba",
+      "#citylights",
+      "#beatdrop",
+      "#vibeprov"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Semafor roșu reflectat în asfaltul ud de după ploaie.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Shot",
+        "lighting": "Neon Roșu",
+        "image_prompt": "Cinematic shot of a glowing red traffic light reflected in a wet asphalt road at night, dark atmospheric urban setting, hyper-realistic, 8k."
+      },
+      {
+        "frame": 2,
+        "description": "Montaj rapid cu lumini de clădiri și mașini care trec.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Fast Cuts",
+        "lighting": "Contrast Urban",
+        "image_prompt": "Fast montage style, blurred city lights, motion streaks of car headlights in the dark, cyan and magenta accents, cinematic film grain."
+      },
+      {
+        "frame": 3,
+        "description": "Călătorie rapidă prin pasaj subteran, luminile se transformă în linii.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Gimbal Motion",
+        "lighting": "Flash-uri Neon",
+        "image_prompt": "POV driving through a dark city tunnel, motion blur from neon lights passing by, cinematic wide angle, high speed, moody night aesthetic."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "În spatele sunetului",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#020617",
+      "#38bdf8",
+      "#0f172a"
+    ],
+    "audio_cue": "Artistul se sincronizează cu versurile în cadru.",
+    "hook_overlay": "Noaptea albă sună cam așa.",
+    "script": "Sec 0-3: Artistul în mașină, fredonând piesa. Sec 3-8: Cadru artistic cu mâna pe volan. Sec 8-15: Artistul privește în cameră, conectându-se cu privitorul.",
+    "caption": "Sesiuni nocturne. Noapte Albă. 🌑",
+    "hashtags": [
+      "#artist",
+      "#noaptealba",
+      "#studiosession",
+      "#romanianmusic"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stând pe locul pasagerului, luminat de lumina rece a telefonului.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Handheld Close-Up",
+        "lighting": "Lumina Ecranului",
+        "image_prompt": "Artist sitting in the passenger seat of a car at night, face illuminated by the cold blue light of a smartphone screen, dark background, cinematic mood."
+      },
+      {
+        "frame": 2,
+        "description": "Mâna artistului ieșită ușor pe geam, simțind curentul de aer nocturn.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Follow",
+        "lighting": "Umbre Nocturne",
+        "image_prompt": "Close-up of a hand reaching out from a moving car window into the night air, city lights blurred in background, moody atmospheric, cinematic lighting."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul privește fix în cameră, zâmbind ușor la finalul piesei.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Static Zoom",
+        "lighting": "Contre-Jour Cald",
+        "image_prompt": "Artist looking directly into the camera, intimate atmosphere, soft warm interior car lighting, dark exterior, cinematic depth of field, sharp focus on eyes."
+      }
+    ]
+  }
+]

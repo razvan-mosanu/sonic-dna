@@ -1,0 +1,152 @@
+[
+  {
+    "id": "concept-1",
+    "title": "3 AM Underground Reality",
+    "trend_angle": "The feeling of leaving the club while the sun is about to rise.",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#f43f5e",
+      "#1f2937",
+      "#000000"
+    ],
+    "audio_cue": "Cut pe primul kick puternic la secunda 2",
+    "hook_overlay": "Singurul loc unde timpul chiar se oprește la 3 dimineața.",
+    "script": "Sec 0-3: Cadru cu picioarele mergând pe asfaltul ud. Sec 3-8: Privire în sus spre luminile orașului blurate. Sec 8-15: Artistul se uită fix în cameră cu ochii obosiți dar fericiți.",
+    "caption": "HALO 03:00. Nimic altceva nu mai contează. 🕯️⚡",
+    "hashtags": [
+      "#halo0300",
+      "#underground",
+      "#bucharestnight",
+      "#technovibes",
+      "#pov"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Picioare în adidași mergând pe asfaltul umed sub lumina roșie a unui stâlp.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "0.5x Wide Low-Angle",
+        "lighting": "Lumină roșie stradală",
+        "image_prompt": "Low angle shot of sneakers walking on wet asphalt, red neon street light reflection, cinematic, moody 8k."
+      },
+      {
+        "frame": 2,
+        "description": "Plan detaliu cu fața artistului luminată intermitent de un stroboscop roșu.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Shake",
+        "lighting": "Stroboscop roșu intens",
+        "image_prompt": "Portrait of a man, intense gaze, red strobe lighting, bokeh city background, moody atmosphere, cinematic photography."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul se îndepărtează în noapte, siluetă pierdută în fum și lumină.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Slow Pull-Back",
+        "lighting": "Umbre nocturne",
+        "image_prompt": "Silhouette walking away in a dark alleyway, hazy atmosphere, red backlight, cinematic, underground rave vibe."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Strobe Flash Transition",
+    "trend_angle": "Extreme sync between dark silence and chaotic rave energy.",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 98,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#000000",
+      "#f43f5e",
+      "#ffffff"
+    ],
+    "audio_cue": "Tranziție rapidă pe drop la secunda 3",
+    "hook_overlay": "Atenție: volumul la maxim pentru experiență completă.",
+    "script": "Sec 0-3: Artistul stă nemișcat în întuneric total. Sec 3-8: Explozie de mișcare și stroboscop pe drop. Sec 8-15: Edit rapid cu cadre din club.",
+    "caption": "3 dimineața. HALO e tot ce aud. 🔊🔥",
+    "hashtags": [
+      "#halo",
+      "#rave",
+      "#techno",
+      "#drop",
+      "#edit"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stă în întuneric complet, doar conturul feței este vizibil.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Întuneric total",
+        "image_prompt": "Close up face in total darkness, minimal rim lighting, high contrast, cinematic photography, sharp focus."
+      },
+      {
+        "frame": 2,
+        "description": "Explozie de lumini stroboscopice roșii într-o mulțime care dansează frenetic.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Fast Gimbal Pan",
+        "lighting": "Stroboscop intens",
+        "image_prompt": "Crowd in a warehouse rave, intense red strobe lights, blurry motion, chaotic energy, 35mm film grain."
+      },
+      {
+        "frame": 3,
+        "description": "Cadru wide cu un DJ mixând pe fundalul unui perete de beton.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "0.5x Wide Cut",
+        "lighting": "Neon & Asfalt",
+        "image_prompt": "DJ booth in a dark warehouse, concrete walls, neon red lights, wide angle, cinematic lighting, 8k."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Raw Studio Focus",
+    "trend_angle": "The artist creating the sound, unedited and authentic.",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#111827",
+      "#f43f5e",
+      "#ef4444"
+    ],
+    "audio_cue": "Focalizare pe sunet la secunda 1",
+    "hook_overlay": "Procesul creativ la ora 3 dimineața.",
+    "script": "Sec 0-3: Mână pe un mixer audio, lumini slabe. Sec 3-8: Artistul dă din cap pe ritm. Sec 8-15: Cadru close-up pe ochii concentrați.",
+    "caption": "HALO 03:00. Aici prinde viață. 🎧🌒",
+    "hashtags": [
+      "#studiovibes",
+      "#artist",
+      "#electronicmusic",
+      "#halo0300",
+      "#behindthescenes"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Mâini pe un controller audio cu butoane luminate roșu.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Lumină caldă studio",
+        "image_prompt": "Hands on audio mixer, glowing red buttons, dark studio environment, macro shot, cinematic lighting."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul în studio, capul plecat, mișcându-se pe beat.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Static Close-Up",
+        "lighting": "Umbre nocturne",
+        "image_prompt": "Artist in home studio, dark room, red ambient lighting, focus on body movement, cinematic, moody."
+      },
+      {
+        "frame": 3,
+        "description": "Prim-plan cu fața artistului reflectând lumina ecranului de laptop.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Slow Handheld Tilt",
+        "lighting": "Ecran albastru/roșu",
+        "image_prompt": "Portrait of an artist, focused expression, reflected screen light, dark background, raw style, cinematic photography."
+      }
+    ]
+  }
+]

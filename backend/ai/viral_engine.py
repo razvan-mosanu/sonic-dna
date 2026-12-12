@@ -7,10 +7,12 @@ import json
 import logging
 import os
 import re
+import shutil
+import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from dotenv import load_dotenv
 from google import genai
@@ -23,6 +25,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 COMMUNITIES_PATH = ROOT_DIR / "shared" / "communities.json"
 CONCEPTS_CACHE_DIR = BACKEND_DIR / "cache" / "concepts"
+UPLOADS_DIR = BACKEND_DIR / "static" / "uploads"
 
 load_dotenv(BACKEND_DIR / ".env")
 
@@ -32,12 +35,14 @@ TEXT_MODEL_CANDIDATES: tuple[str, ...] = tuple(
         [
             _PRIMARY_TEXT_MODEL,
             "gemini-3.1-flash-lite",
-            "gemini-3.5-flash",
             "gemini-3.5-flash-lite",
+            "gemini-3.5-flash",
         ]
     )
 )
 _CONCEPTS_CACHE: dict[tuple[str, str, int, int], list[dict[str, Any]]] = {}
+
+DifficultyLiteral = Literal["Easy (Telefon)", "Medium (Gimbal/Edit)", "Pro (Echipă)"]
 
 _JURY_METADATA: dict[str, dict[str, Any]] = {
     "jury-1": {
@@ -57,9 +62,116 @@ _JURY_METADATA: dict[str, dict[str, Any]] = {
     },
 }
 
+_JUNK_DOMAINS_RE = re.compile(
+    r"\b(?:www\.)?(?:vidssave|y2mate|ssyoutube|savefrom|snaptik|ssstik|ytmp3|yt1s|cobalt)\.[a-z]{2,6}\b",
+    re.IGNORECASE,
+)
+_JUNK_TAGS_RE = re.compile(
+    r"(?:\(|\[)?\b(?:videoclip\s+oficial|official\s+(?:music\s+)?video|official\s+audio|lyric\s+video|audio\s+oficial|lyrics|hd|hq|4k|2160p|1440p|1080p|720p|480p|360p|240p|144p)\b(?:\)|\])?",
+    re.IGNORECASE,
+)
+_EXT_RE = re.compile(r"\.(?:mp3|wav|mp4|webm|m4a|ogg|flac|mov)$", re.IGNORECASE)
 
-def _concepts_cache_file(cleaned_title: str, community_id: str, hook_start: float, hook_end: float) -> Path:
-    key_raw = f"{cleaned_title.lower()}|{community_id}|{int(hook_start)}|{int(hook_end)}"
+
+def _slugify_upload(value: str) -> str:
+    """Match analyze.py's _slugify logic to locate uploaded files."""
+    cleaned = re.sub(r"[^a-zA-Z0-9_-]+", "-", (value or "").strip().lower()).strip("-")
+    return cleaned or "track"
+
+
+def find_uploaded_media(raw_track_title: str, exts: set[str]) -> Path | None:
+    """Locate the most recent uploaded media file matching raw_track_title in static/uploads."""
+    if not UPLOADS_DIR.exists() or not raw_track_title:
+        return None
+    slug = _slugify_upload(_EXT_RE.sub("", raw_track_title))
+    if not slug or slug == "track":
+        return None
+    prefix = f"{slug}-"
+    matches = [
+        p
+        for p in UPLOADS_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in exts and p.stem.lower().startswith(prefix)
+    ]
+    if not matches:
+        return None
+    return max(matches, key=lambda p: p.stat().st_mtime)
+
+
+def find_ffmpeg_bin() -> str:
+    """Locate a working ffmpeg executable across system PATH, LocalAppData, and imageio_ffmpeg."""
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    local_bin = Path.home() / "AppData" / "Local" / "ffmpeg" / "bin" / "ffmpeg.exe"
+    if local_bin.exists():
+        return str(local_bin)
+    try:
+        import imageio_ffmpeg
+
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+
+
+def _extract_hook_audio_bytes(
+    raw_track_title: str,
+    hook_start: float,
+    hook_end: float,
+) -> bytes | None:
+    """Cut the 15s hook as a compact mono MP3 buffer so Gemini can hear real lyrics & vocals."""
+    audio_path = find_uploaded_media(raw_track_title, {".wav", ".mp3", ".m4a", ".ogg", ".flac"})
+    if audio_path is None:
+        return None
+    duration = max(3.0, min(25.0, float(hook_end - hook_start)))
+    cmd = [
+        find_ffmpeg_bin(),
+        "-y",
+        "-ss",
+        f"{max(0.0, float(hook_start)):.2f}",
+        "-t",
+        f"{duration:.2f}",
+        "-i",
+        str(audio_path),
+        "-vn",
+        "-ac",
+        "1",
+        "-ar",
+        "16000",
+        "-b:a",
+        "48k",
+        "-f",
+        "mp3",
+        "pipe:1",
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, timeout=4, check=False)
+        if proc.returncode == 0 and proc.stdout and len(proc.stdout) > 512:
+            return proc.stdout
+    except Exception as exc:
+        logger.debug("Hook audio slice skipped: %s", exc)
+    return None
+
+
+def clean_track_title(raw_title: str) -> str:
+    """Strip downloader watermarks, video quality tags, and filename artifacts."""
+    title = _EXT_RE.sub("", (raw_title or "").strip())
+    title = _JUNK_DOMAINS_RE.sub(" ", title)
+    title = _JUNK_TAGS_RE.sub(" ", title)
+    title = title.replace("_", " ").replace("|", " ")
+    title = re.sub(r"\s*[-–—]\s*$", "", title)
+    title = re.sub(r"^\s*[-–—]\s*", "", title)
+    title = re.sub(r"\s{2,}", " ", title).strip(" -–—_")
+    return title or "Piesa Ta"
+
+
+def _concepts_cache_file(
+    cleaned_title: str,
+    community_id: str,
+    hook_start: float,
+    hook_end: float,
+) -> Path:
+    # v2 cache key includes Director Studio rich fields
+    key_raw = f"v2|{cleaned_title.lower()}|{community_id}|{int(hook_start)}|{int(hook_end)}"
     digest = hashlib.sha1(key_raw.encode("utf-8")).hexdigest()[:10]
     safe_comm = re.sub(r"[^a-zA-Z0-9_-]+", "-", community_id).strip("-") or "comm"
     return CONCEPTS_CACHE_DIR / f"{safe_comm}-{digest}.json"
@@ -84,37 +196,18 @@ def _write_disk_cache(cache_file: Path, concepts: list[dict[str, Any]]) -> None:
     except Exception as exc:
         logger.warning("Failed writing concept cache %s: %s", cache_file.name, exc)
 
-_JUNK_DOMAINS_RE = re.compile(
-    r"\b(?:www\.)?(?:vidssave|y2mate|ssyoutube|savefrom|snaptik|ssstik|ytmp3|yt1s|cobalt)\.[a-z]{2,6}\b",
-    re.IGNORECASE,
-)
-_JUNK_TAGS_RE = re.compile(
-    r"(?:\(|\[)?\b(?:videoclip\s+oficial|official\s+(?:music\s+)?video|official\s+audio|lyric\s+video|audio\s+oficial|lyrics|hd|hq|4k|2160p|1440p|1080p|720p|480p|360p|240p|144p)\b(?:\)|\])?",
-    re.IGNORECASE,
-)
-_EXT_RE = re.compile(r"\.(?:mp3|wav|mp4|webm|m4a|ogg)$", re.IGNORECASE)
-
-
-def clean_track_title(raw_title: str) -> str:
-    """Strip downloader watermarks, video quality tags, and filename artifacts."""
-    title = _EXT_RE.sub("", (raw_title or "").strip())
-    title = _JUNK_DOMAINS_RE.sub(" ", title)
-    title = _JUNK_TAGS_RE.sub(" ", title)
-    title = title.replace("_", " ").replace("|", " ")
-    title = re.sub(r"\s*[-–—]\s*$", "", title)
-    title = re.sub(r"^\s*[-–—]\s*", "", title)
-    title = re.sub(r"\s{2,}", " ", title).strip(" -–—_")
-    return title or "Piesa Ta"
-
 
 class GeneratedFrame(BaseModel):
-    """Single storyboard frame produced by the LLM."""
+    """Single storyboard frame produced by the LLM with Director Studio metadata."""
 
     frame: int = Field(..., ge=1, le=3)
-    description: str = Field(..., description="Short Romanian visual description of the shot.")
+    description: str = Field(..., description="Short Romanian visual description of the shot (max 14 words).")
+    timestamp_cue: str = Field(..., description="Time slice inside the 15s clip, e.g. '0:00–0:03'.")
+    camera_move: str = Field(..., description="Short camera direction, e.g. 'Handheld Push-In', '0.5x Wide Cut'.")
+    lighting: str = Field(..., description="Short lighting cue, e.g. 'Neon & Asfalt Ud', 'Warm Backlight'.")
     image_prompt: str = Field(
         ...,
-        description="Detailed English visual prompt for generating a 9:16 vertical cinematic storyboard frame.",
+        description="Detailed English visual prompt for a 16:9 cinematic storyboard frame without text.",
     )
 
 
@@ -124,6 +217,11 @@ class GeneratedConcept(BaseModel):
     id: str
     title: str
     trend_angle: str
+    format_type: str = Field(..., description="Short format badge, e.g. 'POV Storytelling', 'Beat-Drop Cut', 'Raw Studio BTS'.")
+    retention_score: int = Field(..., ge=76, le=98, description="Estimated hook retention percentage (76-98).")
+    difficulty: DifficultyLiteral
+    color_palette: list[str] = Field(..., min_length=3, max_length=3, description="3 hex color codes (#RRGGBB) for LUT mood.")
+    audio_cue: str = Field(..., description="Short Romanian sync instruction tying camera cut to the audio moment.")
     hook_overlay: str
     script: str
     caption: str
@@ -156,9 +254,21 @@ def _get_genai_client() -> genai.Client | None:
         api_key=api_key,
         http_options=types.HttpOptions(
             retry_options=types.HttpRetryOptions(attempts=1),
-            timeout=11000,
+            timeout=13000,
         ),
     )
+
+
+def _normalize_hex_palette(palette: list[str] | None, fallback_color: str = "#6366f1") -> list[str]:
+    valid: list[str] = []
+    for c in palette or []:
+        c_str = str(c).strip()
+        if re.fullmatch(r"#[0-9a-fA-F]{6}", c_str):
+            valid.append(c_str.lower())
+    defaults = [fallback_color, "#0ea5e9", "#1e1b4b"]
+    while len(valid) < 3:
+        valid.append(defaults[len(valid)])
+    return valid[:3]
 
 
 def _build_prompt(
@@ -169,38 +279,69 @@ def _build_prompt(
     hook_start: float,
     hook_end: float,
     hook_reason: str,
+    has_audio_clip: bool,
+    hook_section_label: str | None = None,
+    track_genre: str | None = None,
+    track_bpm: float | None = None,
+    visual_mood: str | None = None,
 ) -> str:
     community_meta = load_communities_index().get(community_id) or _JURY_METADATA.get(community_id, {})
     community_desc = community_meta.get("description", community_label)
-    aesthetic = community_meta.get("visual_aesthetic", "Cinematic moody short-form vertical video")
+    aesthetic = community_meta.get("visual_aesthetic", "Cinematic moody short-form video")
     tropes = ", ".join(community_meta.get("tiktok_tropes", [])) or "POV storytelling, beat-drop transition"
+    comm_color = community_meta.get("color", "#6366f1")
 
     duration = max(1, int(round(hook_end - hook_start)))
     dna_summary = ", ".join(f"{k}={v:.2f}" for k, v in sonic_dna.items())
 
+    extra_lines: list[str] = []
+    if track_genre:
+        extra_lines.append(f"- Gen muzical detectat: {track_genre}")
+    if track_bpm:
+        extra_lines.append(f"- Tempo: {int(round(track_bpm))} BPM")
+    if hook_section_label:
+        extra_lines.append(f"- Secțiune muzicală: {hook_section_label}")
+    if visual_mood:
+        extra_lines.append(f"- Mood vizual videoclip existent: {visual_mood}")
+    extra_block = ("\n" + "\n".join(extra_lines)) if extra_lines else ""
+
+    audio_instruction = (
+        "\nATENȚIE AUDIO MULTIMODAL: Am atașat chiar fișierul audio real al acestor 15 secunde! "
+        "Ascultă vocea, versurile (dacă există), timbrul și schimbarea de energie și leagă direct "
+        "`hook_overlay`, `audio_cue` și atmosfera scenariului de emoția și tema reală din versuri."
+        if has_audio_clip
+        else ""
+    )
+
     return f"""Ești un director creativ de TikTok & Reels care ajută artiștii din România să facă clipuri autentice, cinematice și cu retenție mare (fără clișee de marketing).
 
-Generează EXACT 3 concepte distincte, gata de filmat cu telefonul pe un fragment muzical de {duration} secunde.
+Generează EXACT 3 concepte distincte, gata de filmat cu telefonul pe un fragment muzical de {duration} secunde.{audio_instruction}
 
 Context piesă & public țintă:
 - Piesa: "{track_title}"
-- Profil emoțional (0..1): {dna_summary}
-- Public / estetică țintă: "{community_label}" — {community_desc}
+- Profil emoțional (0..1): {dna_summary}{extra_block}
+- Public / estetică țintă: "{community_label}" (culoare accent {comm_color}) — {community_desc}
 - Atmosferă vizuală: {aesthetic}
 - Formate care prind în nișa asta: {tropes}
 - Momentul muzical ales: secunda {int(hook_start)} - {int(hook_end)} ({hook_reason})
 
 Reguli obligatorii de calitate:
 1. Returnează EXACT 3 concepte cu id-urile "concept-1", "concept-2", "concept-3":
-   - Concept 1: POV emoțional / storytelling relatable (ceva ce simte ascultătorul în viața reală).
-   - Concept 2: Tranziție vizuală sincronizată pe schimbarea de ritm / refren.
-   - Concept 3: Cadru autentic, intim sau behind-the-scenes cu artistul (natural, nu regizat artificial).
-2. INTERZIS să folosești cuvinte tehnice sau meta-etichete în textele finale (`hook_overlay`, `script`, `caption`): NU scrie „hook de 15s”, „BPM”, „Sonic DNA”, „micro-comunitate”, „call-to-action” sau denumirea în engleză a categoriei ca și cum ar fi un slogan artificial.
-3. `hook_overlay` trebuie să fie scurt și percutant (5–11 cuvinte), exact ca textul alb pus peste un TikTok real (ex: „02:15. Orașul gol și piesa asta pe repeat.” sau „Așteaptă secunda 4 când intră refrenul.”).
-4. `script` trebuie să fie concret, vizual și ușor de filmat cu telefonul, împărțit pe secunde (`Sec 0-3: ... Sec 3-8: ... Sec 8-{duration}: ...`) — descrie clar unghiul camerei, lumina și gestul.
-5. `caption` trebuie să sune natural, scurt, ca scris de un artist adevărat pe TikTok (1–2 propoziții + maxim 1–2 emoji).
-6. `hashtags` trebuie să conțină 4–5 hashtag-uri relevante (cu `#`).
-7. Fiecare concept trebuie să aibă EXACT 3 `storyboard_frames` (`frame`: 1, 2, 3), cu `description` în română și `image_prompt` în engleză (fotografie cinematică 9:16, fără text în imagine).
+   - Concept 1: `format_type` = "POV Storytelling", `difficulty` = "Easy (Telefon)" — situație emoțională/relatable din viața reală.
+   - Concept 2: `format_type` = "Beat-Drop Transition", `difficulty` = "Medium (Gimbal/Edit)" — tranziție vizuală sincronizată exact pe schimbarea de ritm/refren.
+   - Concept 3: `format_type` = "Raw Artist Moment", `difficulty` = "Easy (Telefon)" — cadru intim, autentic, cu artistul (studio, mașină sau stradă).
+2. INTERZIS să folosești cuvinte tehnice sau meta-etichete în `hook_overlay`, `script` sau `caption`: NU scrie „hook de 15s”, „BPM”, „Sonic DNA”, „micro-comunitate” sau „call-to-action”.
+3. `hook_overlay` trebuie să fie scurt și percutant (5–11 cuvinte), exact ca textul pus peste un TikTok viral real.
+4. `audio_cue` trebuie să fie o indicație scurtă de sincronizare muzicală în română (ex: „Cut brusc pe intrarea basului la secunda 4”).
+5. `color_palette` trebuie să conțină EXACT 3 coduri hex `#RRGGBB` armonizate cu atmosfera conceptului.
+6. `script` trebuie să fie concret și vizual, împărțit pe secunde (`Sec 0-3: ... Sec 3-8: ... Sec 8-{duration}: ...`).
+7. `caption` trebuie să sune natural, scurt, ca scris de un artist adevărat pe TikTok (1–2 propoziții + 1–2 emoji), iar `hashtags` să aibă 4–5 tag-uri cu `#`.
+8. Fiecare concept are EXACT 3 `storyboard_frames` (`frame`: 1, 2, 3) cu:
+   - `timestamp_cue`: intervalul cadrului (ex: "0:00–0:03", "0:03–0:09", "0:09–0:{duration:02d}")
+   - `camera_move`: mișcarea camerei în 2–3 cuvinte (ex: "Handheld Push-In", "0.5x Wide Cut", "Static Close-Up")
+   - `lighting`: lumina în 2–3 cuvinte în română (ex: "Neon & Asfalt Ud", "Contre-Jour Cald", "Umbre Nocturne")
+   - `description`: descriere vizuală clară în română (maxim 14 cuvinte)
+   - `image_prompt`: prompt fotografic 16:9 cinematic în engleză (fără text în imagine).
 """
 
 
@@ -211,38 +352,45 @@ def _fallback_concepts(
     hook_start: float,
     hook_end: float,
 ) -> list[dict[str, Any]]:
-    """Clean, natural fallback when all Gemini models are temporarily unavailable."""
+    """Clean, rich fallback with full Director Studio metadata when Gemini is unavailable."""
     duration = max(10, int(round(hook_end - hook_start)))
     mid = duration // 2
     tag_slug = re.sub(r"[^a-z0-9]", "", community_id.lower()) or "music"
+    comm_color = (load_communities_index().get(community_id) or {}).get("color", "#6366f1")
 
-    community_presets: dict[str, dict[str, str]] = {
+    community_presets: dict[str, dict[str, Any]] = {
         "late-night": {
             "c1_title": "POV: Orașul la 2 noaptea după ultima conversație",
             "c1_hook": "Când conduci fără destinație doar ca să mai asculți o dată refrenul.",
-            "c1_s1": "Filmare din interiorul mașinii spre parbriz, luminile stradale trecând în bokeh.",
-            "c1_s2": "Cameră mutată ușor spre geamul lateral odată cu intrarea vocii.",
-            "c1_s3": "Cadru larg cu bulevardul gol și titlul piesei discret jos.",
+            "c1_s1": "Interior mașină spre parbriz, luminile stradale trecând în bokeh pe geamul ud.",
+            "c1_s2": "Cameră mutată lent spre oglinda laterală odată cu intrarea vocii.",
+            "c1_s3": "Cadru larg cu bulevardul gol și silueta mașinii îndepărtându-se.",
             "c1_cap": f"Piesa asta are un gust aparte după miezul nopții. 🌃 ({track_title})",
             "c2_hook": "Stai până intră refrenul la secunda 4.",
+            "palette": ["#38bdf8", "#1e1b4b", "#f43f5e"],
+            "lighting": "Neon & Asfalt Ud",
         },
         "gym-adrenaline": {
             "c1_title": "Setul greu când piesa lovește exact pe drop",
             "c1_hook": "Niciun cuvânt. Doar căștile și ultima repetare.",
             "c1_s1": "Cadru strâns pe mâini cu magneziu și respirație adâncă înainte de ridicare.",
             "c1_s2": "Tăietură rapidă pe drop, filmare de jos pentru impact maxim.",
-            "c1_s3": "Slow-motion scurt după finalul setului, cameră nemișcată.",
+            "c1_s3": "Slow-motion scurt după finalul setului, respirație grea în lumină dură.",
             "c1_cap": f"Playlist nou de PR. {track_title} 🔥",
             "c2_hook": "Așteaptă drop-ul înainte să pui haltera jos.",
+            "palette": ["#fb7185", "#0f172a", "#ef4444"],
+            "lighting": "Contrast Dur Top-Down",
         },
         "heartbreak-pov": {
             "c1_title": "Mesajul pe care nu l-ai mai trimis niciodată",
             "c1_hook": "Unele piese par scrise direct din conversațiile tale vechi.",
-            "c1_s1": "Close-up pe ecranul telefonului în cameră slab luminată, degetul ezitând pe butonul de trimitere.",
+            "c1_s1": "Close-up pe ecranul telefonului în întuneric, degetul oprindu-se înainte de trimitere.",
             "c1_s2": "Privire spre fereastra cu picături de ploaie când intră pasajul emotiv.",
-            "c1_s3": "Telefonul pus cu fața în jos pe masă, cadru static 3 secunde.",
+            "c1_s3": "Telefonul pus cu fața în jos pe masă, cadru static intim.",
             "c1_cap": f"Pentru cine ți-a venit în minte la primele note? 🌧️ ({track_title})",
             "c2_hook": "Ascultă versul de la mijloc cu ochii închiși.",
+            "palette": ["#60a5fa", "#172554", "#94a3b8"],
+            "lighting": "Lumină Rece Ecran",
         },
     }
 
@@ -250,20 +398,31 @@ def _fallback_concepts(
         community_id,
         {
             "c1_title": f"POV: Exact starea pentru {community_label}",
-            "c1_hook": f"Genul de piesă care schimbă complet atmosfera în {duration} secunde.",
-            "c1_s1": f"Cadru de atmosferă specific {community_label}, lumină naturală sau ambientală.",
-            "c1_s2": "Mișcare lentă de apropiere (push-in) sincronizată cu intrarea refrenului.",
-            "c1_s3": f"Cadru larg de închidere cu titlul '{track_title}' afișat minimalist.",
+            "c1_hook": "Genul de piesă care îți schimbă complet starea de la primele note.",
+            "c1_s1": f"Cadru de atmosferă specific {community_label}, compoziție curată.",
+            "c1_s2": "Mișcare lentă de apropiere sincronizată cu intrarea refrenului.",
+            "c1_s3": "Cadru larg cinematic pe finalul frazei muzicale.",
             "c1_cap": f"Unde ați asculta prima dată '{track_title}'? 🎧",
-            "c2_hook": "Așteaptă schimbarea de ritm de la mijloc...",
+            "c2_hook": "Așteaptă schimbarea de ritm de la secunda 4...",
+            "palette": _normalize_hex_palette([comm_color, "#0ea5e9", "#0f172a"], comm_color),
+            "lighting": "Lumină Ambientală Caldă",
         },
     )
+
+    t1 = "0:00–0:03"
+    t2 = f"0:03–0:{mid:02d}"
+    t3 = f"0:{mid:02d}–0:{duration:02d}"
 
     return [
         {
             "id": "concept-1",
             "title": preset["c1_title"],
             "trend_angle": "POV atmosferic cu text minimalist",
+            "format_type": "POV Storytelling",
+            "retention_score": 93,
+            "difficulty": "Easy (Telefon)",
+            "color_palette": preset["palette"],
+            "audio_cue": "Intrare lentă pe primele măsuri, accent emoțional la secunda 4",
             "hook_overlay": preset["c1_hook"],
             "script": (
                 f"Sec 0-3: {preset['c1_s1']} "
@@ -275,18 +434,27 @@ def _fallback_concepts(
             "storyboard_frames": [
                 {
                     "frame": 1,
+                    "timestamp_cue": t1,
+                    "camera_move": "Static Wide POV",
+                    "lighting": preset["lighting"],
                     "description": preset["c1_s1"],
-                    "image_prompt": f"Cinematic vertical 9:16 shot matching {community_label} aesthetic, moody lighting, no text",
+                    "image_prompt": f"Cinematic 16:9 shot matching {community_label} aesthetic, moody lighting, no text",
                 },
                 {
                     "frame": 2,
+                    "timestamp_cue": t2,
+                    "camera_move": "Slow Push-In",
+                    "lighting": preset["lighting"],
                     "description": preset["c1_s2"],
-                    "image_prompt": f"Close-up cinematic shot in {community_label} setting, shallow depth of field, no text",
+                    "image_prompt": f"Medium cinematic 16:9 shot in {community_label} setting, shallow depth of field, no text",
                 },
                 {
                     "frame": 3,
+                    "timestamp_cue": t3,
+                    "camera_move": "Handheld Drift",
+                    "lighting": preset["lighting"],
                     "description": preset["c1_s3"],
-                    "image_prompt": f"Wide atmospheric 9:16 shot for {community_label}, film grain, no text",
+                    "image_prompt": f"Atmospheric 16:9 closing shot for {community_label}, film grain, no text",
                 },
             ],
         },
@@ -294,59 +462,87 @@ def _fallback_concepts(
             "id": "concept-2",
             "title": f"Tranziție pe beat: {track_title}",
             "trend_angle": "Beat-drop cut + schimbare de cadru",
+            "format_type": "Beat-Drop Transition",
+            "retention_score": 90,
+            "difficulty": "Medium (Gimbal/Edit)",
+            "color_palette": preset["palette"],
+            "audio_cue": "Match-cut exact pe lovitura de ritm de la secunda 3",
             "hook_overlay": preset["c2_hook"],
             "script": (
                 f"Sec 0-3: Cadru fix, lumină calmă, pregătind tensiunea înainte de intrare. "
                 f"Sec 3-{mid}: Tăietură bruscă pe beat cu trecere în alt decor sau unghi larg (0.5x). "
-                f"Sec {mid}-{duration}: Cadru dinamic în mișcare cu versul cheie pe ecran."
+                f"Sec {mid}-{duration}: Cadru dinamic în mișcare pe refren."
             ),
             "caption": f"Trecerea asta pe '{track_title}' dă dependență. 🔥",
             "hashtags": [f"#{tag_slug}", "#tiktokromania", "#beatdrop", "#fyp"],
             "storyboard_frames": [
                 {
                     "frame": 1,
-                    "description": "Cadru static de anticipare înainte de schimbarea de ritm",
-                    "image_prompt": f"Minimalist anticipation frame for {community_label}, moody shadows, vertical 9:16, no text",
+                    "timestamp_cue": t1,
+                    "camera_move": "Locked Tripod",
+                    "lighting": "Umbre Dramatice",
+                    "description": "Cadru static de anticipare înainte de schimbarea de ritm.",
+                    "image_prompt": f"Minimalist anticipation 16:9 frame for {community_label}, moody shadows, no text",
                 },
                 {
                     "frame": 2,
-                    "description": "Tăietură bruscă pe beat cu mișcare dinamică de cameră",
-                    "image_prompt": f"Dynamic motion blur shot in {community_label} environment, high contrast, vertical 9:16, no text",
+                    "timestamp_cue": t2,
+                    "camera_move": "0.5x Whip Cut",
+                    "lighting": preset["lighting"],
+                    "description": "Tăietură bruscă pe beat cu mișcare dinamică de cameră.",
+                    "image_prompt": f"Dynamic motion blur 16:9 shot in {community_label} environment, high contrast, no text",
                 },
                 {
                     "frame": 3,
-                    "description": "Final expresiv în lumină cinematică",
-                    "image_prompt": f"Vibrant final portrait shot in {community_label} vibe, cinematic lens flare, vertical 9:16, no text",
+                    "timestamp_cue": t3,
+                    "camera_move": "Tracking Low-Angle",
+                    "lighting": "Flare Cinematic",
+                    "description": "Final expresiv în mișcare pe energia refrenului.",
+                    "image_prompt": f"Vibrant final 16:9 shot in {community_label} vibe, cinematic lens flare, no text",
                 },
             ],
         },
         {
             "id": "concept-3",
-            "title": f"Moment autentic din spatele piesei '{track_title}'",
+            "title": f"Moment autentic cu piesa '{track_title}'",
             "trend_angle": "Raw handheld + reacție naturală",
-            "hook_overlay": f"Fragmentul meu preferat din '{track_title}'.",
+            "format_type": "Raw Artist Moment",
+            "retention_score": 87,
+            "difficulty": "Easy (Telefon)",
+            "color_palette": ["#f59e0b", "#1e293b", comm_color],
+            "audio_cue": "Fără tăieturi bruște — lasă vocea și expresia să ducă momentul",
+            "hook_overlay": f"Partea din '{track_title}' la care revin mereu.",
             "script": (
-                f"Sec 0-3: Filmare din mână (handheld) cu artistul ascultând piesa în căști sau la boxe. "
-                f"Sec 3-{mid}: Reacție naturală, fără playback forțat, lăsând muzica să vorbească. "
-                f"Sec {mid}-{duration}: Privire scurtă spre cameră și text cu numele piesei."
+                f"Sec 0-3: Filmare din mână (handheld) cu artistul ascultând piesa în căști sau în mașină. "
+                f"Sec 3-{mid}: Reacție naturală, fără playback forțat, lăsând muzica să respire. "
+                f"Sec {mid}-{duration}: Privire scurtă spre cameră pe finalul frazei."
             ),
-            "caption": f"Nu mă mai satur de partea asta din '{track_title}'. Voi ce ziceți? 👇",
+            "caption": f"Nu mă mai satur de partea asta din '{track_title}'. Voi ce simțiți? 👇",
             "hashtags": [f"#{tag_slug}", "#artistindependent", "#muzicanoua", "#reels"],
             "storyboard_frames": [
                 {
                     "frame": 1,
-                    "description": "Artistul ascultând piesa în căști într-o lumină caldă",
-                    "image_prompt": "Authentic candid shot of music artist wearing headphones in warm light, vertical 9:16, no text",
+                    "timestamp_cue": t1,
+                    "camera_move": "Handheld Close-Up",
+                    "lighting": "Tungsten Cald",
+                    "description": "Artistul ascultând piesa în căști într-o lumină caldă.",
+                    "image_prompt": "Authentic candid 16:9 shot of music artist wearing headphones in warm light, no text",
                 },
                 {
                     "frame": 2,
-                    "description": "Detaliu natural cu gestul mâinii sau expresia pe refren",
-                    "image_prompt": "Close-up moody studio or night car reaction shot, vertical 9:16, no text",
+                    "timestamp_cue": t2,
+                    "camera_move": "Subtle Rack Focus",
+                    "lighting": "Studio Low-Key",
+                    "description": "Detaliu natural pe expresie în timpul pasajului vocal.",
+                    "image_prompt": "Close-up moody studio reaction 16:9 shot, shallow depth of field, no text",
                 },
                 {
                     "frame": 3,
-                    "description": "Privire sinceră spre cameră la finalul fragmentului",
-                    "image_prompt": "Authentic portrait of young musician reacting to music in atmospheric room, cinematic 9:16, no text",
+                    "timestamp_cue": t3,
+                    "camera_move": "Pull-Back Medium",
+                    "lighting": "Contre-Jour",
+                    "description": "Privire sinceră spre cameră la închiderea fragmentului.",
+                    "image_prompt": "Authentic 16:9 portrait of young musician in atmospheric room, cinematic, no text",
                 },
             ],
         },
@@ -361,8 +557,12 @@ def generate_viral_concepts(
     hook_start: float,
     hook_end: float,
     hook_reason: str,
+    hook_section_label: str | None = None,
+    track_genre: str | None = None,
+    track_bpm: float | None = None,
+    visual_mood: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Generate 3 structured TikTok/Reels concepts using Gemini with multi-model fallback."""
+    """Generate 3 structured TikTok/Reels concepts using Gemini (with optional 15s audio input)."""
     cleaned_title = clean_track_title(track_title)
     cache_key = (cleaned_title, community_id, int(hook_start), int(hook_end))
     if cache_key in _CONCEPTS_CACHE:
@@ -380,6 +580,7 @@ def generate_viral_concepts(
         logger.warning("GEMINI_API_KEY missing; returning fallback viral concepts.")
         return _fallback_concepts(cleaned_title, community_id, community_label, hook_start, hook_end)
 
+    audio_bytes = _extract_hook_audio_bytes(track_title, hook_start, hook_end)
     prompt = _build_prompt(
         track_title=cleaned_title,
         sonic_dna=sonic_dna,
@@ -388,15 +589,25 @@ def generate_viral_concepts(
         hook_start=hook_start,
         hook_end=hook_end,
         hook_reason=hook_reason,
+        has_audio_clip=audio_bytes is not None,
+        hook_section_label=hook_section_label,
+        track_genre=track_genre,
+        track_bpm=track_bpm,
+        visual_mood=visual_mood,
     )
 
+    contents: list[Any] = [prompt]
+    if audio_bytes is not None:
+        contents.append(types.Part.from_bytes(data=audio_bytes, mime_type="audio/mpeg"))
+
+    comm_color = (load_communities_index().get(community_id) or {}).get("color", "#6366f1")
     race_models = TEXT_MODEL_CANDIDATES[:2]
     last_exc: Exception | None = None
 
     def _call_model(model_name: str) -> tuple[str, list[dict[str, Any]]]:
         response = client.models.generate_content(
             model=model_name,
-            contents=prompt,
+            contents=contents,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=ViralConceptsPayload,
@@ -408,6 +619,7 @@ def generate_viral_concepts(
         for idx, concept in enumerate(parsed.concepts, start=1):
             item = concept.model_dump()
             item["id"] = f"concept-{idx}"
+            item["color_palette"] = _normalize_hex_palette(item.get("color_palette"), comm_color)
             for f_idx, frame in enumerate(item["storyboard_frames"], start=1):
                 frame["frame"] = f_idx
             concepts.append(item)
@@ -416,14 +628,15 @@ def generate_viral_concepts(
     executor = ThreadPoolExecutor(max_workers=len(race_models))
     futures = [executor.submit(_call_model, m) for m in race_models]
     try:
-        for future in as_completed(futures, timeout=12):
+        for future in as_completed(futures, timeout=14):
             try:
                 winner_model, concepts = future.result()
                 _CONCEPTS_CACHE[cache_key] = concepts
                 _write_disk_cache(disk_file, concepts)
                 logger.info(
-                    "Generated viral concepts with model=%s for track=%s",
+                    "Generated viral concepts with model=%s (audio=%s) for track=%s",
                     winner_model,
+                    audio_bytes is not None,
                     cleaned_title,
                 )
                 return concepts

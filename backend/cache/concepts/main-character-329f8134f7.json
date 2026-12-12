@@ -1,0 +1,149 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Lumea e mută",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#c084fc",
+      "#1e1e1e",
+      "#ffffff"
+    ],
+    "audio_cue": "Treci de la sunetul străzii la drop-ul electronic exact când atingi căștile",
+    "hook_overlay": "Când piesa asta intră și realitatea dispare complet",
+    "script": "Sec 0-3: Te plimbi prin aglomerație, telefon în mână, privire fixă. Sec 3-8: Îți pui căștile pe urechi și privești spre cer. Sec 8-15: Mers hotărât prin mulțime, restul lumii devine blurată și irelevantă.",
+    "caption": "E singura cale să mă deconectez de tot. 🎧⚡",
+    "hashtags": [
+      "#maincharacter",
+      "#halo0300",
+      "#vibe",
+      "#techno"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Cadru larg cu artistul mergând printr-o mulțime agitată de oraș.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Handheld Tracking Shot",
+        "lighting": "Lumină naturală dură",
+        "image_prompt": "Cinematic wide shot of a person walking through a blurred busy city crowd, urban environment, handheld camera, natural daylight"
+      },
+      {
+        "frame": 2,
+        "description": "Prim-plan pe mâna care așază căștile pe urechi cu privirea în jos.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Close-up Static",
+        "lighting": "Contre-jour cald",
+        "image_prompt": "Close-up of hands putting on high-end over-ear headphones, golden hour backlight, cinematic mood"
+      },
+      {
+        "frame": 3,
+        "description": "Artistul privește direct în cameră în timp ce merge, privire sigură.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Umbre lungi apus",
+        "image_prompt": "Medium shot of a person walking confidently towards the camera, city sidewalk, wind in hair, cinematic purple backlight"
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Tranziția orașului",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 98,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#000000",
+      "#c084fc",
+      "#4f46e5"
+    ],
+    "audio_cue": "Sincronizare cadru la schimbarea ritmului pe drop",
+    "hook_overlay": "Schimbă atmosfera cu o singură mișcare",
+    "script": "Sec 0-3: Stai într-o stație de autobuz, lumină de zi. Sec 3-8: Tranziție rapidă (whip pan) pe beat. Sec 8-15: Același loc, noapte, lumini de neon, ținută schimbată/styling diferit.",
+    "caption": "Ziua vs Noaptea în HALO 03:00. 🌃🕺",
+    "hashtags": [
+      "#transition",
+      "#halo0300",
+      "#technoedit",
+      "#maincharacter"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stă pe bancă, lumină neutră de zi, privire neutră.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Wide Shot",
+        "lighting": "Lumină naturală rece",
+        "image_prompt": "Person sitting on a city bench, neutral daylight, modern urban architecture, cinematic composition"
+      },
+      {
+        "frame": 2,
+        "description": "Efect de mișcare rapidă stânga-dreapta care blurrează cadrul.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Whip Pan Transition",
+        "lighting": "Neon & Asfalt Ud",
+        "image_prompt": "Motion blur whip pan effect in an urban city street, purple neon lights reflecting on wet asphalt"
+      },
+      {
+        "frame": 3,
+        "description": "Artistul stă în aceeași poziție dar noaptea, lumini de oraș în spate.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Gimbal Slow Push",
+        "lighting": "Lumină neon violet",
+        "image_prompt": "Night portrait of a person sitting on a bench, city lights in background, vibrant purple and blue neon lighting"
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Raw & Real",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 85,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#ffffff",
+      "#c084fc",
+      "#000000"
+    ],
+    "audio_cue": "Cut-uri scurte pe fiecare percuție a drop-ului",
+    "hook_overlay": "Momentele în care totul are sens",
+    "script": "Sec 0-3: Close-up pe fața artistului, ochii închiși. Sec 3-8: Cadru larg în mașină, lumini stradale trec pe lângă geam. Sec 8-15: Privire spre cameră, zâmbet subtil, final cu stil.",
+    "caption": "Starea asta de 03:00 dimineața. 👁️‍🗨️",
+    "hashtags": [
+      "#raw",
+      "#artistlife",
+      "#halo0300",
+      "#vibes"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Prim-plan artistic cu fața artistului, ochi închiși, concentrare maximă.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Contre-jour cald",
+        "image_prompt": "Extreme close-up of a person with eyes closed, cinematic lighting, soft focus, high detail"
+      },
+      {
+        "frame": 2,
+        "description": "Artistul în mașină, lumini de oraș care se reflectă pe geam.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Side View",
+        "lighting": "Umbre nocturne oraș",
+        "image_prompt": "Person sitting in a car at night, city lights blurred in the background, reflections on the window, cinematic mood"
+      },
+      {
+        "frame": 3,
+        "description": "Artistul privește în cameră printr-o oglindă retrovizoare sau reflexie.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Slow Zoom In",
+        "lighting": "Lumină de bord violet",
+        "image_prompt": "Person looking into the camera through a rearview mirror, purple ambient lighting, cinematic night vibe"
+      }
+    ]
+  }
+]

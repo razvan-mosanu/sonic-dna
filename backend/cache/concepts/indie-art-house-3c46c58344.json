@@ -1,0 +1,152 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Memoria unui oraș",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#475569",
+      "#cbd5e1",
+      "#f1f5f9"
+    ],
+    "audio_cue": "Cut pe fiecare schimbare de acord la pasul pe stradă",
+    "hook_overlay": "Unele orașe păstrează amintirile pe care noi le-am uitat",
+    "script": "Sec 0-3: Cadru cu picioarele mergând pe asfalt ud. Sec 3-8: Privire spre ferestrele luminate ale unui bloc vechi. Sec 8-15: Detaliu cu o reflexie în baltă care se estompează.",
+    "caption": "Piesele de puzzle care au rămas în urmă. 🎞️",
+    "hashtags": [
+      "#noaptealba",
+      "#filmjournal",
+      "#nostalgie",
+      "#bucuresti",
+      "#35mm"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Picioare mergând lent pe asfalt ud sub lumina felinarelor.",
+        "timestamp_cue": "0:00–0:05",
+        "camera_move": "Static Low Angle",
+        "lighting": "Umbre Nocturne",
+        "image_prompt": "First-person perspective of feet walking on wet cobblestone street at night, cinematic 35mm film grain, moody street lights reflection."
+      },
+      {
+        "frame": 2,
+        "description": "Fereastră veche luminată de o lampă galbenă într-o clădire istorică.",
+        "timestamp_cue": "0:05–0:10",
+        "camera_move": "Slow Pan Left",
+        "lighting": "Lumină Caldă Difuză",
+        "image_prompt": "Old vintage building window glowing with warm light at night, cinematic film aesthetic, grainy textures, nostalgic atmosphere."
+      },
+      {
+        "frame": 3,
+        "description": "Reflexie distorsionată în baltă a cerului nocturn.",
+        "timestamp_cue": "0:10–0:15",
+        "camera_move": "Static Close-Up",
+        "lighting": "Reflexie Albastru-Gri",
+        "image_prompt": "Close-up of a puddle reflecting the night sky and distant city lights, 35mm film aesthetic, moody blue tones, high grain."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Fragment de muzeu",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 95,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#334155",
+      "#94a3b8",
+      "#e2e8f0"
+    ],
+    "audio_cue": "Tranziție rapidă tip zoom-cut la secunda 6",
+    "hook_overlay": "Liniștea din muzeu sună exact așa",
+    "script": "Sec 0-6: Cadru larg, static, într-o galerie goală. Sec 6-12: Tranziție rapidă spre detalii de tablouri. Sec 12-15: Cadru cu reflexia artistului într-o sticlă de tablou.",
+    "caption": "Când timpul se oprește în loc. 🏛️",
+    "hashtags": [
+      "#artdump",
+      "#noaptealba",
+      "#aesthetic",
+      "#galerie",
+      "#analog"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Galerie de artă goală, pereți albi, umbre lungi pe podea.",
+        "timestamp_cue": "0:00–0:06",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Lumină Difuză Rece",
+        "image_prompt": "Empty art gallery hallway, minimalist white walls, long shadows on polished floor, cinematic wide shot, 35mm film grain."
+      },
+      {
+        "frame": 2,
+        "description": "Cadru rapid, detaliu pe o pictură abstractă gri.",
+        "timestamp_cue": "0:06–0:12",
+        "camera_move": "Fast Whip Pan",
+        "lighting": "Contrast Scăzut",
+        "image_prompt": "Close-up detail of an abstract grey painting in a gallery, soft museum lighting, 35mm film texture."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul reflectat parțial într-un tablou protejat de sticlă.",
+        "timestamp_cue": "0:12–0:15",
+        "camera_move": "Static Close-Up",
+        "lighting": "Reflexii Sticlă",
+        "image_prompt": "Partial reflection of a person in a glass-covered painting frame, moody atmosphere, cinematic film grain."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Sesiune de seară",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#1e293b",
+      "#475569",
+      "#f8fafc"
+    ],
+    "audio_cue": "Cut pe acordul final la secunda 14",
+    "hook_overlay": "Studio nights are the only ones that make sense",
+    "script": "Sec 0-5: Artistul la pian/laptop, doar silueta. Sec 5-10: Mâini pe clape/controller. Sec 10-15: Privire spre fereastră, oboseală creativă.",
+    "caption": "Procesul care nu se vede niciodată. 🎹",
+    "hashtags": [
+      "#studiovibes",
+      "#artist",
+      "#noaptealba",
+      "#musicproduction",
+      "#behindthescenes"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Silueta artistului în fața unui monitor luminat slab.",
+        "timestamp_cue": "0:00–0:05",
+        "camera_move": "Static Profile",
+        "lighting": "Contre-Jour",
+        "image_prompt": "Silhouette of an artist working at a desk with a computer monitor, moody dark room, blue backlight, cinematic grain."
+      },
+      {
+        "frame": 2,
+        "description": "Mâini pe controller, focalizare pe textura tastelor.",
+        "timestamp_cue": "0:05–0:10",
+        "camera_move": "Macro Focus Pull",
+        "lighting": "Lumină Caldă de Studio",
+        "image_prompt": "Close-up of hands on a MIDI controller, warm ambient studio lighting, depth of field, 35mm photography."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul privind pe fereastra cu ploaie, profil iluminat lateral.",
+        "timestamp_cue": "0:10–0:15",
+        "camera_move": "Slow Pull Back",
+        "lighting": "Lumină de Noapte",
+        "image_prompt": "Artist looking out a window at night, rain on glass, moody urban lights outside, cinematic 35mm portrait."
+      }
+    ]
+  }
+]

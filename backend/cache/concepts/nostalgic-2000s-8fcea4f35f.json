@@ -1,0 +1,152 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Nostalgia de duminică",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#a78bfa",
+      "#fef3c7",
+      "#5b21b6"
+    ],
+    "audio_cue": "Cut pe fiecare schimbare de acord la secundele 4 și 9",
+    "hook_overlay": "De ce dor atât de tare verile în care nu aveam nicio grijă?",
+    "script": "Sec 0-3: Privire pe geamul trenului sau mașinii. Sec 3-8: Montage rapid cu poze vechi de pe digicam. Sec 8-15: Artistul zâmbind trist spre obiectiv.",
+    "caption": "Parcă a fost acum o viață întreagă. 📼✨",
+    "hashtags": [
+      "#nostalgie",
+      "#throwback",
+      "#noaptealba",
+      "#amintiri",
+      "#y2k"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Cadru strâns pe un profil de om care privește pe fereastra mașinii la apus.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Handheld lent",
+        "lighting": "Apus auriu cald",
+        "image_prompt": "Cinematic shot of a person looking out of a car window during golden hour, dreamy atmosphere, soft lens flare, 35mm film grain, 16:9."
+      },
+      {
+        "frame": 2,
+        "description": "Flash de digicam luminând o fotografie veche cu prieteni într-o vară de demult.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "0.5x Wide Cut",
+        "lighting": "Flash alb crud",
+        "image_prompt": "Vintage 2000s digicam photo of friends laughing at a summer party, harsh camera flash, grainy texture, overexposed background, 16:9."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul stând pe o bancă, privind în gol, cu o lumină difuză de neon violet.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Static Close-Up",
+        "lighting": "Neon violet nocturn",
+        "image_prompt": "Close-up portrait of a young artist looking contemplative, purple neon lighting, soft bokeh, cinematic film stock, 16:9."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Tranziție în timp",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 96,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#000000",
+      "#a78bfa",
+      "#ffffff"
+    ],
+    "audio_cue": "Cut precis pe drop-ul percuției la secunda 5",
+    "hook_overlay": "Să ne întoarcem exact în momentul în care totul a început.",
+    "script": "Sec 0-5: Artistul acoperă lentila cu mâna. Sec 5-10: Schimbare bruscă de decor în studio. Sec 10-15: Mișcare rapidă de cameră pe ritm.",
+    "caption": "Schimbarea de stare e tot ce contează. 🌌",
+    "hashtags": [
+      "#transition",
+      "#noaptealba",
+      "#muzicanoua",
+      "#vibes",
+      "#edit"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Mâna artistului acoperă lentila camerei într-o cameră întunecată.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Umbre nocturne",
+        "image_prompt": "Hand reaching towards the camera lens, dramatic shadows, dark room, cinematic lighting, shallow depth of field, 16:9."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul apare brusc într-un studio plin de cabluri și lumini colorate.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Gimbal Pan",
+        "lighting": "Neon albastru și mov",
+        "image_prompt": "Artist standing in a cluttered recording studio, vibrant neon blue and purple lights, cinematic composition, high contrast, 16:9."
+      },
+      {
+        "frame": 3,
+        "description": "Cadru dinamic cu artistul cântând, mișcându-se energic pe ritmul percuției.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Fast Whip Pan",
+        "lighting": "Lumină dinamică pulsantă",
+        "image_prompt": "Action shot of an artist singing, blurred motion, rhythmic lighting effects, moody studio atmosphere, cinematic grain, 16:9."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Noapte albă în studio",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#1f2937",
+      "#a78bfa",
+      "#f5f3ff"
+    ],
+    "audio_cue": "Sincronizează mișcarea capului cu basul la secunda 7",
+    "hook_overlay": "Așa sună o noapte în care nu reușesc să dorm.",
+    "script": "Sec 0-5: Artistul lucrează pe laptop în semi-întuneric. Sec 5-10: Prim-plan pe fața artistului. Sec 10-15: Artistul privește direct în cameră.",
+    "caption": "Demo-ul ăsta e tot ce am acum. 🌙",
+    "hashtags": [
+      "#studiovibes",
+      "#artist",
+      "#noaptealba",
+      "#raw",
+      "#creative"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Laptop deschis pe o masă, lumina ecranului reflectată pe chipul artistului.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Lumina rece ecran",
+        "image_prompt": "Close-up of a laptop screen glowing in the dark, reflecting on an artist's face, moody atmosphere, cinematic color grade, 16:9."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul își trece mâna prin păr, concentrat, într-o lumină difuză de veghe.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Slow Tilt",
+        "lighting": "Lumină difuză caldă",
+        "image_prompt": "Artist sitting at a desk, running hand through hair, thoughtful expression, soft ambient lighting, moody interior, 16:9."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul se uită fix în cameră, un cadru intim și autentic de final.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Static Close-Up",
+        "lighting": "Contre-Jour Cald",
+        "image_prompt": "Direct eye contact portrait of the artist, cinematic backlighting, soft shadows, intimate and raw aesthetic, 16:9."
+      }
+    ]
+  }
+]

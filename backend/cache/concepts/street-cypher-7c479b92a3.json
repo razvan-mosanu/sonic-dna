@@ -1,0 +1,152 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Vibe de oraș noaptea",
+    "trend_angle": "POV Storytelling",
+    "format_type": "POV Storytelling",
+    "retention_score": 92,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#0a0a0a",
+      "#ef4444",
+      "#3f3f46"
+    ],
+    "audio_cue": "Cut pe fiecare bătaie de tobă la începutul refrenului",
+    "hook_overlay": "Povestea de după miezul nopții în București",
+    "script": "Sec 0-3: Stai la semafor, geamul coborât. Sec 3-8: Filmez bordul luminat în timp ce merg pe stradă. Sec 8-15: Cadru larg cu skyline-ul orașului din mers.",
+    "caption": "Bucureștiul se simte altfel la orele astea. 🌃⚡",
+    "hashtags": [
+      "#bucharest",
+      "#nightdrive",
+      "#808",
+      "#vibe",
+      "#romania"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Cadru din interiorul mașinii cu mâna pe volan și geamul coborât",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Neon & Asfalt Ud",
+        "image_prompt": "Interior of a car at night, driver hand on steering wheel, rain on window, city lights blurred in background, cinematic dark mood"
+      },
+      {
+        "frame": 2,
+        "description": "Detaliu pe consola centrală a mașinii cu lumini roșii",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Lumină Roșie Intensă",
+        "image_prompt": "Close up of car dashboard glowing with red backlight, depth of field, high contrast, urban aesthetic"
+      },
+      {
+        "frame": 3,
+        "description": "Cadru panoramic prin parbriz cu luminile orașului mișcându-se rapid",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Handheld Bounce",
+        "lighting": "Lumini Urbane Nocturne",
+        "image_prompt": "POV shot through car windshield at night, urban city lights passing by fast, motion blur, cinematic 808 mood"
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Bass Drop în parcare",
+    "trend_angle": "Beat-Drop Transition",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 98,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#18181b",
+      "#ef4444",
+      "#ffffff"
+    ],
+    "audio_cue": "Schimbare cadru exact pe prima lovitură de bas",
+    "hook_overlay": "Pregătit pentru basul ăsta? Uită-te la mașină",
+    "script": "Sec 0-3: Stau lângă mașină în parcare. Sec 3-8: Zoom rapid pe subwoofer la drop. Sec 8-15: Cadru cu mașina care tremură.",
+    "caption": "Doar basul contează. 🔊🏎️",
+    "hashtags": [
+      "#808bucharest",
+      "#bass",
+      "#carculture",
+      "#underground",
+      "#drill"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stând sprijinit de portiera mașinii într-o parcare subterană",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Handheld Wide",
+        "lighting": "Neon Parking Garage",
+        "image_prompt": "Young male standing next to a car in an empty underground parking garage, cinematic lighting, cool urban vibe"
+      },
+      {
+        "frame": 2,
+        "description": "Prim-plan pe difuzorul din portbagaj care vibrează",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Contre-Jour Cald",
+        "image_prompt": "Extreme close up of a car subwoofer vibrating, dark background, cinematic lens flare, high intensity"
+      },
+      {
+        "frame": 3,
+        "description": "Mașina întreagă văzută de jos în timp ce suspensia tremură",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Low Angle Bounce",
+        "lighting": "Umbre Nocturne",
+        "image_prompt": "Low angle shot of a modified car in a parking garage, dramatic shadows, cinematic atmosphere, 808 vibes"
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Raw Studio Flow",
+    "trend_angle": "Raw Artist Moment",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 88,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#000000",
+      "#ef4444",
+      "#a1a1aa"
+    ],
+    "audio_cue": "Sincronizare cu mișcările capului pe flow-ul de trap",
+    "hook_overlay": "Se lucrează la ceva nou. Ascultă asta.",
+    "script": "Sec 0-3: Cadru strâns pe față în studio. Sec 3-8: Dau din cap pe ritm. Sec 8-15: Închid ochii și intru în piesă.",
+    "caption": "Studioul e a doua casă. 🎤🔥",
+    "hashtags": [
+      "#studioflow",
+      "#trap",
+      "#artist",
+      "#808",
+      "#bucharest"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul în studio cu căștile pe urechi, lumină roșie",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Roșu Intens",
+        "image_prompt": "Close up portrait of an artist in a studio with headphones, dramatic red lighting, moody cinematic portrait"
+      },
+      {
+        "frame": 2,
+        "description": "Artistul dând din cap sincronizat cu beat-ul",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Shake",
+        "lighting": "Umbre Conturate",
+        "image_prompt": "Artist nodding head to the beat in a dark studio, blurry background with audio equipment, gritty textures"
+      },
+      {
+        "frame": 3,
+        "description": "Prim-plan cu artistul concentrat, privirea spre microfon",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Slow Push-In",
+        "lighting": "Lumină Laterală",
+        "image_prompt": "Side profile of an artist in a recording studio, focused expression, cinematic depth, dark background"
+      }
+    ]
+  }
+]
