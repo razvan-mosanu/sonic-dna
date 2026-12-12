@@ -347,6 +347,17 @@ def _apply_lyrics_nudge(dna: Dict[str, float], lyrics: Optional[str]) -> Dict[st
     return updated
 
 
+def apply_lyrics_to_analysis(analysis: AudioAnalysis, lyrics: Optional[str]) -> AudioAnalysis:
+    """Apply lyrics mood nudge and LRC timestamps onto an already-extracted AudioAnalysis."""
+    if not lyrics or not lyrics.strip():
+        return analysis
+
+    updated_dna = SonicDNA(**_apply_lyrics_nudge(analysis.sonic_dna.model_dump(), lyrics))
+    analysis.sonic_dna = updated_dna
+    analysis.lrc_lines = _parse_lrc_lines(lyrics)
+    return analysis
+
+
 def extract_audio_features(
     file_path: Path, lyrics: Optional[str] = None
 ) -> AudioAnalysis:

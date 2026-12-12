@@ -1,14 +1,16 @@
 """End-to-end audio analysis pipeline, hash cache, and Instant Demo loader."""
 
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 import threading
 from typing import Dict, List, Optional, Tuple
 
-from backend.audio.extractor import extract_audio_features
+from backend.audio.extractor import apply_lyrics_to_analysis, extract_audio_features
 from backend.audio.hooks import select_hooks_by_community
+from backend.audio.lyrics_lookup import search_lrclib_candidates, select_best_lyrics
 from backend.audio.matcher import build_3d_graph, load_community_profiles
 from backend.schemas import AnalyzeResponse, DemoItem, HookSegment, SonicDNA, TrackInfo
 
@@ -119,9 +121,10 @@ def analyze_track_file(
     media_type: str = "audio",
     visual_mood: Optional[str] = None,
 ) -> AnalyzeResponse:
-    """Run feature extraction, community 3D matching, and 15s hook selection."""
+    """Run feature extraction, optional parallel LRCLIB lookup, 3D matching, and 15s hooks."""
     file_hash = _compute_file_sha256(file_path)
-    lyrics_key = (lyrics or "").strip().lower()
+    has_manual_lyrics = bool(lyrics and lyrics.strip())
+    lyrics_key = (lyrics or "").strip().lower() if has_manual_lyrics else f"auto:{title.strip().lower()}"
     cache_key = (file_hash, lyrics_key)
 
     with _CACHE_LOCK:
@@ -138,7 +141,25 @@ def analyze_track_file(
                 visual_mood=visual_mood,
             )
 
-    analysis = extract_audio_features(file_path, lyrics=lyrics)
+    if has_manual_lyrics:
+        analysis = extract_audio_features(file_path, lyrics=lyrics)
+    else:
+        # Query LRCLIB concurrently with librosa so auto-lyrics add ~0 ms latency
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            lyrics_future = pool.submit(search_lrclib_candidates, title)
+            analysis = extract_audio_features(file_path, lyrics=None)
+            try:
+                candidates = lyrics_future.result(timeout=1.0)
+            except Exception:
+                candidates = []
+
+        auto_lyrics = select_best_lyrics(
+            candidates,
+            title=title,
+            duration_sec=analysis.duration_sec,
+        )
+        if auto_lyrics:
+            apply_lyrics_to_analysis(analysis, auto_lyrics)
     profiles = load_community_profiles()
 
     graph_nodes, graph_links = build_3d_graph(
