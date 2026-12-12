@@ -70,6 +70,19 @@ export default function HomePage() {
   const [autoPlaySignal, setAutoPlaySignal] = useState(0);
   const [isAddJuryOpen, setIsAddJuryOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [tiktokNotice, setTiktokNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tt = params.get("tiktok");
+    if (tt === "connected") {
+      setTiktokNotice("Contul tău TikTok a fost conectat! De acum poți trimite clipuri 9:16 direct în TikTok Drafts cu 1 click.");
+      window.history.replaceState({}, "", window.location.pathname);
+    } else if (tt === "error") {
+      setErrorMsg(`Conectarea TikTok a eșuat (${params.get("reason") || "eroare"}).`);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
 
   useEffect(() => {
     checkBackendHealth().then((online) => {
@@ -376,6 +389,19 @@ export default function HomePage() {
           analysis && "pb-24 md:pb-6"
         )}
       >
+        {tiktokNotice && (
+          <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-medium text-emerald-200">
+            <span>✓ {tiktokNotice}</span>
+            <button
+              type="button"
+              onClick={() => setTiktokNotice(null)}
+              className="text-emerald-300 hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {errorMsg && (
           <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">
             <AlertCircle className="h-4 w-4 shrink-0" />

@@ -15,9 +15,10 @@ load_dotenv(BACKEND_DIR / ".env")
 STATIC_DIR = BACKEND_DIR / "static"
 UPLOADS_DIR = STATIC_DIR / "uploads"
 STORYBOARDS_DIR = STATIC_DIR / "storyboards"
+EXPORTS_DIR = STATIC_DIR / "exports"
 CACHE_DIR = BACKEND_DIR / "cache"
 
-for directory in (UPLOADS_DIR, STORYBOARDS_DIR, CACHE_DIR):
+for directory in (UPLOADS_DIR, STORYBOARDS_DIR, EXPORTS_DIR, CACHE_DIR):
     directory.mkdir(parents=True, exist_ok=True)
 
 DEFAULT_ORIGINS = [
@@ -52,6 +53,15 @@ try:
     from backend.routers import concepts  # type: ignore
 
     app.include_router(concepts.router, prefix="/api", tags=["concepts"])
+except ImportError:
+    pass
+
+
+# Optional router for 9:16 MP4 export & TikTok OAuth / Drafts publish
+try:
+    from backend.routers import tiktok  # type: ignore
+
+    app.include_router(tiktok.router, prefix="/api", tags=["tiktok"])
 except ImportError:
     pass
 

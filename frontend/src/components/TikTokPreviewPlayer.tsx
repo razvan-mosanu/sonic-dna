@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { HookWindow, ViralConcept } from "@/types/sonic";
 import { cn, formatSeconds } from "@/lib/utils";
+import { TikTokPublishBar } from "@/components/TikTokPublishBar";
 
 interface TikTokPreviewPlayerProps {
   concept: ViralConcept;
@@ -497,6 +498,15 @@ export function TikTokPreviewPlayer({
           )}
         </button>
       </div>
+
+      {/* Real 9:16 MP4 Export & TikTok Direct Drafts Push */}
+      <TikTokPublishBar
+        concept={concept}
+        trackTitle={trackTitle}
+        audioUrl={audioUrl}
+        videoUrl={videoUrl}
+        hook={hook}
+      />
     </div>
   );
 }

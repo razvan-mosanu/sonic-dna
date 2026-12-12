@@ -23,10 +23,15 @@ backend/.env
 
 # Runtime uploads & generated artifacts
 demo-video.mp4
+sonic-dna-icon-1024.png
+cloudflared.exe
 backend/static/uploads/*
 !backend/static/uploads/.gitkeep
 backend/static/storyboards/*
 !backend/static/storyboards/.gitkeep
+backend/static/exports/*
+!backend/static/exports/.gitkeep
+backend/cache/tiktok_token.json
 
 # OS & Editors
 .DS_Store

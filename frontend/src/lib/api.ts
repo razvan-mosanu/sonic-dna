@@ -255,3 +255,93 @@ export async function checkBackendHealth(): Promise<boolean> {
     return false;
   }
 }
+
+export interface TikTokStatus {
+  configured: boolean;
+  connected: boolean;
+  username?: string | null;
+  avatar_url?: string | null;
+  redirect_uri?: string;
+}
+
+export interface TikTokExportPayload {
+  track_title: string;
+  start_sec: number;
+  end_sec: number;
+  audio_url?: string;
+  video_url?: string;
+  hook_overlay: string;
+  caption: string;
+  hashtags: string[];
+  storyboard_urls: string[];
+}
+
+export interface TikTokPublishResult {
+  status: "uploaded_to_drafts" | "auth_required" | "export_ready";
+  export_url: string;
+  filename: string;
+  publish_id?: string;
+  username?: string;
+  tiktok_upload_url?: string;
+  message: string;
+}
+
+export async function getTikTokStatus(): Promise<TikTokStatus> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/tiktok/status`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return { configured: false, connected: false };
+    return (await res.json()) as TikTokStatus;
+  } catch {
+    return { configured: false, connected: false };
+  }
+}
+
+export async function getTikTokAuthUrl(): Promise<string> {
+  const res = await fetch(`${API_BASE_URL}/api/tiktok/auth-url`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Nu s-a putut iniția conectarea TikTok.");
+  }
+  const data = (await res.json()) as { auth_url: string };
+  return data.auth_url;
+}
+
+export async function disconnectTikTok(): Promise<void> {
+  await fetch(`${API_BASE_URL}/api/tiktok/disconnect`, { method: "POST" });
+}
+
+export async function exportVerticalClip(
+  payload: TikTokExportPayload
+): Promise<{ export_url: string; filename: string; size_bytes: number; duration_sec: number }> {
+  const res = await fetch(`${API_BASE_URL}/api/tiktok/export`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Export 9:16 eșuat (${res.status})`);
+  }
+  const data = await res.json();
+  data.export_url = resolveMediaUrl(data.export_url);
+  return data;
+}
+
+export async function publishClipToTikTok(
+  payload: TikTokExportPayload
+): Promise<TikTokPublishResult> {
+  const res = await fetch(`${API_BASE_URL}/api/tiktok/publish`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Publish TikTok eșuat (${res.status})`);
+  }
+  const data = (await res.json()) as TikTokPublishResult;
+  data.export_url = resolveMediaUrl(data.export_url);
+  return data;
+}
