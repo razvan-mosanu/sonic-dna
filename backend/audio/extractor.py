@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import subprocess
 import tempfile
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import librosa
 import numpy as np
@@ -69,6 +69,10 @@ class AudioAnalysis:
     rolloff: np.ndarray
     mid_energy: np.ndarray
     low_energy: np.ndarray
+    chroma: np.ndarray
+    genre: str
+    mood_summary: str
+    energy_curve: List[float]
 
 
 def _clamp01(value: float, low: float = 0.05, high: float = 0.98) -> float:
@@ -136,6 +140,83 @@ def _estimate_minor_affinity(chroma: np.ndarray) -> float:
     best_minor = float(np.nanmax(minor_corrs))
     diff = best_minor - best_major
     return float(np.clip(0.5 + diff * 1.4, 0.0, 1.0))
+
+
+def _estimate_danceability(
+    onset_env: np.ndarray,
+    sr: int,
+    hop_length: int,
+    perc_norm: float,
+    onset_norm: float,
+) -> float:
+    """Estimate rhythmic pulse clarity / groove lock regardless of major vs. minor mode."""
+    if onset_env.size < 16:
+        return float(0.5 * perc_norm + 0.5 * onset_norm)
+
+    tempogram = librosa.feature.tempogram(
+        onset_envelope=onset_env, sr=sr, hop_length=hop_length
+    )
+    mean_tg = np.mean(tempogram, axis=1)
+    # Ignore lag 0 (DC) when measuring rhythmic periodicity
+    ac_slice = mean_tg[2:]
+    if ac_slice.size == 0 or float(np.mean(ac_slice)) <= 1e-8:
+        pulse_clarity = 0.5
+    else:
+        peak_ratio = float(np.max(ac_slice) / (np.mean(ac_slice) + 1e-8))
+        pulse_clarity = _norm(peak_ratio, 1.6, 5.2)
+
+    return float(np.clip(0.45 * pulse_clarity + 0.30 * perc_norm + 0.25 * onset_norm, 0.0, 1.0))
+
+
+def _estimate_harmonic_richness(chroma: np.ndarray) -> float:
+    """Measure pitch-class entropy across frames (higher for jazz/complex chords vs. drones)."""
+    if chroma.size == 0:
+        return 0.5
+    col_sums = np.sum(chroma, axis=0, keepdims=True) + 1e-9
+    probs = chroma / col_sums
+    entropies = -np.sum(probs * np.log(probs + 1e-9), axis=0) / np.log(12.0)
+    return _norm(float(np.mean(entropies)), 0.45, 0.90)
+
+
+def _compute_energy_curve(rms: np.ndarray, bins: int = 48) -> List[float]:
+    """Downsample RMS energy envelope into normalized [0, 1] points for UI visuals."""
+    if rms.size == 0:
+        return [0.5] * bins
+    lo = float(np.percentile(rms, 5))
+    hi = float(np.percentile(rms, 95))
+    normed = np.clip((rms - lo) / max(hi - lo, 1e-8), 0.05, 1.0)
+    chunks = np.array_split(normed, min(bins, len(normed)))
+    curve = [round(float(np.mean(c)), 3) for c in chunks]
+    return curve
+
+
+def _infer_genre_and_mood(
+    bpm: int,
+    dna: SonicDNA,
+    danceability: float,
+    harmonic_richness: float,
+    bass_norm: float,
+) -> Tuple[str, str]:
+    """Generate a concise human-friendly sonic category and Romanian mood summary."""
+    if dna.aggression >= 0.62 and bass_norm >= 0.48:
+        genre = "Trap / Urban 808"
+        mood = f"Sub-bass pronunțat și atac ritmic intens la {bpm} BPM — ideal pentru edit-uri dinamice și street POV."
+    elif harmonic_richness >= 0.62 and danceability >= 0.52 and dna.euphoria >= 0.55:
+        genre = "Groove / Fusion Dance"
+        mood = f"Armonie bogată cu puls clar de dans la {bpm} BPM — prinde excelent pe clipuri de vibe și coregrafii."
+    elif dna.energy >= 0.68 and dna.euphoria >= 0.64:
+        genre = "Electronic / Dance Pop"
+        mood = f"Energie ridicată și textură luminoasă la {bpm} BPM — construită pentru drop-uri de festival și tranziții."
+    elif dna.melancholy >= 0.58 and dna.energy <= 0.52:
+        genre = "Indie / Acoustic Ballad"
+        mood = f"Atmosferă intimă și melodică la {bpm} BPM — potrivită pentru storytelling, versuri și cadre nostalgice."
+    elif dna.nostalgia >= 0.66:
+        genre = "Synth-Pop / Melodic Nocturn"
+        mood = f"Textură caldă și melancolie cinematografică la {bpm} BPM — ideală pentru late-night drive și POV."
+    else:
+        genre = "Alt-Pop / Crossover"
+        mood = f"Echilibru versatil între groove și melodicitate la {bpm} BPM — ușor de adaptat pe mai multe nișe."
+    return genre, mood
 
 
 def _apply_lyrics_nudge(dna: Dict[str, float], lyrics: Optional[str]) -> Dict[str, float]:
@@ -221,7 +302,6 @@ def extract_audio_features(
     mid_mean = float(np.mean(mid_energy))
     high_mean = float(np.mean(high_energy))
 
-    tempo_norm = _norm(tempo_val, 72.0, 155.0)
     loudness_norm = _norm(rms_mean, 0.04, 0.22)
     peak_norm = _norm(rms_p90, 0.09, 0.34)
     dynamic_lift = _norm(rms_std, 0.02, 0.12)
@@ -236,27 +316,42 @@ def extract_audio_features(
     perc_norm = _norm(perc_ratio, 0.18, 0.65)
     minor_affinity = _estimate_minor_affinity(chroma)
     major_affinity = 1.0 - minor_affinity
-    mid_tempo_warmth = float(np.exp(-((tempo_val - 102.0) / 34.0) ** 2))
+    danceability = _estimate_danceability(onset_env, sr, HOP_LENGTH, perc_norm, onset_norm)
+    harmonic_richness = _estimate_harmonic_richness(chroma)
+
+    # Half-time trap/dubstep guard: a 70-86 BPM track with dense percussive transients
+    # feels twice as energetic as a slow ballad at the same tracked pulse.
+    effective_tempo = tempo_val
+    if tempo_val < 88.0 and (perc_norm >= 0.50 or onset_norm >= 0.52):
+        subdivision_factor = float(np.clip(0.5 * perc_norm + 0.5 * onset_norm, 0.0, 1.0))
+        effective_tempo = tempo_val * (1.0 + 0.85 * subdivision_factor)
+
+    tempo_norm = _norm(effective_tempo, 72.0, 155.0)
+    mid_tempo_warmth = float(np.exp(-((effective_tempo - 102.0) / 34.0) ** 2))
+    # Minor-key tracks that groove heavily (Latin jazz, house, trap) should not read as sad
+    melancholic_minor = minor_affinity * (1.0 - 0.55 * danceability)
 
     raw_dna = {
         "energy": _clamp01(
-            0.20 * loudness_norm
-            + 0.22 * peak_norm
-            + 0.24 * onset_norm
-            + 0.20 * tempo_norm
-            + 0.14 * perc_norm
+            0.18 * loudness_norm
+            + 0.20 * peak_norm
+            + 0.22 * onset_norm
+            + 0.18 * tempo_norm
+            + 0.12 * perc_norm
+            + 0.10 * danceability
         ),
         "melancholy": _clamp01(
-            0.34 * minor_affinity
+            0.34 * melancholic_minor
             + 0.24 * (1.0 - tempo_norm)
             + 0.22 * (1.0 - bright_norm)
-            + 0.20 * (1.0 - perc_norm)
+            + 0.20 * (1.0 - danceability)
         ),
         "nostalgia": _clamp01(
-            0.32 * warm_mid_norm
-            + 0.28 * mid_tempo_warmth
-            + 0.22 * (1.0 - grit_norm)
-            + 0.18 * (0.5 * minor_affinity + 0.5 * (1.0 - bass_norm))
+            0.28 * warm_mid_norm
+            + 0.26 * mid_tempo_warmth
+            + 0.18 * (1.0 - grit_norm)
+            + 0.14 * harmonic_richness
+            + 0.14 * (0.5 * minor_affinity + 0.5 * (1.0 - bass_norm))
         ),
         "aggression": _clamp01(
             0.26 * perc_norm
@@ -266,16 +361,25 @@ def extract_audio_features(
             + 0.14 * zcr_norm
         ),
         "euphoria": _clamp01(
-            0.30 * major_affinity
-            + 0.24 * bright_norm
-            + 0.18 * air_norm
-            + 0.16 * dynamic_lift
-            + 0.12 * _norm(float(high_mean + tempo_norm * 0.5), 0.15, 0.85)
+            0.28 * danceability
+            + 0.22 * bright_norm
+            + 0.14 * air_norm
+            + 0.14 * dynamic_lift
+            + 0.12 * major_affinity
+            + 0.10 * _norm(float(high_mean + tempo_norm * 0.5), 0.15, 0.85)
         ),
     }
 
     nudged_dna = _apply_lyrics_nudge(raw_dna, lyrics)
     sonic_dna = SonicDNA(**nudged_dna)
+    energy_curve = _compute_energy_curve(rms, bins=48)
+    genre, mood_summary = _infer_genre_and_mood(
+        bpm=bpm,
+        dna=sonic_dna,
+        danceability=danceability,
+        harmonic_richness=harmonic_richness,
+        bass_norm=bass_norm,
+    )
 
     return AudioAnalysis(
         bpm=bpm,
@@ -290,4 +394,8 @@ def extract_audio_features(
         rolloff=rolloff,
         mid_energy=mid_energy,
         low_energy=low_energy,
+        chroma=chroma,
+        genre=genre,
+        mood_summary=mood_summary,
+        energy_curve=energy_curve,
     )

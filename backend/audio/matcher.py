@@ -59,6 +59,16 @@ _PROJ_MATRIX = np.array(
     dtype=np.float64,
 )
 
+# Obsidian-style semantic #tag hubs connecting related micro-communities
+_TAG_HUBS: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
+    ("tag-nocturnal", "#nocturnal", ("late-night", "underground-club", "dark-romance", "heartbreak-pov")),
+    ("tag-bass-drop", "#bass-drop", ("gym-adrenaline", "street-cypher", "festival-euphoria", "gaming-montage", "underground-club")),
+    ("tag-cinematic", "#cinematic-pov", ("main-character", "late-night", "dark-romance", "indie-art-house", "sunset-rooftop")),
+    ("tag-euphoria", "#crowd-euphoria", ("festival-euphoria", "roadtrip-crew", "sunset-rooftop", "main-character")),
+    ("tag-storytelling", "#emotional-lyrics", ("heartbreak-pov", "couple-edits", "nostalgic-2000s", "indie-art-house", "coffee-focus")),
+    ("tag-lifestyle", "#aesthetic-vlog", ("coffee-focus", "sunset-rooftop", "nostalgic-2000s", "roadtrip-crew", "couple-edits")),
+)
+
 
 def _dna_to_vec(dna: SonicDNA) -> np.ndarray:
     return np.array(
@@ -198,6 +208,7 @@ def build_3d_graph(
                 x=round(float(x), 2),
                 y=round(float(y), 2),
                 z=round(float(z), 2),
+                group="jury" if profile.type == "jury" else "community",
             )
         )
         links.append(
@@ -205,7 +216,84 @@ def build_3d_graph(
                 source="track",
                 target=profile.id,
                 weight=score,
+                kind="primary",
             )
         )
+
+    community_profiles = [p for p in profiles if p.type == "community"]
+    community_ids = {p.id for p in community_profiles}
+
+    # Jury-to-top-community affinity links
+    for jury in (p for p in profiles if p.type == "jury"):
+        if community_profiles:
+            best_comm = max(
+                community_profiles,
+                key=lambda c: compute_similarity_score(jury.sonic_dna, c.sonic_dna),
+            )
+            links.append(
+                GraphLink(
+                    source=jury.id,
+                    target=best_comm.id,
+                    weight=0.75,
+                    kind="affinity",
+                )
+            )
+
+    # Community-to-community affinity links for neighboring niches
+    seen_pairs = set()
+    for comm in community_profiles:
+        neighbors = sorted(
+            (
+                (other, compute_similarity_score(comm.sonic_dna, other.sonic_dna))
+                for other in community_profiles
+                if other.id != comm.id
+            ),
+            key=lambda pair: pair[1],
+            reverse=True,
+        )[:2]
+        for other, sim in neighbors:
+            if sim < 0.78:
+                continue
+            pair_key = tuple(sorted((comm.id, other.id)))
+            if pair_key in seen_pairs:
+                continue
+            seen_pairs.add(pair_key)
+            links.append(
+                GraphLink(
+                    source=comm.id,
+                    target=other.id,
+                    weight=sim,
+                    kind="affinity",
+                )
+            )
+
+    # Obsidian #tag hubs on outer ring
+    for idx, (tag_id, tag_label, target_ids) in enumerate(_TAG_HUBS):
+        matched_targets = [cid for cid in target_ids if cid in community_ids]
+        if not matched_targets:
+            continue
+        angle = (idx / len(_TAG_HUBS)) * math.pi * 2.0 + 0.15
+        tag_radius = 34.0
+        nodes.append(
+            GraphNode(
+                id=tag_id,
+                label=tag_label,
+                type="tag",
+                score=0.65,
+                x=round(math.cos(angle) * tag_radius, 2),
+                y=round(math.sin(angle) * tag_radius, 2),
+                z=round(12.0 if idx % 2 == 0 else -12.0, 2),
+                group="tag",
+            )
+        )
+        for cid in matched_targets:
+            links.append(
+                GraphLink(
+                    source=tag_id,
+                    target=cid,
+                    weight=0.55,
+                    kind="tag",
+                )
+            )
 
     return nodes, links
