@@ -75,8 +75,14 @@ class AudioAnalysis:
     energy_curve: List[float]
 
 
-def _clamp01(value: float, low: float = 0.05, high: float = 0.98) -> float:
+def _clamp01(value: float, low: float = 0.05, high: float = 0.97) -> float:
     return round(float(np.clip(value, low, high)), 3)
+
+
+def _contrast(value: float, gain: float = 1.45, center: float = 0.48) -> float:
+    """Gently stretch mid-clustered scores away from 50% while staying smooth in [0.05, 0.97]."""
+    stretched = center + (value - center) * gain
+    return _clamp01(stretched)
 
 
 def _norm(value: float, low: float, high: float) -> float:
@@ -198,12 +204,15 @@ def _infer_genre_and_mood(
     bass_norm: float,
 ) -> Tuple[str, str]:
     """Generate a concise human-friendly sonic category and Romanian mood summary."""
-    if dna.aggression >= 0.62 and bass_norm >= 0.48:
+    if dna.energy >= 0.78 and dna.euphoria >= 0.80 and dna.aggression >= 0.72:
+        genre = "Hyper / Rave Bass"
+        mood = f"Energie explozivă și drops rapide la {bpm} BPM — făcută pentru edit-uri virale, gaming și rave POV."
+    elif harmonic_richness >= 0.56 and danceability >= 0.50 and dna.aggression < 0.68:
+        genre = "Latin Jazz / Acoustic Groove"
+        mood = f"Armonie bogată, percuție expresivă și groove la {bpm} BPM — ideală pentru Dark Romance, lounge și cinematic POV."
+    elif dna.aggression >= 0.58 and bass_norm >= 0.45:
         genre = "Trap / Urban 808"
         mood = f"Sub-bass pronunțat și atac ritmic intens la {bpm} BPM — ideal pentru edit-uri dinamice și street POV."
-    elif harmonic_richness >= 0.62 and danceability >= 0.52 and dna.euphoria >= 0.55:
-        genre = "Groove / Fusion Dance"
-        mood = f"Armonie bogată cu puls clar de dans la {bpm} BPM — prinde excelent pe clipuri de vibe și coregrafii."
     elif dna.energy >= 0.68 and dna.euphoria >= 0.64:
         genre = "Electronic / Dance Pop"
         mood = f"Energie ridicată și textură luminoasă la {bpm} BPM — construită pentru drop-uri de festival și tranziții."
@@ -253,7 +262,7 @@ def extract_audio_features(
     stft_mag = np.abs(librosa.stft(y, n_fft=2048, hop_length=HOP_LENGTH))
     freqs = librosa.fft_frequencies(sr=sr, n_fft=2048)
 
-    rms = librosa.feature.rms(S=stft_mag)[0]
+    rms = librosa.feature.rms(y=y, frame_length=2048, hop_length=HOP_LENGTH)[0]
     onset_env = librosa.onset.onset_strength(y=y, sr=sr, hop_length=HOP_LENGTH)
     centroid = librosa.feature.spectral_centroid(S=stft_mag, sr=sr)[0]
     rolloff = librosa.feature.spectral_rolloff(S=stft_mag, sr=sr)[0]
@@ -302,22 +311,23 @@ def extract_audio_features(
     mid_mean = float(np.mean(mid_energy))
     high_mean = float(np.mean(high_energy))
 
-    loudness_norm = _norm(rms_mean, 0.04, 0.22)
-    peak_norm = _norm(rms_p90, 0.09, 0.34)
-    dynamic_lift = _norm(rms_std, 0.02, 0.12)
-    onset_norm = _norm(onset_mean, 0.4, 1.8)
-    onset_punch = _norm(onset_peak, 1.5, 6.5)
-    bright_norm = _norm(centroid_mean, 900.0, 3400.0)
-    air_norm = _norm(rolloff_mean, 2000.0, 7000.0)
-    grit_norm = _norm(flatness_mean, 0.004, 0.07)
-    zcr_norm = _norm(zcr_mean, 0.025, 0.14)
-    bass_norm = _norm(low_mean, 0.10, 0.52)
-    warm_mid_norm = _norm(mid_mean, 0.25, 0.72)
-    perc_norm = _norm(perc_ratio, 0.18, 0.65)
+    loudness_norm = _norm(rms_mean, 0.06, 0.28)
+    peak_norm = _norm(rms_p90, 0.12, 0.44)
+    dynamic_lift = _norm(rms_std, 0.025, 0.14)
+    onset_norm = _norm(onset_mean, 0.5, 1.9)
+    onset_punch = _norm(onset_peak, 2.0, 7.5)
+    bright_norm = _norm(centroid_mean, 750.0, 2900.0)
+    air_norm = _norm(rolloff_mean, 1500.0, 5800.0)
+    grit_norm = _norm(flatness_mean, 0.002, 0.05)
+    zcr_norm = _norm(zcr_mean, 0.03, 0.13)
+    bass_norm = _norm(low_mean, 0.06, 0.44)
+    warm_mid_norm = _norm(mid_mean, 0.30, 0.80)
+    perc_norm = _norm(perc_ratio, 0.14, 0.48)
     minor_affinity = _estimate_minor_affinity(chroma)
     major_affinity = 1.0 - minor_affinity
     danceability = _estimate_danceability(onset_env, sr, HOP_LENGTH, perc_norm, onset_norm)
-    harmonic_richness = _estimate_harmonic_richness(chroma)
+    # Gate harmonic richness by tonality (1 - grit) so distorted noise doesn't look like jazz chords
+    harmonic_richness = _estimate_harmonic_richness(chroma) * (1.0 - 0.65 * grit_norm)
 
     # Half-time trap/dubstep guard: a 70-86 BPM track with dense percussive transients
     # feels twice as energetic as a slow ballad at the same tracked pulse.
@@ -327,46 +337,57 @@ def extract_audio_features(
         effective_tempo = tempo_val * (1.0 + 0.85 * subdivision_factor)
 
     tempo_norm = _norm(effective_tempo, 72.0, 155.0)
-    mid_tempo_warmth = float(np.exp(-((effective_tempo - 102.0) / 34.0) ** 2))
-    # Minor-key tracks that groove heavily (Latin jazz, house, trap) should not read as sad
-    melancholic_minor = minor_affinity * (1.0 - 0.55 * danceability)
+    mid_tempo_warmth = float(np.exp(-((effective_tempo - 102.0) / 30.0) ** 2))
+    # Minor-key tracks that groove heavily (Latin jazz, house, trap) shouldn't read purely sad,
+    # while keeping subtle moody/noir character when brightness is moderate.
+    melancholic_minor = minor_affinity * (1.0 - 0.38 * danceability)
 
     raw_dna = {
-        "energy": _clamp01(
+        "energy": _contrast(
             0.18 * loudness_norm
-            + 0.20 * peak_norm
-            + 0.22 * onset_norm
-            + 0.18 * tempo_norm
-            + 0.12 * perc_norm
-            + 0.10 * danceability
+            + 0.18 * peak_norm
+            + 0.24 * onset_norm
+            + 0.20 * tempo_norm
+            + 0.10 * perc_norm
+            + 0.10 * danceability,
+            gain=1.35,
+            center=0.48,
         ),
-        "melancholy": _clamp01(
+        "melancholy": _contrast(
             0.34 * melancholic_minor
             + 0.24 * (1.0 - tempo_norm)
             + 0.22 * (1.0 - bright_norm)
-            + 0.20 * (1.0 - danceability)
+            + 0.20 * (1.0 - danceability),
+            gain=1.30,
+            center=0.44,
         ),
-        "nostalgia": _clamp01(
+        "nostalgia": _contrast(
             0.28 * warm_mid_norm
-            + 0.26 * mid_tempo_warmth
-            + 0.18 * (1.0 - grit_norm)
-            + 0.14 * harmonic_richness
-            + 0.14 * (0.5 * minor_affinity + 0.5 * (1.0 - bass_norm))
+            + 0.28 * mid_tempo_warmth
+            + 0.22 * (1.0 - grit_norm)
+            + 0.12 * harmonic_richness
+            + 0.10 * (0.5 * minor_affinity + 0.5 * (1.0 - bass_norm)),
+            gain=1.35,
+            center=0.50,
         ),
-        "aggression": _clamp01(
-            0.26 * perc_norm
-            + 0.24 * bass_norm
-            + 0.20 * grit_norm
+        "aggression": _contrast(
+            0.22 * perc_norm
+            + 0.16 * bass_norm
+            + 0.26 * grit_norm
             + 0.16 * onset_punch
-            + 0.14 * zcr_norm
+            + 0.20 * zcr_norm,
+            gain=1.38,
+            center=0.45,
         ),
-        "euphoria": _clamp01(
-            0.28 * danceability
-            + 0.22 * bright_norm
-            + 0.14 * air_norm
+        "euphoria": _contrast(
+            0.24 * danceability
+            + 0.24 * bright_norm
+            + 0.16 * air_norm
             + 0.14 * dynamic_lift
             + 0.12 * major_affinity
-            + 0.10 * _norm(float(high_mean + tempo_norm * 0.5), 0.15, 0.85)
+            + 0.10 * tempo_norm,
+            gain=1.35,
+            center=0.48,
         ),
     }
 

@@ -75,6 +75,8 @@ def _clone_for_track(
     track_id: str,
     title: str,
     audio_url: str,
+    video_url: Optional[str] = None,
+    media_type: Optional[str] = None,
 ) -> AnalyzeResponse:
     """Return a copy of a cached analysis updated with the current track metadata."""
     updated_nodes = [
@@ -90,6 +92,9 @@ def _clone_for_track(
             bpm=cached.track.bpm,
             duration_sec=cached.track.duration_sec,
             audio_url=audio_url,
+            video_url=video_url,
+            media_type=media_type or cached.track.media_type,
+            visual_mood=cached.track.visual_mood,
             genre=cached.track.genre,
             mood_summary=cached.track.mood_summary,
             energy_curve=list(cached.track.energy_curve) if cached.track.energy_curve else None,
@@ -109,6 +114,8 @@ def analyze_track_file(
     title: str,
     audio_url: str,
     lyrics: Optional[str] = None,
+    video_url: Optional[str] = None,
+    media_type: str = "audio",
 ) -> AnalyzeResponse:
     """Run feature extraction, community 3D matching, and 15s hook selection."""
     file_hash = _compute_file_sha256(file_path)
@@ -119,7 +126,14 @@ def analyze_track_file(
         cached = _ANALYSIS_CACHE.get(cache_key)
         if cached is not None:
             _ANALYSIS_CACHE.move_to_end(cache_key)
-            return _clone_for_track(cached, track_id=track_id, title=title, audio_url=audio_url)
+            return _clone_for_track(
+                cached,
+                track_id=track_id,
+                title=title,
+                audio_url=audio_url,
+                video_url=video_url,
+                media_type=media_type,
+            )
 
     analysis = extract_audio_features(file_path, lyrics=lyrics)
     profiles = load_community_profiles()
@@ -140,6 +154,8 @@ def analyze_track_file(
             bpm=analysis.bpm,
             duration_sec=analysis.duration_sec,
             audio_url=audio_url,
+            video_url=video_url,
+            media_type=media_type,
             genre=analysis.genre,
             mood_summary=analysis.mood_summary,
             energy_curve=analysis.energy_curve,
