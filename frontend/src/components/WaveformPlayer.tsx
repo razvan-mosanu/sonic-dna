@@ -33,6 +33,7 @@ export function WaveformPlayer({
   const hookRef = useRef<HookWindow | undefined>(hook);
   const onHookChangeRef = useRef(onHookChange);
   const hookModeRef = useRef<boolean>(false);
+  const lastAutoPlayRef = useRef<number>(autoPlaySignal);
 
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -119,7 +120,11 @@ export function WaveformPlayer({
     });
 
     ws.on("play", () => setIsPlaying(true));
-    ws.on("pause", () => setIsPlaying(false));
+    ws.on("pause", () => {
+      setIsPlaying(false);
+      setIsLoopingHook(false);
+      hookModeRef.current = false;
+    });
     ws.on("finish", () => {
       setIsPlaying(false);
       setIsLoopingHook(false);
@@ -184,16 +189,21 @@ export function WaveformPlayer({
     syncRegion(regions, hook);
   }, [hook, isReady]);
 
-  // Auto-jump to hook when community changes
+  // Auto-jump to hook ONLY when autoPlaySignal increments (not when dragging region)
   useEffect(() => {
-    if (autoPlaySignal === 0) return;
+    if (autoPlaySignal === 0 || autoPlaySignal === lastAutoPlayRef.current) return;
     const ws = wsRef.current;
-    if (!ws || !isReady || !hook) return;
+    const activeHook = hookRef.current;
+    if (!ws || !isReady || !activeHook) return;
+    lastAutoPlayRef.current = autoPlaySignal;
     hookModeRef.current = true;
     setIsLoopingHook(true);
-    ws.setTime(hook.start_sec);
-    ws.play().catch(() => {});
-  }, [autoPlaySignal, isReady, hook]);
+    ws.setTime(activeHook.start_sec);
+    ws.play().catch(() => {
+      hookModeRef.current = false;
+      setIsLoopingHook(false);
+    });
+  }, [autoPlaySignal, isReady]);
 
   // Practical keyboard shortcuts: Space = Play/Pause, H = Loop Hook
   useEffect(() => {
@@ -217,10 +227,17 @@ export function WaveformPlayer({
         ws.playPause();
       } else if (e.key.toLowerCase() === "h" && hookRef.current) {
         e.preventDefault();
+        if (ws.isPlaying() && hookModeRef.current) {
+          ws.pause();
+          return;
+        }
         hookModeRef.current = true;
         setIsLoopingHook(true);
         ws.setTime(hookRef.current.start_sec);
-        ws.play().catch(() => {});
+        ws.play().catch(() => {
+          hookModeRef.current = false;
+          setIsLoopingHook(false);
+        });
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -230,18 +247,29 @@ export function WaveformPlayer({
   const togglePlay = () => {
     const ws = wsRef.current;
     if (!ws || !isReady) return;
+    if (ws.isPlaying()) {
+      ws.pause();
+      return;
+    }
     hookModeRef.current = false;
     setIsLoopingHook(false);
-    ws.playPause();
+    ws.play().catch(() => {});
   };
 
-  const playHookWindow = () => {
+  const toggleHookWindow = () => {
     const ws = wsRef.current;
     if (!ws || !isReady || !hook) return;
+    if (ws.isPlaying() && hookModeRef.current) {
+      ws.pause();
+      return;
+    }
     hookModeRef.current = true;
     setIsLoopingHook(true);
     ws.setTime(hook.start_sec);
-    ws.play();
+    ws.play().catch(() => {
+      hookModeRef.current = false;
+      setIsLoopingHook(false);
+    });
   };
 
   const setHookDuration = (len: number) => {
@@ -345,7 +373,7 @@ export function WaveformPlayer({
             title="Shortcut: Space"
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-40"
           >
-            {isPlaying && !isLoopingHook ? (
+            {isPlaying ? (
               <>
                 <Pause className="h-3.5 w-3.5" /> Pauză
               </>
@@ -360,17 +388,26 @@ export function WaveformPlayer({
             <button
               type="button"
               disabled={!isReady}
-              onClick={playHookWindow}
+              onClick={toggleHookWindow}
               title="Shortcut: H"
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-md transition disabled:opacity-40",
                 isLoopingHook && isPlaying
-                  ? "bg-gradient-to-r from-emerald-500 to-cyan-500 shadow-emerald-500/20"
+                  ? "bg-gradient-to-r from-rose-500 to-orange-500 shadow-rose-500/25 hover:brightness-110"
                   : "bg-gradient-to-r from-violet-500 to-cyan-500 shadow-violet-500/20 hover:brightness-110"
               )}
             >
-              <Zap className="h-3.5 w-3.5" />
-              {isLoopingHook && isPlaying ? `Looping ${currentLen}s...` : `Ascultă Hook (${currentLen}s)`}
+              {isLoopingHook && isPlaying ? (
+                <>
+                  <Pause className="h-3.5 w-3.5" />
+                  Stop Hook ({currentLen}s)
+                </>
+              ) : (
+                <>
+                  <Zap className="h-3.5 w-3.5" />
+                  Ascultă Hook ({currentLen}s)
+                </>
+              )}
             </button>
           )}
 
