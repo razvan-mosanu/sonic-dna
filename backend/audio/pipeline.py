@@ -1,14 +1,16 @@
 """End-to-end audio analysis pipeline, hash cache, and Instant Demo loader."""
 
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 import threading
 from typing import Dict, List, Optional, Tuple
 
-from backend.audio.extractor import extract_audio_features
+from backend.audio.extractor import apply_lyrics_to_analysis, extract_audio_features
 from backend.audio.hooks import select_hooks_by_community
+from backend.audio.lyrics_lookup import search_lrclib_candidates, select_best_lyrics
 from backend.audio.matcher import build_3d_graph, load_community_profiles
 from backend.schemas import AnalyzeResponse, DemoItem, HookSegment, SonicDNA, TrackInfo
 
@@ -77,6 +79,7 @@ def _clone_for_track(
     audio_url: str,
     video_url: Optional[str] = None,
     media_type: Optional[str] = None,
+    visual_mood: Optional[str] = None,
 ) -> AnalyzeResponse:
     """Return a copy of a cached analysis updated with the current track metadata."""
     updated_nodes = [
@@ -94,7 +97,7 @@ def _clone_for_track(
             audio_url=audio_url,
             video_url=video_url,
             media_type=media_type or cached.track.media_type,
-            visual_mood=cached.track.visual_mood,
+            visual_mood=visual_mood if visual_mood is not None else cached.track.visual_mood,
             genre=cached.track.genre,
             mood_summary=cached.track.mood_summary,
             energy_curve=list(cached.track.energy_curve) if cached.track.energy_curve else None,
@@ -116,10 +119,12 @@ def analyze_track_file(
     lyrics: Optional[str] = None,
     video_url: Optional[str] = None,
     media_type: str = "audio",
+    visual_mood: Optional[str] = None,
 ) -> AnalyzeResponse:
-    """Run feature extraction, community 3D matching, and 15s hook selection."""
+    """Run feature extraction, optional parallel LRCLIB lookup, 3D matching, and 15s hooks."""
     file_hash = _compute_file_sha256(file_path)
-    lyrics_key = (lyrics or "").strip().lower()
+    has_manual_lyrics = bool(lyrics and lyrics.strip())
+    lyrics_key = (lyrics or "").strip().lower() if has_manual_lyrics else f"auto:{title.strip().lower()}"
     cache_key = (file_hash, lyrics_key)
 
     with _CACHE_LOCK:
@@ -133,9 +138,28 @@ def analyze_track_file(
                 audio_url=audio_url,
                 video_url=video_url,
                 media_type=media_type,
+                visual_mood=visual_mood,
             )
 
-    analysis = extract_audio_features(file_path, lyrics=lyrics)
+    if has_manual_lyrics:
+        analysis = extract_audio_features(file_path, lyrics=lyrics)
+    else:
+        # Query LRCLIB concurrently with librosa so auto-lyrics add ~0 ms latency
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            lyrics_future = pool.submit(search_lrclib_candidates, title)
+            analysis = extract_audio_features(file_path, lyrics=None)
+            try:
+                candidates = lyrics_future.result(timeout=1.0)
+            except Exception:
+                candidates = []
+
+        auto_lyrics = select_best_lyrics(
+            candidates,
+            title=title,
+            duration_sec=analysis.duration_sec,
+        )
+        if auto_lyrics:
+            apply_lyrics_to_analysis(analysis, auto_lyrics)
     profiles = load_community_profiles()
 
     graph_nodes, graph_links = build_3d_graph(
@@ -156,6 +180,7 @@ def analyze_track_file(
             audio_url=audio_url,
             video_url=video_url,
             media_type=media_type,
+            visual_mood=visual_mood,
             genre=analysis.genre,
             mood_summary=analysis.mood_summary,
             energy_curve=analysis.energy_curve,

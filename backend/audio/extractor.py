@@ -62,12 +62,39 @@ _LYRIC_KEYWORDS: Dict[str, Tuple[str, ...]] = {
 }
 
 _LRC_TAG_RE = re.compile(r"\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]")
+_BRACKET_META_RE = re.compile(r"\[[^\]]{1,80}\]")
+_PAREN_STRUCT_RE = re.compile(
+    r"\(\s*(?:x\d+|\d+x|bis|refren|strof[aă]|pre-?refren|chorus|pre-?chorus|post-?chorus|"
+    r"verse|bridge|intro|outro|hook|solo|instrumental|interlude|break|drop|"
+    r"feat\.?|ft\.?|cu)\b[^)\n]{0,50}\)",
+    re.IGNORECASE,
+)
+_PAREN_SPEAKER_RE = re.compile(
+    r"(?:^\s*\([A-ZĂÂÎȘȚ0-9][^\n()]{0,40}\)\s*:?\s*$|\([^\n()]{1,40}\)\s*:)",
+    re.MULTILINE,
+)
+_LINE_SECTION_RE = re.compile(
+    r"^\s*(?:refren|strof[aă]|pre-?refren|chorus|pre-?chorus|post-?chorus|"
+    r"verse|bridge|intro|outro|hook)\b[^\n:]{0,35}:\s*",
+    re.IGNORECASE | re.MULTILINE,
+)
+_REPEAT_SUFFIX_RE = re.compile(r"\b(?:x\d+|\d+x)\b", re.IGNORECASE)
 
 
 def _fold_diacritics(text: str) -> str:
     """Fold Romanian/European diacritics (ăâîșț -> aaist) into lowercase ASCII."""
     decomposed = unicodedata.normalize("NFKD", text.lower())
     return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def _strip_lyric_annotations(text: str) -> str:
+    """Strip Genius/Versuri.ro section headers, repeat tags (Refren x2), and speaker labels."""
+    cleaned = _BRACKET_META_RE.sub(" ", text)
+    cleaned = _PAREN_STRUCT_RE.sub(" ", cleaned)
+    cleaned = _PAREN_SPEAKER_RE.sub(" ", cleaned)
+    cleaned = _LINE_SECTION_RE.sub("", cleaned)
+    cleaned = _REPEAT_SUFFIX_RE.sub(" ", cleaned)
+    return re.sub(r"[ \t]+", " ", cleaned).strip()
 
 
 def _parse_lrc_lines(lyrics: Optional[str]) -> List[Tuple[int, str]]:
@@ -79,7 +106,7 @@ def _parse_lrc_lines(lyrics: Optional[str]) -> List[Tuple[int, str]]:
         tags = list(_LRC_TAG_RE.finditer(raw_line))
         if not tags:
             continue
-        clean_text = _LRC_TAG_RE.sub("", raw_line).strip()
+        clean_text = _strip_lyric_annotations(_LRC_TAG_RE.sub("", raw_line)).strip()
         if not clean_text:
             continue
         for match in tags:
@@ -135,7 +162,8 @@ def _norm(value: float, low: float, high: float) -> float:
     return float(np.clip((value - low) / (high - low), 0.0, 1.0))
 
 
-def _find_ffmpeg() -> str:
+def find_ffmpeg() -> str:
+    """Locate a working ffmpeg executable across PATH, WinGet, LocalAppData, and imageio."""
     found = shutil.which("ffmpeg")
     if found:
         return found
@@ -143,7 +171,15 @@ def _find_ffmpeg() -> str:
     if winget_root.exists():
         for match in winget_root.glob("Gyan.FFmpeg*/**/bin/ffmpeg.exe"):
             return str(match)
-    return "ffmpeg"
+    local_bin = Path.home() / "AppData" / "Local" / "ffmpeg" / "bin" / "ffmpeg.exe"
+    if local_bin.exists():
+        return str(local_bin)
+    try:
+        import imageio_ffmpeg  # type: ignore
+
+        return str(imageio_ffmpeg.get_ffmpeg_exe())
+    except Exception:
+        return "ffmpeg"
 
 
 def load_audio(file_path: Path, sr: int = SAMPLE_RATE) -> Tuple[np.ndarray, int]:
@@ -160,7 +196,7 @@ def load_audio(file_path: Path, sr: int = SAMPLE_RATE) -> Tuple[np.ndarray, int]
 
     try:
         cmd = [
-            _find_ffmpeg(),
+            find_ffmpeg(),
             "-y",
             "-i",
             str(file_path),
@@ -288,7 +324,7 @@ def _apply_lyrics_nudge(dna: Dict[str, float], lyrics: Optional[str]) -> Dict[st
     if not lyrics or not lyrics.strip():
         return dna
 
-    cleaned = _LRC_TAG_RE.sub(" ", lyrics)
+    cleaned = _strip_lyric_annotations(_LRC_TAG_RE.sub(" ", lyrics))
     folded = _fold_diacritics(cleaned)
     updated = dict(dna)
     hit_counts: Dict[str, int] = {}
@@ -309,6 +345,17 @@ def _apply_lyrics_nudge(dna: Dict[str, float], lyrics: Optional[str]) -> Dict[st
         updated["melancholy"] = _clamp01(updated["melancholy"] - min(0.06, 0.015 * (eup_hits - mel_hits)))
 
     return updated
+
+
+def apply_lyrics_to_analysis(analysis: AudioAnalysis, lyrics: Optional[str]) -> AudioAnalysis:
+    """Apply lyrics mood nudge and LRC timestamps onto an already-extracted AudioAnalysis."""
+    if not lyrics or not lyrics.strip():
+        return analysis
+
+    updated_dna = SonicDNA(**_apply_lyrics_nudge(analysis.sonic_dna.model_dump(), lyrics))
+    analysis.sonic_dna = updated_dna
+    analysis.lrc_lines = _parse_lrc_lines(lyrics)
+    return analysis
 
 
 def extract_audio_features(
