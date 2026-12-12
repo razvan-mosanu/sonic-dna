@@ -1,0 +1,373 @@
+{
+  "track": {
+    "id": "demo-noapte-alba",
+    "title": "Noapte Albă (Demo Track)",
+    "bpm": 123,
+    "duration_sec": 195,
+    "audio_url": "/demo-track.wav"
+  },
+  "sonic_dna": {
+    "energy": 0.374,
+    "melancholy": 0.569,
+    "nostalgia": 0.856,
+    "aggression": 0.289,
+    "euphoria": 0.236
+  },
+  "graph_nodes": [
+    {
+      "id": "track",
+      "label": "Noapte Albă (Demo Track)",
+      "type": "track",
+      "score": 1.0,
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    {
+      "id": "indie-art-house",
+      "label": "Film & Art Dump",
+      "type": "community",
+      "score": 0.917,
+      "x": -4.0,
+      "y": 10.49,
+      "z": 3.15
+    },
+    {
+      "id": "heartbreak-pov",
+      "label": "Heartbreak POV",
+      "type": "community",
+      "score": 0.887,
+      "x": -7.79,
+      "y": 9.37,
+      "z": 1.37
+    },
+    {
+      "id": "late-night",
+      "label": "Late-Night Drive",
+      "type": "community",
+      "score": 0.884,
+      "x": -3.36,
+      "y": 11.23,
+      "z": 3.78
+    },
+    {
+      "id": "nostalgic-2000s",
+      "label": "2000s Throwback Kid",
+      "type": "community",
+      "score": 0.848,
+      "x": -0.04,
+      "y": 8.1,
+      "z": 10.22
+    },
+    {
+      "id": "couple-edits",
+      "label": "Soft Couple Edits",
+      "type": "community",
+      "score": 0.801,
+      "x": -8.97,
+      "y": 7.68,
+      "z": 7.49
+    },
+    {
+      "id": "dark-romance",
+      "label": "Dark Romance / Villain Era",
+      "type": "community",
+      "score": 0.763,
+      "x": 12.05,
+      "y": -4.57,
+      "z": -7.16
+    },
+    {
+      "id": "sunset-rooftop",
+      "label": "Golden Hour Rooftop",
+      "type": "community",
+      "score": 0.743,
+      "x": -0.18,
+      "y": 2.8,
+      "z": 14.88
+    },
+    {
+      "id": "coffee-focus",
+      "label": "Morning Coffee & Glow-Up",
+      "type": "community",
+      "score": 0.733,
+      "x": -7.89,
+      "y": -1.9,
+      "z": 13.02
+    },
+    {
+      "id": "jury-1",
+      "label": "Juriu #1 · A&R Label",
+      "type": "jury",
+      "score": 0.714,
+      "x": 11.22,
+      "y": -2.06,
+      "z": 10.82
+    },
+    {
+      "id": "jury-2",
+      "label": "Juriu #2 · TikTok Lead",
+      "type": "jury",
+      "score": 0.701,
+      "x": 4.95,
+      "y": -7.82,
+      "z": 13.03
+    },
+    {
+      "id": "roadtrip-crew",
+      "label": "Roadtrip With The Crew",
+      "type": "community",
+      "score": 0.692,
+      "x": 12.48,
+      "y": -2.84,
+      "z": 9.87
+    },
+    {
+      "id": "main-character",
+      "label": "Main Character Energy",
+      "type": "community",
+      "score": 0.672,
+      "x": 8.17,
+      "y": -5.68,
+      "z": 13.24
+    },
+    {
+      "id": "underground-club",
+      "label": "Underground Club 03:00",
+      "type": "community",
+      "score": 0.637,
+      "x": 6.14,
+      "y": -15.86,
+      "z": -2.96
+    },
+    {
+      "id": "jury-3",
+      "label": "Juriu #3 · Festival Promoter",
+      "type": "jury",
+      "score": 0.637,
+      "x": 13.59,
+      "y": -7.95,
+      "z": 7.06
+    },
+    {
+      "id": "festival-euphoria",
+      "label": "Festival Euphoria",
+      "type": "community",
+      "score": 0.624,
+      "x": 4.36,
+      "y": -8.26,
+      "z": 14.83
+    },
+    {
+      "id": "street-cypher",
+      "label": "Street & Car Bass",
+      "type": "community",
+      "score": 0.611,
+      "x": 9.13,
+      "y": -14.39,
+      "z": -5.06
+    },
+    {
+      "id": "gaming-montage",
+      "label": "Gaming & Clutch Edits",
+      "type": "community",
+      "score": 0.596,
+      "x": 11.86,
+      "y": -13.06,
+      "z": 3.96
+    },
+    {
+      "id": "gym-adrenaline",
+      "label": "Gym Adrenaline",
+      "type": "community",
+      "score": 0.535,
+      "x": 8.51,
+      "y": -17.3,
+      "z": 0.82
+    }
+  ],
+  "graph_links": [
+    {
+      "source": "track",
+      "target": "indie-art-house",
+      "weight": 0.917
+    },
+    {
+      "source": "track",
+      "target": "heartbreak-pov",
+      "weight": 0.887
+    },
+    {
+      "source": "track",
+      "target": "late-night",
+      "weight": 0.884
+    },
+    {
+      "source": "track",
+      "target": "nostalgic-2000s",
+      "weight": 0.848
+    },
+    {
+      "source": "track",
+      "target": "couple-edits",
+      "weight": 0.801
+    },
+    {
+      "source": "track",
+      "target": "dark-romance",
+      "weight": 0.763
+    },
+    {
+      "source": "track",
+      "target": "sunset-rooftop",
+      "weight": 0.743
+    },
+    {
+      "source": "track",
+      "target": "coffee-focus",
+      "weight": 0.733
+    },
+    {
+      "source": "track",
+      "target": "jury-1",
+      "weight": 0.714
+    },
+    {
+      "source": "track",
+      "target": "jury-2",
+      "weight": 0.701
+    },
+    {
+      "source": "track",
+      "target": "roadtrip-crew",
+      "weight": 0.692
+    },
+    {
+      "source": "track",
+      "target": "main-character",
+      "weight": 0.672
+    },
+    {
+      "source": "track",
+      "target": "underground-club",
+      "weight": 0.637
+    },
+    {
+      "source": "track",
+      "target": "jury-3",
+      "weight": 0.637
+    },
+    {
+      "source": "track",
+      "target": "festival-euphoria",
+      "weight": 0.624
+    },
+    {
+      "source": "track",
+      "target": "street-cypher",
+      "weight": 0.611
+    },
+    {
+      "source": "track",
+      "target": "gaming-montage",
+      "weight": 0.596
+    },
+    {
+      "source": "track",
+      "target": "gym-adrenaline",
+      "weight": 0.535
+    }
+  ],
+  "hooks_by_community": {
+    "late-night": {
+      "start_sec": 48,
+      "end_sec": 63,
+      "reason": "Intrare de refren recurent la 0:48 cu drop clar (123 BPM)"
+    },
+    "main-character": {
+      "start_sec": 74,
+      "end_sec": 89,
+      "reason": "Intrare de refren recurent la 1:14 cu drop clar (123 BPM)"
+    },
+    "gym-adrenaline": {
+      "start_sec": 74,
+      "end_sec": 89,
+      "reason": "Intrare de refren recurent la 1:14 cu drop clar (123 BPM)"
+    },
+    "heartbreak-pov": {
+      "start_sec": 43,
+      "end_sec": 58,
+      "reason": "Intrare de refren recurent la 0:43 cu drop clar (123 BPM)"
+    },
+    "festival-euphoria": {
+      "start_sec": 49,
+      "end_sec": 64,
+      "reason": "Intrare de refren recurent la 0:49 cu drop clar (123 BPM)"
+    },
+    "sunset-rooftop": {
+      "start_sec": 72,
+      "end_sec": 87,
+      "reason": "Intrare de refren recurent la 1:12 cu drop clar (123 BPM)"
+    },
+    "underground-club": {
+      "start_sec": 49,
+      "end_sec": 64,
+      "reason": "Intrare de refren recurent la 0:49 cu drop clar (123 BPM)"
+    },
+    "nostalgic-2000s": {
+      "start_sec": 42,
+      "end_sec": 57,
+      "reason": "Intrare de refren recurent la 0:42 cu drop clar (123 BPM)"
+    },
+    "street-cypher": {
+      "start_sec": 74,
+      "end_sec": 89,
+      "reason": "Intrare de refren recurent la 1:14 cu drop clar (123 BPM)"
+    },
+    "coffee-focus": {
+      "start_sec": 66,
+      "end_sec": 81,
+      "reason": "Refren memorabil de la 1:06 cu focus vocal pentru storytelling / POV"
+    },
+    "roadtrip-crew": {
+      "start_sec": 49,
+      "end_sec": 64,
+      "reason": "Intrare de refren recurent la 0:49 cu drop clar (123 BPM)"
+    },
+    "dark-romance": {
+      "start_sec": 99,
+      "end_sec": 114,
+      "reason": "Refren memorabil de la 1:39 cu focus vocal pentru storytelling / POV"
+    },
+    "couple-edits": {
+      "start_sec": 126,
+      "end_sec": 141,
+      "reason": "Refren memorabil de la 2:06 cu focus vocal pentru storytelling / POV"
+    },
+    "gaming-montage": {
+      "start_sec": 74,
+      "end_sec": 89,
+      "reason": "Intrare de refren recurent la 1:14 cu drop clar (123 BPM)"
+    },
+    "indie-art-house": {
+      "start_sec": 40,
+      "end_sec": 55,
+      "reason": "Intrare de refren recurent la 0:40 cu drop clar (123 BPM)"
+    },
+    "jury-1": {
+      "start_sec": 112,
+      "end_sec": 127,
+      "reason": "Refren memorabil de la 1:52 cu focus vocal pentru storytelling / POV"
+    },
+    "jury-2": {
+      "start_sec": 48,
+      "end_sec": 63,
+      "reason": "Intrare de refren recurent la 0:48 cu drop clar (123 BPM)"
+    },
+    "jury-3": {
+      "start_sec": 87,
+      "end_sec": 102,
+      "reason": "Refren memorabil de la 1:27 cu focus vocal pentru storytelling / POV"
+    }
+  }
+}

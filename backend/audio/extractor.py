@@ -69,6 +69,7 @@ class AudioAnalysis:
     rolloff: np.ndarray
     mid_energy: np.ndarray
     low_energy: np.ndarray
+    chroma: np.ndarray
 
 
 def _clamp01(value: float, low: float = 0.05, high: float = 0.98) -> float:
@@ -290,4 +291,5 @@ def extract_audio_features(
         rolloff=rolloff,
         mid_energy=mid_energy,
         low_energy=low_energy,
+        chroma=chroma,
     )

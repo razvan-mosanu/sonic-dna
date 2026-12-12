@@ -1,8 +1,11 @@
-"""End-to-end audio analysis pipeline and cached Instant Demo loader."""
+"""End-to-end audio analysis pipeline, hash cache, and Instant Demo loader."""
 
+from collections import OrderedDict
+import hashlib
 import json
 from pathlib import Path
-from typing import List, Optional
+import threading
+from typing import List, Optional, Tuple
 
 from backend.audio.extractor import extract_audio_features
 from backend.audio.hooks import select_hooks_by_community
@@ -14,6 +17,48 @@ ROOT_DIR = BACKEND_DIR.parent
 CACHE_DIR = BACKEND_DIR / "cache"
 MOCK_ANALYZE_PATH = ROOT_DIR / "shared" / "mock_analyze.json"
 
+_MAX_MEMORY_CACHE = 32
+_CACHE_LOCK = threading.Lock()
+_ANALYSIS_CACHE: "OrderedDict[Tuple[str, str], AnalyzeResponse]" = OrderedDict()
+
+
+def _compute_file_sha256(file_path: Path) -> str:
+    digest = hashlib.sha256()
+    with file_path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _clone_for_track(
+    cached: AnalyzeResponse,
+    track_id: str,
+    title: str,
+    audio_url: str,
+) -> AnalyzeResponse:
+    """Return a copy of a cached analysis updated with the current track metadata."""
+    updated_nodes = [
+        node.model_copy(update={"label": title or node.label})
+        if node.type == "track"
+        else node.model_copy()
+        for node in cached.graph_nodes
+    ]
+    return AnalyzeResponse(
+        track=TrackInfo(
+            id=track_id,
+            title=title,
+            bpm=cached.track.bpm,
+            duration_sec=cached.track.duration_sec,
+            audio_url=audio_url,
+        ),
+        sonic_dna=cached.sonic_dna.model_copy(),
+        graph_nodes=updated_nodes,
+        graph_links=[link.model_copy() for link in cached.graph_links],
+        hooks_by_community={
+            cid: hook.model_copy() for cid, hook in cached.hooks_by_community.items()
+        },
+    )
+
 
 def analyze_track_file(
     file_path: Path,
@@ -23,6 +68,16 @@ def analyze_track_file(
     lyrics: Optional[str] = None,
 ) -> AnalyzeResponse:
     """Run feature extraction, community 3D matching, and 15s hook selection."""
+    file_hash = _compute_file_sha256(file_path)
+    lyrics_key = (lyrics or "").strip().lower()
+    cache_key = (file_hash, lyrics_key)
+
+    with _CACHE_LOCK:
+        cached = _ANALYSIS_CACHE.get(cache_key)
+        if cached is not None:
+            _ANALYSIS_CACHE.move_to_end(cache_key)
+            return _clone_for_track(cached, track_id=track_id, title=title, audio_url=audio_url)
+
     analysis = extract_audio_features(file_path, lyrics=lyrics)
     profiles = load_community_profiles()
 
@@ -35,7 +90,7 @@ def analyze_track_file(
     community_targets = {p.id: p.sonic_dna for p in profiles}
     hooks_by_community = select_hooks_by_community(analysis, community_targets)
 
-    return AnalyzeResponse(
+    result = AnalyzeResponse(
         track=TrackInfo(
             id=track_id,
             title=title,
@@ -48,6 +103,14 @@ def analyze_track_file(
         graph_links=graph_links,
         hooks_by_community=hooks_by_community,
     )
+
+    with _CACHE_LOCK:
+        _ANALYSIS_CACHE[cache_key] = result
+        _ANALYSIS_CACHE.move_to_end(cache_key)
+        while len(_ANALYSIS_CACHE) > _MAX_MEMORY_CACHE:
+            _ANALYSIS_CACHE.popitem(last=False)
+
+    return result
 
 
 def _to_demo_item(demo_id: str, parsed: AnalyzeResponse) -> DemoItem:
