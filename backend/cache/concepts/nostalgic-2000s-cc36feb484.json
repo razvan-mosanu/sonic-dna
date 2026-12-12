@@ -1,0 +1,95 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Nostalgia unei veri pierdute",
+    "trend_angle": "Growing up too fast POV",
+    "hook_overlay": "Uneori tot ce vrei e să te întorci în 2008.",
+    "script": "Sec 0-3: Cadru static cu tine stând pe scara blocului, privind spre apus. Sec 3-8: Close-up pe o mână care ține un bilet de tren sau o fotografie veche. Sec 8-15: Cadru larg, tremurat, alergând ușor printr-un parc spre lumină, stil filmat pe cameră video veche.",
+    "caption": "Mă întorc des la momentele astea. Voi ce ați păstra din trecut? 🎞️",
+    "hashtags": [
+      "#nostalgie",
+      "#noaptealba",
+      "#romania",
+      "#digicam"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stând melancolic pe treptele unui bloc vechi la apus.",
+        "image_prompt": "9:16 vertical cinematic shot, low-angle, young person sitting on concrete stairs during golden hour, grainy vintage aesthetic, 2000s digicam quality."
+      },
+      {
+        "frame": 2,
+        "description": "Detaliu cu o mână care strânge o fotografie veche îngălbenită.",
+        "image_prompt": "Extreme close-up, hand holding a faded polaroid photograph, warm sunset lighting, dust particles, soft focus, retro film texture."
+      },
+      {
+        "frame": 3,
+        "description": "Cadru larg cu silueta artistului alergând printr-un parc la apus.",
+        "image_prompt": "Wide shot, silhouette of a person running in a park, long shadows, lens flare, motion blur, VHS aesthetic, nostalgic atmosphere."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Tranziția spre refren",
+    "trend_angle": "Digicam flash photo dump",
+    "hook_overlay": "Suntem doar amintiri într-un telefon cu baterie descărcată.",
+    "script": "Sec 0-3: Flash-uri rapide de fotografii pe perete cu prieteni. Sec 3-8: Sincronizare pe beat: trecere bruscă de la o poză la alta. Sec 8-15: Artistul uitându-se direct în cameră, cu blițul telefonului aprins, într-o încăpere întunecată.",
+    "caption": "Amintiri care nu se mai întorc, dar sună la fel de bine. ⚡",
+    "hashtags": [
+      "#noaptealba",
+      "#y2k",
+      "#flashphotography",
+      "#aesthetic"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Perete plin cu fotografii polaroid imprimate cu bliț puternic.",
+        "image_prompt": "Wall covered in scattered polaroid photos, harsh camera flash, dark background, 9:16 vertical shot, authentic Y2K aesthetic, high contrast."
+      },
+      {
+        "frame": 2,
+        "description": "Prim-plan cu o față luminată brusc de un bliț în noapte.",
+        "image_prompt": "Close-up portrait of a person in a dark room, illuminated by a harsh camera flash, red-eye effect, raw and candid, digicam style."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul într-o cameră cu lumină albastră și bliț, privire intensă.",
+        "image_prompt": "Vertical shot, person looking into the camera, dark room with blue ambient light, camera flash reflection in eyes, high grain, 2000s photography style."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Behind the scenes: Autenticitate",
+    "trend_angle": "Raw studio/room energy",
+    "hook_overlay": "Piesa asta s-a născut la ora 3 dimineața.",
+    "script": "Sec 0-3: Artistul stă pe podea, scriind versuri pe o foaie șifonată. Sec 3-8: Cadru filmat de sus, se vede doar chitara și o scrumieră sau o cafea. Sec 8-15: Artistul fredonează piesa, privirea pierdută în ecranul laptopului.",
+    "caption": "Așa a început totul. Noaptea albă devine realitate. 🌙",
+    "hashtags": [
+      "#studiovibes",
+      "#artist",
+      "#noaptealba",
+      "#raw"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul așezat pe podea cu o foaie de hârtie în mână.",
+        "image_prompt": "High angle shot, artist sitting on the floor in a messy bedroom, messy notes, warm lamp light, moody atmosphere, 9:16 vertical format."
+      },
+      {
+        "frame": 2,
+        "description": "Detaliu cu o chitară proptită de pat și o cafea aburindă.",
+        "image_prompt": "Close-up detail, acoustic guitar leaning against a bed, steaming coffee mug, soft warm lighting, cinematic depth of field, authentic room setting."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul privind spre ecranul laptopului, luminat de reflexia acestuia.",
+        "image_prompt": "Side profile, person working on a laptop in a dark room, screen light reflecting on the face, messy desk, introspective mood, high quality."
+      }
+    ]
+  }
+]

@@ -1,0 +1,95 @@
+[
+  {
+    "id": "concept-1",
+    "title": "POV: 3 AM pe drum spre casă",
+    "trend_angle": "Emotional Relatable Storytelling",
+    "hook_overlay": "Ora 03:00. Doar eu, mașina și piesa asta.",
+    "script": "Sec 0-3: Cadru filmat 0.5x din interiorul mașinii, focus pe lumina stradală care trece rapid prin geam. Sec 3-8: Artistul privește pe fereastră, siluetă conturată de lumina orașului. Sec 8-15: Zoom lent pe bordul mașinii în timp ce sunetul techno devine dominant.",
+    "caption": "Mereu la 3 dimineața sună altfel. 🌫️",
+    "hashtags": [
+      "#halo0300",
+      "#nightdrive",
+      "#romanianmusic",
+      "#vibe"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Lumina stradală blurată văzută prin geamul mașinii.",
+        "image_prompt": "Cinematic 9:16 shot from inside a car at night, motion blur of city street lights, moody atmosphere, realistic, 0.5x wide lens style."
+      },
+      {
+        "frame": 2,
+        "description": "Profilul artistului iluminat slab în interiorul mașinii.",
+        "image_prompt": "Side profile of a person in a car at night, moody cinematic lighting, silhouettes, sharp focus on face, urban night aesthetic."
+      },
+      {
+        "frame": 3,
+        "description": "Mâinile pe volan cu lumina bordului reflectată pe piele.",
+        "image_prompt": "Hands on a car steering wheel at night, dashboard glowing with soft blue and orange lights, high contrast, cinematic grainy texture."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Tranziție de Stroboscop",
+    "trend_angle": "Sync-to-Beat Visual Transition",
+    "hook_overlay": "Nu te opri până nu scade bass-ul.",
+    "script": "Sec 0-3: Cadru static într-o cameră întunecată, artistul stă nemișcat. Sec 3-8: Tranziție bruscă la un clip cu stroboscop puternic și mișcare haotică pe drop. Sec 8-15: Revenire la un cadru cinematic slow-motion cu fum în lumină roșie.",
+    "caption": "Efectul de 03:00 dimineața. ⚡",
+    "hashtags": [
+      "#technoromania",
+      "#clubbing",
+      "#halo0300",
+      "#rave"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stând într-o încăpere complet întunecată, doar o sursă de lumină discretă.",
+        "image_prompt": "A person standing in a dark room, minimal lighting, silhouette, moody, cinematic atmosphere, 9:16 vertical."
+      },
+      {
+        "frame": 2,
+        "description": "Explozie de lumini stroboscopice într-un club plin de fum.",
+        "image_prompt": "Intense strobe light effect in a dark warehouse club, thick smoke, chaotic energy, high contrast, 9:16 cinematic."
+      },
+      {
+        "frame": 3,
+        "description": "Fum dens iluminat în roșu aprins.",
+        "image_prompt": "Thick smoke filling a dark industrial space, deep red neon lighting, moody shadows, high cinematic quality, 9:16."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Behind The Scenes: Studio 03:00",
+    "trend_angle": "Authentic Behind-the-Scenes",
+    "hook_overlay": "Așa se aude piesa când orașul doarme.",
+    "script": "Sec 0-3: Cadru 0.5x pe consola de mixaj cu luminițe intermitente. Sec 3-8: Artistul lucrând la laptop, fără să se uite la cameră. Sec 8-15: Cadru artistic de sus (top-down) cu artistul obosit, dar concentrat.",
+    "caption": "Noaptea e pentru creație. 🎧",
+    "hashtags": [
+      "#studiovibes",
+      "#halo0300",
+      "#electronicmusic",
+      "#artistlife"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Consola de mixaj cu butoane luminate în penumbră.",
+        "image_prompt": "Close-up of a professional DJ mixer in a dark studio, glowing buttons and faders, shallow depth of field, cinematic 9:16."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul stând în fața laptopului într-o cameră cu lumină albastră.",
+        "image_prompt": "An artist working on a laptop in a dark studio, blue screen glow reflecting on face, deep shadows, cinematic atmosphere."
+      },
+      {
+        "frame": 3,
+        "description": "Cadru de sus cu biroul de lucru plin de cabluri și echipament.",
+        "image_prompt": "Top-down view of a messy music production desk, cables, audio interface, dark ambient lighting, cinematic 9:16."
+      }
+    ]
+  }
+]

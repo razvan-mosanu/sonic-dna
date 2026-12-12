@@ -1,0 +1,95 @@
+[
+  {
+    "id": "concept-1",
+    "title": "POV: Orașul care nu doarme",
+    "trend_angle": "Storytelling emoțional prin detalii urbane",
+    "hook_overlay": "Uneori e mai ușor să privești ploaia decât să vorbești.",
+    "script": "Sec 0-3: Cadru strâns pe stropi de ploaie pe un geam, focalizare pe un bec stradal neclar. Sec 3-8: Mers agale pe caldarâm ud, camera tremurată ținută jos. Sec 8-15: Artistul se oprește, privește spre un vitrină luminată, lumina rece a orașului îi conturează profilul.",
+    "caption": "Noapte albă și gânduri care refuză să plece la culcare. 🎞️",
+    "hashtags": [
+      "#filmlook",
+      "#noaptealba",
+      "#urbanmood",
+      "#romanianartist"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Stropi de ploaie pe geam cu reflexii de lumini stradale.",
+        "image_prompt": "Cinematic close-up of rain droplets on a dark window pane, blurred city lights bokeh in the background, 35mm film grain, moody atmosphere, 9:16 vertical."
+      },
+      {
+        "frame": 2,
+        "description": "Picioare mergând pe asfalt ud în lumină de seară.",
+        "image_prompt": "Low angle shot of boots walking on wet cobblestone pavement at dusk, cinematic lighting, gritty texture, 35mm photography aesthetic, 9:16 vertical."
+      },
+      {
+        "frame": 3,
+        "description": "Profilul unui om privind printr-o vitrină luminată slab.",
+        "image_prompt": "Side profile of a person looking through a shop window at night, soft moody yellow light, cinematic shadows, 35mm film stock grain, high contrast, 9:16 vertical."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Tranziție în Galerie",
+    "trend_angle": "Sincronizare ritmică cu estetică minimalistă",
+    "hook_overlay": "Sunt locuri în care liniștea sună mai tare decât muzica.",
+    "script": "Sec 0-3: Cadru static într-o galerie de artă albă, un tablou abstract. Sec 3-8: Tranziție rapidă (whip pan) pe beat, schimbând unghiul spre un coridor lung. Sec 8-15: Artistul intră în cadru la final, privind spre o operă de artă, totul în lumină naturală difuză.",
+    "caption": "Ecourile din galeria asta se potrivesc perfect cu piesa. 🖼️",
+    "hashtags": [
+      "#artdump",
+      "#aesthetic",
+      "#moody",
+      "#noaptealba"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Tablou abstract pe perete alb într-o galerie goală.",
+        "image_prompt": "Minimalist white art gallery interior, single abstract painting on a large white wall, soft natural light, clean composition, 35mm film aesthetic, 9:16 vertical."
+      },
+      {
+        "frame": 2,
+        "description": "Coridor lung al galeriei cu umbre dramatice.",
+        "image_prompt": "Long narrow museum hallway, dramatic shadows, clean architectural lines, analog film grain, soft overcast daylight, 9:16 vertical."
+      },
+      {
+        "frame": 3,
+        "description": "Persoană privind un tablou din profil, lumină laterală.",
+        "image_prompt": "Person standing in front of a gallery wall, side view, soft natural side lighting, contemplative mood, cinematic 35mm shot, 9:16 vertical."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Behind the Scenes: Procesul creativ",
+    "trend_angle": "Intimitate și autenticitate",
+    "hook_overlay": "Așa sună noaptea când nu mai e nimeni prin preajmă.",
+    "script": "Sec 0-3: Artistul stă la pian sau birou, lumină caldă, umbre pe perete. Sec 3-8: Cadru de aproape pe mâini scriind pe o foaie sau atingând clapele. Sec 8-15: Artistul se sprijină pe spate, privește în tavan, moment de respiro total.",
+    "caption": "Sinceritate, fără filtre. Demo-ul ăsta înseamnă totul pentru mine. 🌙",
+    "hashtags": [
+      "#bts",
+      "#creativeprocess",
+      "#noaptealba",
+      "#newmusic"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul așezat la birou, lumină caldă de veioză.",
+        "image_prompt": "Artist sitting at a desk, warm lamp light, dark room atmosphere, creative mess on the table, candid shot, 35mm film style, 9:16 vertical."
+      },
+      {
+        "frame": 2,
+        "description": "Close-up pe mâini scriind pe o foaie de hârtie.",
+        "image_prompt": "Close-up shot of a hand writing notes on textured paper, pen movement, warm soft light, intimate atmosphere, analog film grain, 9:16 vertical."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul privind în sus, relaxat, conturat de umbre.",
+        "image_prompt": "Artist leaning back, looking up towards the ceiling, thoughtful expression, deep shadows, cinematic lighting, 35mm aesthetic, 9:16 vertical."
+      }
+    ]
+  }
+]

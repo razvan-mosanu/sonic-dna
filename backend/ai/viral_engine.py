@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -21,22 +22,67 @@ logger = logging.getLogger(__name__)
 ROOT_DIR = Path(__file__).resolve().parents[2]
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 COMMUNITIES_PATH = ROOT_DIR / "shared" / "communities.json"
+CONCEPTS_CACHE_DIR = BACKEND_DIR / "cache" / "concepts"
 
 load_dotenv(BACKEND_DIR / ".env")
 
-_PRIMARY_TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash").strip()
+_PRIMARY_TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.1-flash-lite").strip()
 TEXT_MODEL_CANDIDATES: tuple[str, ...] = tuple(
     dict.fromkeys(
         [
             _PRIMARY_TEXT_MODEL,
-            "gemini-3.5-flash",
             "gemini-3.1-flash-lite",
-            "gemini-3.6-flash",
+            "gemini-3.5-flash",
             "gemini-3.5-flash-lite",
         ]
     )
 )
 _CONCEPTS_CACHE: dict[tuple[str, str, int, int], list[dict[str, Any]]] = {}
+
+_JURY_METADATA: dict[str, dict[str, Any]] = {
+    "jury-1": {
+        "description": "A&R Label Scout looking for an instant hook, strong replay value, and clear artist identity.",
+        "visual_aesthetic": "Modern recording studio mixing desk, moody warm backlight, artist testing unreleased track",
+        "tiktok_tropes": ["Unreleased studio snippet", "First-listen reaction", "Why this chorus sticks"],
+    },
+    "jury-2": {
+        "description": "TikTok Viral Lead focused on fast retention, beat-sync transitions, and easy fan replication.",
+        "visual_aesthetic": "Dynamic vertical creator setup, crisp ring light contrast, bold movement synced to beat",
+        "tiktok_tropes": ["Beat-drop transition challenge", "Relatable POV overlay", "Duet-ready hook"],
+    },
+    "jury-3": {
+        "description": "Festival Promoter evaluating live crowd energy, stage drop impact, and singalong potential.",
+        "visual_aesthetic": "Backstage looking toward bright festival stage lights and energetic crowd",
+        "tiktok_tropes": ["Soundcheck to stage drop", "Live crowd jump POV", "Festival teaser"],
+    },
+}
+
+
+def _concepts_cache_file(cleaned_title: str, community_id: str, hook_start: float, hook_end: float) -> Path:
+    key_raw = f"{cleaned_title.lower()}|{community_id}|{int(hook_start)}|{int(hook_end)}"
+    digest = hashlib.sha1(key_raw.encode("utf-8")).hexdigest()[:10]
+    safe_comm = re.sub(r"[^a-zA-Z0-9_-]+", "-", community_id).strip("-") or "comm"
+    return CONCEPTS_CACHE_DIR / f"{safe_comm}-{digest}.json"
+
+
+def _read_disk_cache(cache_file: Path) -> list[dict[str, Any]] | None:
+    if not cache_file.exists():
+        return None
+    try:
+        payload = json.loads(cache_file.read_text(encoding="utf-8"))
+        if isinstance(payload, list) and len(payload) == 3:
+            return payload
+    except Exception as exc:
+        logger.warning("Failed reading concept cache %s: %s", cache_file.name, exc)
+    return None
+
+
+def _write_disk_cache(cache_file: Path, concepts: list[dict[str, Any]]) -> None:
+    try:
+        CONCEPTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps(concepts, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception as exc:
+        logger.warning("Failed writing concept cache %s: %s", cache_file.name, exc)
 
 _JUNK_DOMAINS_RE = re.compile(
     r"\b(?:www\.)?(?:vidssave|y2mate|ssyoutube|savefrom|snaptik|ssstik|ytmp3|yt1s|cobalt)\.[a-z]{2,6}\b",
@@ -124,7 +170,7 @@ def _build_prompt(
     hook_end: float,
     hook_reason: str,
 ) -> str:
-    community_meta = load_communities_index().get(community_id, {})
+    community_meta = load_communities_index().get(community_id) or _JURY_METADATA.get(community_id, {})
     community_desc = community_meta.get("description", community_label)
     aesthetic = community_meta.get("visual_aesthetic", "Cinematic moody short-form vertical video")
     tropes = ", ".join(community_meta.get("tiktok_tropes", [])) or "POV storytelling, beat-drop transition"
@@ -322,6 +368,13 @@ def generate_viral_concepts(
     if cache_key in _CONCEPTS_CACHE:
         return _CONCEPTS_CACHE[cache_key]
 
+    disk_file = _concepts_cache_file(cleaned_title, community_id, hook_start, hook_end)
+    disk_cached = _read_disk_cache(disk_file)
+    if disk_cached is not None:
+        _CONCEPTS_CACHE[cache_key] = disk_cached
+        logger.info("Loaded viral concepts from disk cache (%s)", disk_file.name)
+        return disk_cached
+
     client = _get_genai_client()
     if client is None:
         logger.warning("GEMINI_API_KEY missing; returning fallback viral concepts.")
@@ -367,6 +420,7 @@ def generate_viral_concepts(
             try:
                 winner_model, concepts = future.result()
                 _CONCEPTS_CACHE[cache_key] = concepts
+                _write_disk_cache(disk_file, concepts)
                 logger.info(
                     "Generated viral concepts with model=%s for track=%s",
                     winner_model,

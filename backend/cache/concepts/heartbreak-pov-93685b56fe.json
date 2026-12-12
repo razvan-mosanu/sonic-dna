@@ -1,0 +1,95 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Mesajul care nu a fost trimis niciodată",
+    "trend_angle": "POV emoțional / storytelling",
+    "hook_overlay": "Când scrii un mesaj lung și apoi apeși pe delete",
+    "script": "Sec 0-3: Cadru strâns pe ecranul telefonului cu tastatura deschisă pe întuneric. Sec 3-8: Degetul ezită deasupra butonului de trimitere, apoi șterge totul lent. Sec 8-15: Camera se ridică spre chipul tău obosit, luminat doar de albastrul ecranului, privind pierdut în cameră.",
+    "caption": "Uneori liniștea spune mai multe decât am putea noi vreodată. 🌙",
+    "hashtags": [
+      "#ecoultau",
+      "#heartbreak",
+      "#pov",
+      "#ganduri"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Ecranul telefonului în întuneric cu text început.",
+        "image_prompt": "Cinematic close up of a smartphone screen in a pitch black room, glowing blue light, text cursor blinking, moody atmosphere, 9:16 aspect ratio."
+      },
+      {
+        "frame": 2,
+        "description": "Degetul șterge textul de pe ecran.",
+        "image_prompt": "Macro shot of a finger pressing the backspace button on a smartphone, soft bokeh background, dramatic lighting, high quality photography."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul privește în gol pe fereastră.",
+        "image_prompt": "Young person looking out of a window at night, silhouette against city lights, rainy glass reflection, melancholic mood, shot on 35mm film style."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Ploaia și refrenul",
+    "trend_angle": "Tranziție vizuală sincronizată",
+    "hook_overlay": "Așteaptă momentul când ploaia se oprește în ochii tăi",
+    "script": "Sec 0-3: Cadru macro cu picături de ploaie care se scurg pe geamul camerei. Sec 3-8: Tranziție rapidă (blur) când intră vocea, trecând la un cadru cu tine stând pe podea. Sec 8-15: Cadru static cu tine rezemat de perete, ascultând piesa, cu lumina stradală reflectată pe chip.",
+    "caption": "Ploaia de afară e doar un ecou al ce simțim înăuntru. 🌧️",
+    "hashtags": [
+      "#muzica",
+      "#ecoultau",
+      "#stare",
+      "#romania"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Picături de ploaie pe geamul întunecat.",
+        "image_prompt": "Cinematic shot of raindrops on a window at night, city lights blurring in the background, deep blue and orange hues, 9:16 vertical."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul așezat pe podea în penumbră.",
+        "image_prompt": "Low angle shot of a person sitting on the floor in a dark room, minimalist aesthetic, moody shadows, cinematic lighting, 9:16 vertical."
+      },
+      {
+        "frame": 3,
+        "description": "Prim-plan cu artistul privind melancolic.",
+        "image_prompt": "Close up portrait of a person in a dim room, street lamp lighting hitting the side of the face, intense emotional expression, 9:16 vertical."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Sesiune de noapte târzie",
+    "trend_angle": "Cadru autentic / Behind-the-scenes",
+    "hook_overlay": "Ora 3 dimineața. Doar eu, chitara și ecoul tău.",
+    "script": "Sec 0-3: Cadru larg în cameră, o lampă mică aprinsă, tu stai pe marginea patului. Sec 3-8: Te apropii de microfon/telefon, fredonând ușor refrenul piesei. Sec 8-15: Camera coboară spre mâinile tale care se joacă cu corzile chitarei, lăsând muzica să se stingă natural.",
+    "caption": "Momentele în care piesa chiar prinde formă. ✨",
+    "hashtags": [
+      "#behindthescenes",
+      "#acustic",
+      "#studio",
+      "#artistroman"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul în camera lui la lumina unei lămpi.",
+        "image_prompt": "Bedroom at night, warm lamp light, messy bed sheets, guitar leaning against the wall, authentic home studio vibe, 9:16."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul cântând la chitară în penumbră.",
+        "image_prompt": "Medium shot of a musician playing acoustic guitar in a dark room, soft focus, raw emotional performance, cinematic grain, 9:16."
+      },
+      {
+        "frame": 3,
+        "description": "Detaliu cu mâinile pe instrument.",
+        "image_prompt": "Macro shot of hands playing acoustic guitar strings, dim lighting, high contrast, moody and intimate atmosphere, 9:16."
+      }
+    ]
+  }
+]

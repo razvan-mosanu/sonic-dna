@@ -1,0 +1,98 @@
+[
+  {
+    "id": "concept-1",
+    "title": "POV: Gaming session la 4 dimineața",
+    "trend_angle": "POV Emoțional",
+    "hook_overlay": "Când tot orașul doarme și 808-ul lovește diferit.",
+    "script": "Sec 0-3: Cadru strâns pe un monitor aprins într-o cameră întunecată, lumina albastră reflectată pe față. Sec 3-8: Rapid zoom-in pe mouse și tastatură în timp ce piesa se intensifică. Sec 8-15: Cadru larg de sus, artistul stând relaxat în scaun, privind fix în ecran cu un LED roșu pulsând în fundal.",
+    "caption": "Doar eu, piesa asta și niște meciuri pierdute. 🌙",
+    "hashtags": [
+      "#808Bucharest",
+      "#gaminglife",
+      "#latehours",
+      "#romania",
+      "#clutch"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Prim-plan pe chipul luminat doar de ecranul monitorului într-o cameră complet întunecată.",
+        "image_prompt": "Cinematic 9:16 vertical shot, young man face illuminated by vibrant cyan monitor glow in a dark room, high contrast, sharp details, moody atmosphere."
+      },
+      {
+        "frame": 2,
+        "description": "Cadru detaliat pe mâinile care se mișcă rapid pe tastatura mecanică cu lumini RGB.",
+        "image_prompt": "Close-up of hands typing on a mechanical RGB keyboard, motion blur, cyan and magenta lighting reflections on the desk, cinematic depth of field, 9:16."
+      },
+      {
+        "frame": 3,
+        "description": "Cadru larg de sus care surprinde setup-ul complet de gaming într-o lumină ambientală roșie și rece.",
+        "image_prompt": "Top-down view of a gaming desk setup, neon cyan and magenta LED strips, dark room, high-tech aesthetic, professional photography, 9:16."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Sync Velocity Edit",
+    "trend_angle": "Tranziție vizuală sincronizată",
+    "hook_overlay": "Nu clipi, pentru că intră exact pe beat.",
+    "script": "Sec 0-3: Cadru stabil cu artistul îmbrăcat în negru, stând în fața unei oglinzi, privire serioasă. Sec 3-8: Tranziții rapide tăiate perfect pe ritmul tobelor, alternând între unghiuri extreme de cameră și lumină stroboscopică. Sec 8-15: Cadru static cu artistul arătând spre obiectiv în momentul drop-ului masiv.",
+    "caption": "Simți cum intră bass-ul? 🔊",
+    "hashtags": [
+      "#808Bucharest",
+      "#velocityedit",
+      "#edits",
+      "#bucharestnight",
+      "#bassboosted"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stând drept într-o oglindă mare, luminat de o sursă de lumină laterală dură.",
+        "image_prompt": "Artist standing in front of a large mirror, hard side lighting, edgy streetwear, dark aesthetic, sharp focus, 9:16."
+      },
+      {
+        "frame": 2,
+        "description": "Cadru blurat de mișcare care sugerează tranziție rapidă, stil velocity edit.",
+        "image_prompt": "Motion blur cinematic shot, abstract light streaks, magenta and cyan color palette, fast-paced action feel, 9:16."
+      },
+      {
+        "frame": 3,
+        "description": "Cadru static, artistul privește direct în cameră, contrast ridicat.",
+        "image_prompt": "Portrait of an artist, intense gaze, dark moody background with subtle neon highlights, cinematic lighting, 9:16."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Behind the Scenes: Studio Vibes",
+    "trend_angle": "Autenticitate / Behind the scenes",
+    "hook_overlay": "Așa se aude piesa direct din studio.",
+    "script": "Sec 0-3: Cadru hand-held tremurat, artistul intră în cadru reglând niște butoane pe consolă. Sec 3-8: Cadru cu spatele la cameră, artistul gesticulând în timp ce piesa se aude distorsionat ca și cum ar fi în boxe. Sec 8-15: Artistul se întoarce, dă din cap pe ritm și zâmbește natural către cameră.",
+    "caption": "Procesul din spatele 808-ului. 🛠️",
+    "hashtags": [
+      "#808Bucharest",
+      "#studioflow",
+      "#behindthescenes",
+      "#artistlife",
+      "#romania"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Mâini pe echipament audio, console și butoane într-un studio întunecat.",
+        "image_prompt": "Close-up of professional audio mixing console with glowing buttons, dim studio lighting, cinematic technical aesthetic, 9:16."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul văzut din spate, siluetă în fața unui monitor mare de studio.",
+        "image_prompt": "Back view of an artist standing in a studio, silhouettes against glowing screens, dark moody atmosphere, neon purple accents, 9:16."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul întorcându-se spre cameră, expresie relaxată și autentică.",
+        "image_prompt": "Medium shot of a musician looking back at the camera, authentic smile, messy studio environment, warm and cold light mix, 9:16."
+      }
+    ]
+  }
+]

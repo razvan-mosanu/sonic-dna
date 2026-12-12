@@ -1,0 +1,95 @@
+[
+  {
+    "id": "concept-1",
+    "title": "POV: Lumea mea, regulile mele",
+    "trend_angle": "Main character energy introspecție",
+    "hook_overlay": "Nu e vorba de destinație, ci de starea de spirit.",
+    "script": "Sec 0-3: Cadru strâns pe fața ta în timp ce îți pui căștile, privire distantă. Sec 3-8: Unghi de jos, mergi cu încredere pe un trotuar aglomerat, dar tu ești singurul focus. Sec 8-15: Te oprești brusc, te uiți direct în cameră pe beat, apoi continui mersul fără să privești înapoi.",
+    "caption": "Piesa asta la 3 dimineața lovește diferit. ⚡️",
+    "hashtags": [
+      "#maincharacter",
+      "#halo0300",
+      "#vibes",
+      "#romania"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul își pune căștile, privire serioasă, lumină caldă de apus.",
+        "image_prompt": "Cinematic close-up shot of a stylish person putting on over-ear headphones, golden hour lighting, soft blur background, 9:16 aspect ratio."
+      },
+      {
+        "frame": 2,
+        "description": "Cadru de jos, artistul merge pe trotuar, hainele flutură în vânt.",
+        "image_prompt": "Low-angle tracking shot of a person walking confidently on a city sidewalk, cinematic motion blur, golden hour backlight, city buildings in background."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul se oprește și privește fix în obiectiv.",
+        "image_prompt": "Medium shot of a person standing still on a city street, intense gaze into the camera lens, dramatic shadows, realistic urban photography."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Tranziția orașului",
+    "trend_angle": "Sincronizare vizuală pe beat",
+    "hook_overlay": "Tot ce contează este pulsul muzicii acum.",
+    "script": "Sec 0-3: Cadru static în oglinda unui magazin, îți aranjezi geaca. Sec 3-8: Tranziție rapidă (cut) direct în mers accelerat pe stradă, sincronizat cu basul. Sec 8-15: Cadru panoramic al orașului care se estompează în timp ce tu dispari în mulțime.",
+    "caption": "HALO 03:00 este tot ce aveam nevoie azi. 🌃",
+    "hashtags": [
+      "#halo0300",
+      "#technovibes",
+      "#edit",
+      "#bucuresti"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Reflexie în oglindă, artistul își aranjează haina.",
+        "image_prompt": "Cinematic reflection of a stylish person adjusting their coat in a store window mirror, urban night street lights, high contrast, 9:16 vertical."
+      },
+      {
+        "frame": 2,
+        "description": "Cadru dinamic, mers rapid pe stradă, iluminare de oraș.",
+        "image_prompt": "Dynamic motion blur shot of a person walking fast down a city street at night, neon lights in the background, street photography style."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul pășește spre lumina unui semafor.",
+        "image_prompt": "Silhouette of a person walking towards a glowing traffic light at night, moody atmosphere, cinematic urban aesthetic."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Autentic: Înainte de orice",
+    "trend_angle": "Behind the scenes raw",
+    "hook_overlay": "Nimic regizat, doar muzica și starea de moment.",
+    "script": "Sec 0-3: Camera ținută de cineva din mână, te filmează de sus în jos în timp ce verifici playlistul. Sec 3-8: Începi să fredonezi, te întorci spre cameră cu un zâmbet scurt și reiei mersul. Sec 8-15: Cadru continuu până când treci pe lângă un perete de sticlă, captând reflexia orașului.",
+    "caption": "Sinceritate pură. 🎧",
+    "hashtags": [
+      "#artistlife",
+      "#halo0300",
+      "#behindthescenes",
+      "#mood"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Artistul stă sprijinit de un perete, privește în telefon.",
+        "image_prompt": "Candid shot of an artist leaning against a brick wall, looking at their phone, soft natural daylight, casual clothes, raw aesthetic."
+      },
+      {
+        "frame": 2,
+        "description": "Artistul se uită spre cameră, zâmbind ușor.",
+        "image_prompt": "Medium shot of an artist looking into the camera with a subtle smirk, natural textures, authentic handheld style, 9:16."
+      },
+      {
+        "frame": 3,
+        "description": "Artistul merge pe lângă un perete de sticlă cu reflexii urbane.",
+        "image_prompt": "Side profile of an artist walking past a glass wall with reflections of the city skyline, cinematic depth of field."
+      }
+    ]
+  }
+]
