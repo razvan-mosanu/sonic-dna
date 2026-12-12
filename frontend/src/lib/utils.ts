@@ -32,7 +32,8 @@ const COMMUNITY_COLORS: Record<string, string> = {
 };
 
 export function getNodeColor(id: string, type: NodeType): string {
-  if (type === "track") return "#34d399";
+  if (type === "track") return "#a855f7";
   if (type === "jury") return "#fbbf24";
+  if (type === "tag") return "#64748b";
   return COMMUNITY_COLORS[id] ?? "#38bdf8";
 }

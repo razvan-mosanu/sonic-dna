@@ -1,4 +1,4 @@
-export type NodeType = "track" | "community" | "jury";
+export type NodeType = "track" | "community" | "jury" | "tag";
 
 export interface TrackInfo {
   id: string;
@@ -6,6 +6,9 @@ export interface TrackInfo {
   bpm: number;
   duration_sec: number;
   audio_url: string;
+  genre?: string;
+  mood_summary?: string;
+  energy_curve?: number[];
 }
 
 export interface SonicDNA {
@@ -25,18 +28,21 @@ export interface GraphNode {
   x: number;
   y: number;
   z: number;
+  group?: string;
 }
 
 export interface GraphLink {
   source: string;
   target: string;
   weight: number;
+  kind?: "primary" | "affinity" | "tag";
 }
 
 export interface HookWindow {
   start_sec: number;
   end_sec: number;
   reason: string;
+  section_label?: string;
 }
 
 export interface AnalyzeResponse {
@@ -51,6 +57,9 @@ export interface StoryboardFrame {
   frame: number;
   description: string;
   image_url: string;
+  timestamp_cue?: string;
+  camera_move?: string;
+  lighting?: string;
 }
 
 export interface ViralConcept {
@@ -62,6 +71,11 @@ export interface ViralConcept {
   caption: string;
   hashtags: string[];
   storyboard_frames: StoryboardFrame[];
+  format_type?: string;
+  retention_score?: number;
+  difficulty?: "Easy (Telefon)" | "Medium (Gimbal/Edit)" | "Pro (Echipă)";
+  color_palette?: string[];
+  audio_cue?: string;
 }
 
 export interface ConceptsResponse {
@@ -71,8 +85,22 @@ export interface ConceptsResponse {
 
 export interface GenerateConceptsRequest {
   track_title: string;
+  track_genre?: string;
+  track_bpm?: number;
   sonic_dna: SonicDNA;
   community_id: string;
   community_label: string;
   hook: HookWindow;
+}
+
+export interface DemoPreset {
+  id: string;
+  title: string;
+  subtitle: string;
+  genre: string;
+  bpm: number;
+  accent: string;
+  audio_url: string;
+  sonic_dna: SonicDNA;
+  mood_summary: string;
 }

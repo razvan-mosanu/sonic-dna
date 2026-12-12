@@ -1,11 +1,14 @@
-import mockAnalyze from "@shared/mock_analyze.json";
-import mockConcepts from "@shared/mock_concepts.json";
 import type {
   AnalyzeResponse,
   ConceptsResponse,
   GenerateConceptsRequest,
-  ViralConcept,
 } from "@/types/sonic";
+import {
+  DEMO_PRESETS,
+  analyzeAudioFileInBrowser,
+  buildObsidianGraphResponse,
+} from "@/lib/audioAnalyzer";
+import { generateRichLocalConcepts } from "@/lib/conceptLibrary";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -15,66 +18,17 @@ export const DEFAULT_USE_MOCK =
 
 function resolveMediaUrl(url: string): string {
   if (!url) return url;
-  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("blob:")) {
+  if (
+    url.startsWith("http://") ||
+    url.startsWith("https://") ||
+    url.startsWith("blob:")
+  ) {
     return url;
   }
   if (url.startsWith("/static/")) {
     return `${API_BASE_URL}${url}`;
   }
   return url;
-}
-
-function buildContextualMockConcepts(req: GenerateConceptsRequest): ConceptsResponse {
-  if (req.community_id === "late-night") {
-    return mockConcepts as ConceptsResponse;
-  }
-
-  const startLabel = `${Math.floor(req.hook.start_sec / 60)}:${(req.hook.start_sec % 60)
-    .toString()
-    .padStart(2, "0")}`;
-
-  const customized: ViralConcept[] = [
-    {
-      id: `${req.community_id}-c1`,
-      title: `${req.community_label}: POV sincronizat la ${startLabel}`,
-      trend_angle: `${req.community_label} visual cut + beat-sync text overlay`,
-      hook_overlay: `Când intră secunda ${startLabel} din „${req.track_title}” și tot vibe-ul devine ${req.community_label}.`,
-      script: `Sec 0–3: Cadru de setup specific nișei ${req.community_label} (${req.hook.reason}). Sec 3–10: Tăietură dinamică pe drop la ${startLabel} cu versul cheie centrat. Sec 10–15: Reacție autentică + titlul piesei și buton Save Sound.`,
-      caption: `Pentru comunitatea ${req.community_label} — cum vi se pare hook-ul de la ${startLabel}? 🔥🎧`,
-      hashtags: [
-        `#${req.community_id.replace(/[^a-z0-9]/gi, "")}`,
-        "#sonicdna",
-        "#muzicaromaneasca",
-        "#tiktokromania",
-      ],
-      storyboard_frames: mockConcepts.concepts[0].storyboard_frames,
-    },
-    {
-      id: `${req.community_id}-c2`,
-      title: `Before / After Energy Shift (${req.community_label})`,
-      trend_angle: "Audio transition + color grade switch on drop",
-      hook_overlay: `Așteaptă drop-ul de la ${startLabel} 👀`,
-      script: `Sec 0–3: Cadru static / liniștit înainte de hook. Sec 3–11: Activare hook (${req.hook.start_sec}s–${req.hook.end_sec}s) cu mișcare rapidă de cameră și text scurt. Sec 11–15: Call-to-action în comentarii.`,
-      caption: `Trimite asta cuiva care trăiește pe vibe de ${req.community_label}. ✨`,
-      hashtags: ["#reelsro", "#newmusic", "#viralsound", "#fyp"],
-      storyboard_frames: mockConcepts.concepts[1].storyboard_frames,
-    },
-    {
-      id: `${req.community_id}-c3`,
-      title: `Behind the Hook: De ce prinde pe ${req.community_label}`,
-      trend_angle: "Artist story + studio waveform breakdown",
-      hook_overlay: `Fragmentul de 15s făcut special pentru ${req.community_label}.`,
-      script: `Sec 0–4: Artistul explică pe scurt emoția din spatele piesei „${req.track_title}”. Sec 4–12: Intră fragmentul ${req.hook.start_sec}s–${req.hook.end_sec}s peste cadre b-roll din studio/live. Sec 12–15: Invitație la pre-save.`,
-      caption: `Ce alte piese vreți să analizăm în Sonic DNA? 👇🎵`,
-      hashtags: ["#behindthemusic", "#studiovibes", "#sonicdna", "#romanianmusic"],
-      storyboard_frames: mockConcepts.concepts[2].storyboard_frames,
-    },
-  ];
-
-  return {
-    community_id: req.community_id,
-    concepts: customized,
-  };
 }
 
 export async function analyzeTrack(params: {
@@ -85,20 +39,52 @@ export async function analyzeTrack(params: {
   useMock: boolean;
 }): Promise<AnalyzeResponse> {
   if (params.useMock) {
-    await new Promise((r) => setTimeout(r, 950));
-    const cloned = structuredClone(mockAnalyze) as AnalyzeResponse;
+    // If the user uploaded a real audio file, actually analyze it in-browser via Web Audio API!
     if (params.file) {
       const cleanName = params.file.name.replace(/\.[^/.]+$/, "");
-      cloned.track.title = params.title?.trim() || cleanName;
-      cloned.track.audio_url = URL.createObjectURL(params.file);
-      const trackNode = cloned.graph_nodes.find((n) => n.type === "track");
-      if (trackNode) {
-        trackNode.label = cloned.track.title;
+      const title = params.title?.trim() || cleanName;
+      const objectUrl = URL.createObjectURL(params.file);
+      try {
+        const extracted = await analyzeAudioFileInBrowser(params.file);
+        return buildObsidianGraphResponse({
+          id: `upload-${Date.now()}`,
+          title,
+          bpm: extracted.bpm,
+          durationSec: extracted.durationSec,
+          audioUrl: objectUrl,
+          dna: extracted.dna,
+          energyCurve: extracted.energyCurve,
+          windows: extracted.windows,
+        });
+      } catch {
+        // Fallback if browser cannot decode exotic codec
+        const fallbackPreset = DEMO_PRESETS[0];
+        return buildObsidianGraphResponse({
+          id: `upload-${Date.now()}`,
+          title,
+          bpm: fallbackPreset.bpm,
+          durationSec: 195,
+          audioUrl: objectUrl,
+          dna: fallbackPreset.sonic_dna,
+        });
       }
-    } else if (params.title?.trim()) {
-      cloned.track.title = params.title.trim();
     }
-    return cloned;
+
+    // Preset Instant Demo mode (4 genuinely diverse genres)
+    await new Promise((r) => setTimeout(r, 550));
+    const preset =
+      DEMO_PRESETS.find((p) => p.id === params.demoId) ?? DEMO_PRESETS[0];
+
+    return buildObsidianGraphResponse({
+      id: preset.id,
+      title: params.title?.trim() || preset.title,
+      bpm: preset.bpm,
+      durationSec: 195,
+      audioUrl: preset.audio_url,
+      dna: preset.sonic_dna,
+      genre: preset.genre,
+      moodSummary: preset.mood_summary,
+    });
   }
 
   const formData = new FormData();
@@ -135,8 +121,8 @@ export async function generateConcepts(
   useMock: boolean
 ): Promise<ConceptsResponse> {
   if (useMock) {
-    await new Promise((r) => setTimeout(r, 350));
-    return buildContextualMockConcepts(req);
+    await new Promise((r) => setTimeout(r, 240));
+    return generateRichLocalConcepts(req);
   }
 
   const res = await fetch(`${API_BASE_URL}/api/generate-concepts`, {

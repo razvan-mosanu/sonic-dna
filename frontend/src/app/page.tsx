@@ -11,14 +11,14 @@ import {
 } from "@/lib/api";
 import { UploadHero } from "@/components/UploadHero";
 import { SonicDnaPanel } from "@/components/SonicDnaPanel";
-import { SonicGraph3D } from "@/components/SonicGraph3D";
+import { ObsidianGraph } from "@/components/ObsidianGraph";
 import { WaveformPlayer } from "@/components/WaveformPlayer";
 import { ConceptsPanel } from "@/components/ConceptsPanel";
 
 const LOADING_STEPS = [
-  "Extragem caracteristicile acustice (BPM & dinamică)...",
+  "Extragem caracteristicile acustice (BPM, energie, drop-uri)...",
   "Construim vectorul emoțional Sonic DNA...",
-  "Mapăm micro-comunitățile și hook-urile de 15 secunde...",
+  "Generăm graful Obsidian cu micro-comunități & hook-uri de 15s...",
 ];
 
 export default function HomePage() {
@@ -44,7 +44,7 @@ export default function HomePage() {
     setLoadingStepIdx(0);
     const interval = setInterval(() => {
       setLoadingStepIdx((prev) => (prev + 1) % LOADING_STEPS.length);
-    }, 1100);
+    }, 950);
     return () => clearInterval(interval);
   }, [isAnalyzing]);
 
@@ -60,6 +60,8 @@ export default function HomePage() {
         const res = await generateConcepts(
           {
             track_title: data.track.title,
+            track_genre: data.track.genre,
+            track_bpm: data.track.bpm,
             sonic_dna: data.sonic_dna,
             community_id: node.id,
             community_label: node.label,
@@ -92,7 +94,7 @@ export default function HomePage() {
       setAnalysis(data);
 
       const topNode = data.graph_nodes
-        .filter((n) => n.type !== "track")
+        .filter((n) => n.type === "community")
         .sort((a, b) => b.score - a.score)[0];
 
       if (topNode) {
@@ -108,12 +110,34 @@ export default function HomePage() {
     }
   };
 
-  const handleSelectCommunity = (nodeId: string) => {
-    if (!analysis) return;
-    setSelectedId(nodeId);
-    setAutoPlaySignal((s) => s + 1);
-    fetchConceptsForNode(analysis, nodeId, useMock);
-  };
+  const handleSelectCommunity = useCallback(
+    (nodeId: string) => {
+      if (!analysis) return;
+      const clicked = analysis.graph_nodes.find((n) => n.id === nodeId);
+      if (!clicked || clicked.type === "track") return;
+
+      // If the user clicks an Obsidian #tag hub, select its highest-scoring linked community
+      if (clicked.type === "tag") {
+        const connectedIds = analysis.graph_links
+          .filter((l) => l.source === nodeId || l.target === nodeId)
+          .map((l) => (l.source === nodeId ? l.target : l.source));
+        const bestNeighbor = analysis.graph_nodes
+          .filter((n) => n.type === "community" && connectedIds.includes(n.id))
+          .sort((a, b) => b.score - a.score)[0];
+        if (bestNeighbor) {
+          setSelectedId(bestNeighbor.id);
+          setAutoPlaySignal((s) => s + 1);
+          fetchConceptsForNode(analysis, bestNeighbor.id, useMock);
+        }
+        return;
+      }
+
+      setSelectedId(nodeId);
+      setAutoPlaySignal((s) => s + 1);
+      fetchConceptsForNode(analysis, nodeId, useMock);
+    },
+    [analysis, fetchConceptsForNode, useMock]
+  );
 
   const selectedNode = useMemo(
     () => analysis?.graph_nodes.find((n) => n.id === selectedId),
@@ -123,25 +147,24 @@ export default function HomePage() {
   const selectedHook = analysis?.hooks_by_community[selectedId];
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/30 via-[#07090f] to-[#07090f]">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-950/30 via-[#07090f] to-[#07090f]">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07090f]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1640px] items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-violet-500 shadow-md shadow-cyan-500/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 shadow-md shadow-violet-500/25">
               <Radio className="h-5 w-5 text-white" />
             </div>
             <div>
               <span className="text-sm font-bold tracking-tight text-white">
                 Sonic DNA
               </span>
-              <span className="ml-2 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+              <span className="ml-2 rounded-md border border-violet-400/25 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-200">
                 Hook Engine
               </span>
             </div>
           </div>
 
-          {/* Mock / Live API toggle */}
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-1.5 text-xs text-slate-400 sm:flex">
               <span
@@ -167,13 +190,13 @@ export default function HomePage() {
                   : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
               }`}
             >
-              {useMock ? "Mod: Mock Data" : "Mod: Live Backend"}
+              {useMock ? "Mod: Smart Local / Mock" : "Mod: Live Backend"}
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-[1640px] px-4 py-5 sm:px-6">
         {errorMsg && (
           <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-medium text-rose-200">
             <AlertCircle className="h-4 w-4 shrink-0" />
@@ -182,7 +205,7 @@ export default function HomePage() {
         )}
 
         {!analysis ? (
-          <div className="py-8 sm:py-14">
+          <div className="py-6 sm:py-12">
             <UploadHero
               isLoading={isAnalyzing}
               loadingStage={LOADING_STEPS[loadingStepIdx]}
@@ -193,14 +216,15 @@ export default function HomePage() {
           <div className="space-y-4">
             <UploadHero
               compact
+              activeTrackId={analysis.track.id}
               isLoading={isAnalyzing}
               loadingStage={LOADING_STEPS[loadingStepIdx]}
               onAnalyze={handleAnalyze}
             />
 
             <div className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
-              {/* Left: Sonic DNA + Communities */}
-              <section className="lg:col-span-3 lg:max-h-[760px]">
+              {/* Left: Sonic DNA Radar + Communities */}
+              <section className="lg:col-span-3 lg:max-h-[820px]">
                 <SonicDnaPanel
                   data={analysis}
                   selectedId={selectedId}
@@ -208,9 +232,9 @@ export default function HomePage() {
                 />
               </section>
 
-              {/* Center: 3D Graph + Waveform */}
+              {/* Center: Obsidian Graph (2D/3D) + Waveform */}
               <section className="flex flex-col gap-4 lg:col-span-5">
-                <SonicGraph3D
+                <ObsidianGraph
                   nodes={analysis.graph_nodes}
                   links={analysis.graph_links}
                   selectedId={selectedId}
@@ -225,8 +249,8 @@ export default function HomePage() {
                 />
               </section>
 
-              {/* Right: Viral Concepts & Storyboards */}
-              <section className="lg:col-span-4 lg:max-h-[760px]">
+              {/* Right: Director Viral Studio & Cinematic Storyboards */}
+              <section className="lg:col-span-4 lg:max-h-[820px]">
                 <ConceptsPanel
                   communityLabel={selectedNode?.label ?? "Micro-comunitate"}
                   communityScore={selectedNode?.score}
