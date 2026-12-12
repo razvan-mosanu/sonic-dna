@@ -341,12 +341,244 @@ export async function analyzeAudioFileInBrowser(file: File): Promise<ExtractedAu
   }
 }
 
+export interface VideoVisualProfile {
+  brightness: number; // 0 (dark) .. 1 (bright daylight)
+  warmth: number; // 0 (cool blue) .. 1 (warm golden)
+  motion: number; // 0 (calm) .. 1 (fast cuts/action)
+  visualMood: string;
+}
+
+function seekVideo(video: HTMLVideoElement, timeSec: number): Promise<void> {
+  return new Promise((resolve) => {
+    const clamped = Math.max(
+      0,
+      Math.min(Number.isFinite(video.duration) ? Math.max(0, video.duration - 0.1) : timeSec, timeSec)
+    );
+    const onSeeked = () => {
+      video.removeEventListener("seeked", onSeeked);
+      resolve();
+    };
+    const timeout = setTimeout(() => {
+      video.removeEventListener("seeked", onSeeked);
+      resolve();
+    }, 900);
+    video.addEventListener("seeked", () => {
+      clearTimeout(timeout);
+      onSeeked();
+    }, { once: true });
+    try {
+      video.currentTime = clamped;
+    } catch {
+      clearTimeout(timeout);
+      resolve();
+    }
+  });
+}
+
+export async function analyzeVideoVisuals(
+  videoUrl: string
+): Promise<VideoVisualProfile> {
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  video.src = videoUrl;
+
+  await new Promise<void>((resolve) => {
+    const done = () => resolve();
+    video.addEventListener("loadeddata", done, { once: true });
+    video.addEventListener("error", done, { once: true });
+    setTimeout(done, 1500);
+  });
+
+  const dur = Number.isFinite(video.duration) && video.duration > 1 ? video.duration : 30;
+  const canvas = document.createElement("canvas");
+  canvas.width = 48;
+  canvas.height = 27;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) {
+    return { brightness: 0.5, warmth: 0.5, motion: 0.5, visualMood: "Vizual Echilibrat" };
+  }
+
+  const samples = 5;
+  let totalBright = 0;
+  let totalWarm = 0;
+  let totalDiff = 0;
+  let prevPixels: Uint8ClampedArray | null = null;
+
+  for (let i = 0; i < samples; i++) {
+    const t = ((i + 0.5) / samples) * dur;
+    await seekVideo(video, t);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+    let brightSum = 0;
+    let warmSum = 0;
+    let diffSum = 0;
+    const pixelCount = data.length / 4;
+
+    for (let p = 0; p < data.length; p += 4) {
+      const r = data[p] / 255;
+      const g = data[p + 1] / 255;
+      const b = data[p + 2] / 255;
+      brightSum += 0.299 * r + 0.587 * g + 0.114 * b;
+      warmSum += clamp(0.5 + (r - b) * 0.8, 0, 1);
+      if (prevPixels) {
+        diffSum +=
+          (Math.abs(data[p] - prevPixels[p]) +
+            Math.abs(data[p + 1] - prevPixels[p + 1]) +
+            Math.abs(data[p + 2] - prevPixels[p + 2])) /
+          (3 * 255);
+      }
+    }
+
+    totalBright += brightSum / pixelCount;
+    totalWarm += warmSum / pixelCount;
+    if (prevPixels) totalDiff += diffSum / pixelCount;
+    prevPixels = new Uint8ClampedArray(data);
+  }
+
+  const brightness = Number((totalBright / samples).toFixed(2));
+  const warmth = Number((totalWarm / samples).toFixed(2));
+  const motion = Number(clamp((totalDiff / Math.max(1, samples - 1)) * 3.2, 0.1, 0.98).toFixed(2));
+
+  let visualMood = "Cinematic / Echilibrat";
+  if (brightness >= 0.54 && warmth >= 0.48) {
+    visualMood = "Luminos & Cald (Daylight / Feel-Good)";
+  } else if (brightness >= 0.54) {
+    visualMood = "Luminos & Aerisit (Clean Daylight)";
+  } else if (brightness <= 0.30 && motion >= 0.45) {
+    visualMood = "Nocturn & Intens (Dark Club / Neon)";
+  } else if (brightness <= 0.34) {
+    visualMood = "Nocturn & Atmosferic (Low-Key)";
+  } else if (warmth >= 0.58) {
+    visualMood = "Golden Hour / Warm Tones";
+  }
+
+  return { brightness, warmth, motion, visualMood };
+}
+
+export function blendAudioWithVisualDna(
+  audioDna: SonicDNA,
+  visual: VideoVisualProfile
+): SonicDNA {
+  const isBright = visual.brightness >= 0.52;
+  const isDark = visual.brightness <= 0.34;
+  return {
+    energy: Number(clamp(audioDna.energy * 0.7 + visual.motion * 0.3, 0.15, 0.98).toFixed(2)),
+    melancholy: Number(
+      clamp(
+        audioDna.melancholy * (isBright ? 0.65 : 1.05) + (isDark ? 0.1 : 0),
+        0.08,
+        0.95
+      ).toFixed(2)
+    ),
+    nostalgia: Number(
+      clamp(audioDna.nostalgia * 0.75 + visual.warmth * 0.25, 0.14, 0.95).toFixed(2)
+    ),
+    aggression: Number(
+      clamp(
+        isBright ? audioDna.aggression * 0.45 : audioDna.aggression * 0.8 + visual.motion * 0.2,
+        0.06,
+        0.96
+      ).toFixed(2)
+    ),
+    euphoria: Number(
+      clamp(
+        audioDna.euphoria * 0.65 + (isBright ? 0.28 : 0.08) + visual.warmth * 0.12,
+        0.15,
+        0.97
+      ).toFixed(2)
+    ),
+  };
+}
+
+export async function captureVideoKeyframes(
+  videoUrl: string,
+  startSec: number,
+  endSec: number
+): Promise<string[]> {
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  video.src = videoUrl;
+
+  await new Promise<void>((resolve) => {
+    const done = () => resolve();
+    video.addEventListener("loadeddata", done, { once: true });
+    video.addEventListener("error", done, { once: true });
+    setTimeout(done, 1500);
+  });
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 480;
+  canvas.height = 270;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return [];
+
+  const span = Math.max(3, endSec - startSec);
+  const timestamps = [
+    startSec + Math.min(0.8, span * 0.1),
+    startSec + span * 0.48,
+    Math.max(startSec + 1, endSec - Math.min(1.2, span * 0.15)),
+  ];
+
+  const urls: string[] = [];
+  for (const ts of timestamps) {
+    await seekVideo(video, ts);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    try {
+      urls.push(canvas.toDataURL("image/jpeg", 0.82));
+    } catch {
+      // Ignore tainted canvas errors
+    }
+  }
+  return urls;
+}
+
+export async function analyzeVideoVisualFallback(
+  videoUrl: string
+): Promise<ExtractedAudioProfile> {
+  const durationSec = await new Promise<number>((resolve) => {
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.muted = true;
+    v.src = videoUrl;
+    v.onloadedmetadata = () => {
+      const d = Number.isFinite(v.duration) && v.duration > 1 ? Math.round(v.duration) : 60;
+      resolve(Math.max(16, d));
+    };
+    v.onerror = () => resolve(60);
+  });
+
+  const maxStart = Math.max(0, durationSec - 15);
+  return {
+    durationSec,
+    bpm: 122,
+    dna: { energy: 0.78, melancholy: 0.34, nostalgia: 0.58, aggression: 0.42, euphoria: 0.74 },
+    energyCurve: Array.from({ length: 48 }, (_, i) =>
+      Number((0.35 + 0.55 * Math.abs(Math.sin(i * 0.25))).toFixed(2))
+    ),
+    windows: {
+      introGroove: Math.min(maxStart, Math.round(durationSec * 0.08)),
+      peakDrop: Math.min(maxStart, Math.round(durationSec * 0.28)),
+      highestEnergy: Math.min(maxStart, Math.round(durationSec * 0.42)),
+      atmospheric: Math.min(maxStart, Math.round(durationSec * 0.58)),
+      outroClimax: Math.min(maxStart, Math.round(durationSec * 0.70)),
+    },
+  };
+}
+
 export function buildObsidianGraphResponse(params: {
   id: string;
   title: string;
   bpm: number;
   durationSec: number;
   audioUrl: string;
+  videoUrl?: string;
+  mediaType?: "audio" | "video";
+  visualMood?: string;
   dna: SonicDNA;
   genre?: string;
   moodSummary?: string;
@@ -359,7 +591,7 @@ export function buildObsidianGraphResponse(params: {
     outroClimax: number;
   };
 }): AnalyzeResponse {
-  const { id, title, bpm, durationSec, audioUrl, dna } = params;
+  const { id, title, bpm, durationSec, audioUrl, videoUrl, mediaType, visualMood, dna } = params;
   const inferred = inferGenreFromDna(dna, bpm);
   const genre = params.genre ?? inferred.genre;
   const moodSummary = params.moodSummary ?? inferred.summary;
@@ -528,8 +760,11 @@ export function buildObsidianGraphResponse(params: {
       bpm,
       duration_sec: durationSec,
       audio_url: audioUrl,
+      video_url: videoUrl,
+      media_type: mediaType ?? (videoUrl ? "video" : "audio"),
+      visual_mood: visualMood,
       genre,
-      mood_summary: moodSummary,
+      mood_summary: visualMood ? `${visualMood} · ${moodSummary}` : moodSummary,
       energy_curve: params.energyCurve,
     },
     sonic_dna: dna,

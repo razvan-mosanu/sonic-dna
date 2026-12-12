@@ -7,7 +7,11 @@ import type {
 import {
   DEMO_PRESETS,
   analyzeAudioFileInBrowser,
+  analyzeVideoVisualFallback,
+  analyzeVideoVisuals,
+  blendAudioWithVisualDna,
   buildObsidianGraphResponse,
+  captureVideoKeyframes,
   enrichBackendAnalyzeResponse,
 } from "@/lib/audioAnalyzer";
 import { generateRichLocalConcepts } from "@/lib/conceptLibrary";
@@ -45,19 +49,52 @@ export async function analyzeTrack(params: {
       const cleanName = params.file.name.replace(/\.[^/.]+$/, "");
       const title = params.title?.trim() || cleanName;
       const objectUrl = URL.createObjectURL(params.file);
+      const isVideo =
+        params.file.type.startsWith("video/") ||
+        /\.(mp4|webm|mov|m4v)$/i.test(params.file.name);
+
+      const visualProfile = isVideo
+        ? await analyzeVideoVisuals(objectUrl).catch(() => undefined)
+        : undefined;
+
       try {
         const extracted = await analyzeAudioFileInBrowser(params.file);
+        const finalDna = visualProfile
+          ? blendAudioWithVisualDna(extracted.dna, visualProfile)
+          : extracted.dna;
         return buildObsidianGraphResponse({
           id: `upload-${Date.now()}`,
           title,
           bpm: extracted.bpm,
           durationSec: extracted.durationSec,
           audioUrl: objectUrl,
-          dna: extracted.dna,
+          videoUrl: isVideo ? objectUrl : undefined,
+          mediaType: isVideo ? "video" : "audio",
+          visualMood: visualProfile?.visualMood,
+          dna: finalDna,
           energyCurve: extracted.energyCurve,
           windows: extracted.windows,
         });
       } catch {
+        if (isVideo) {
+          const fallbackVideo = await analyzeVideoVisualFallback(objectUrl);
+          const finalDna = visualProfile
+            ? blendAudioWithVisualDna(fallbackVideo.dna, visualProfile)
+            : fallbackVideo.dna;
+          return buildObsidianGraphResponse({
+            id: `upload-${Date.now()}`,
+            title,
+            bpm: fallbackVideo.bpm,
+            durationSec: fallbackVideo.durationSec,
+            audioUrl: "/demo-track.wav",
+            videoUrl: objectUrl,
+            mediaType: "video",
+            visualMood: visualProfile?.visualMood,
+            dna: finalDna,
+            energyCurve: fallbackVideo.energyCurve,
+            windows: fallbackVideo.windows,
+          });
+        }
         const fallbackPreset = DEMO_PRESETS[0];
         return buildObsidianGraphResponse({
           id: `upload-${Date.now()}`,
@@ -65,6 +102,7 @@ export async function analyzeTrack(params: {
           bpm: fallbackPreset.bpm,
           durationSec: 195,
           audioUrl: objectUrl,
+          mediaType: "audio",
           dna: fallbackPreset.sonic_dna,
         });
       }
@@ -120,10 +158,19 @@ export async function generateConcepts(
   req: GenerateConceptsRequest,
   useMock: boolean
 ): Promise<ConceptsResponse> {
+  const videoKeyframes =
+    req.is_video && req.video_url
+      ? await captureVideoKeyframes(
+          req.video_url,
+          req.hook.start_sec,
+          req.hook.end_sec
+        ).catch(() => [])
+      : undefined;
+
   if (useMock) {
-    await new Promise((r) => setTimeout(r, 220));
+    await new Promise((r) => setTimeout(r, 180));
     return {
-      ...generateRichLocalConcepts(req),
+      ...generateRichLocalConcepts(req, videoKeyframes),
       source: "mock",
     };
   }
@@ -147,7 +194,7 @@ export async function generateConcepts(
 
     if (!res.ok) {
       // Graceful fallback if /api/generate-concepts isn't mounted on backend yet
-      const fallback = generateRichLocalConcepts(req);
+      const fallback = generateRichLocalConcepts(req, videoKeyframes);
       return { ...fallback, source: "local-fallback" };
     }
 

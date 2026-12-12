@@ -60,7 +60,7 @@ export function UploadHero({
             <input
               ref={inputRef}
               type="file"
-              accept="audio/*,.mp3,.wav,.m4a"
+              accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.webm,.mov"
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -77,7 +77,7 @@ export function UploadHero({
               className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25 disabled:opacity-50"
             >
               <Upload className="h-3.5 w-3.5" />
-              Upload MP3/WAV
+              Upload MP3 / MP4 Video
             </button>
 
             <span className="hidden h-4 w-px bg-white/15 sm:inline-block" />
@@ -188,7 +188,7 @@ export function UploadHero({
         <input
           ref={inputRef}
           type="file"
-          accept="audio/*,.mp3,.wav,.m4a"
+          accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.webm,.mov"
           className="hidden"
           onChange={(e) => handleFilePick(e.target.files?.[0])}
         />
@@ -205,10 +205,10 @@ export function UploadHero({
         ) : (
           <div className="mt-3">
             <p className="text-sm font-semibold text-slate-200">
-              Trage orice piesă MP3 / WAV aici sau click pentru upload
+              Trage o piesă (MP3 / WAV) sau un videoclip muzical (MP4 / WebM)
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Extragem dinamic BPM, peak-uri de drop, profil Sonic DNA &amp; storyboard-uri personalizate
+              La videoclipuri MP4 tăiem automat secvența video de 15s și o redăm direct în Preview 9:16
             </p>
           </div>
         )}

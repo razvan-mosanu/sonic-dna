@@ -6,6 +6,9 @@ export interface TrackInfo {
   bpm: number;
   duration_sec: number;
   audio_url: string;
+  video_url?: string;
+  media_type?: "audio" | "video";
+  visual_mood?: string;
   genre?: string;
   mood_summary?: string;
   energy_curve?: number[];
@@ -97,6 +100,9 @@ export interface GenerateConceptsRequest {
   track_title: string;
   track_genre?: string;
   track_bpm?: number;
+  is_video?: boolean;
+  video_url?: string;
+  visual_mood?: string;
   sonic_dna: SonicDNA;
   community_id: string;
   community_label: string;

@@ -98,6 +98,9 @@ export default function HomePage() {
             track_title: data.track.title,
             track_genre: data.track.genre,
             track_bpm: data.track.bpm,
+            is_video: data.track.media_type === "video",
+            video_url: data.track.video_url,
+            visual_mood: data.track.visual_mood,
             sonic_dna: data.sonic_dna,
             community_id: node.id,
             community_label: node.label,
@@ -460,6 +463,7 @@ export default function HomePage() {
                     trackTitle={analysis.track.title}
                     trackBpm={analysis.track.bpm}
                     audioUrl={analysis.track.audio_url}
+                    videoUrl={analysis.track.video_url}
                     communityLabel={selectedNode?.label ?? "Micro-comunitate"}
                     communityScore={selectedNode?.score}
                     hook={selectedHook}
@@ -548,6 +552,7 @@ export default function HomePage() {
                   trackTitle={analysis.track.title}
                   trackBpm={analysis.track.bpm}
                   audioUrl={analysis.track.audio_url}
+                  videoUrl={analysis.track.video_url}
                   communityLabel={selectedNode?.label ?? "Micro-comunitate"}
                   communityScore={selectedNode?.score}
                   hook={selectedHook}

@@ -717,11 +717,154 @@ function resolveBlueprintKey(communityId: string, genre: string): string {
   return "late-night";
 }
 
-export function generateRichLocalConcepts(req: GenerateConceptsRequest): ConceptsResponse {
+export function generateRichLocalConcepts(
+  req: GenerateConceptsRequest,
+  videoKeyframes?: string[]
+): ConceptsResponse {
   const genre = req.track_genre || "Pop / Electronic";
   const bpm = req.track_bpm || 124;
   const start = formatSeconds(req.hook.start_sec);
   const end = formatSeconds(req.hook.end_sec);
+  const dur = Math.max(4, req.hook.end_sec - req.hook.start_sec);
+
+  // VIDEO REPURPOSE MODE: When the user uploaded an existing MP4/WebM video,
+  // build practical short-form packaging & cut concepts around THAT real clip
+  // using real extracted keyframes (never hallucinating unrelated scenes!).
+  if (req.is_video) {
+    const mood = req.visual_mood || "Vizual Dinamic";
+    const f1 = videoKeyframes?.[0] || IMG.rooftop;
+    const f2 = videoKeyframes?.[1] || f1;
+    const f3 = videoKeyframes?.[2] || f1;
+    const tagSlug = `#${req.community_id.replace(/[^a-z0-9]/gi, "").toLowerCase()}`;
+
+    const videoConcepts: ViralConcept[] = [
+      {
+        id: `${req.community_id}-vid-1`,
+        title: `Cut 9:16 Direct (${start}–${end}) + Hook Overlay pentru ${req.community_label}`,
+        format_type: "9:16 Video Cut · Auto-Reframe",
+        retention_score: 94,
+        difficulty: "Easy (Telefon)",
+        color_palette: ["#38bdf8", "#a855f7", "#0f172a"],
+        audio_cue: `Secvență originală ${start}–${end} (${dur}s · ${mood})`,
+        trend_angle: `${req.community_label} · Repurpose clip existent cu hook în primele 3s`,
+        hook_overlay: `Urmărește momentul de la ${start} — vibe pur de ${req.community_label}.`,
+        script: `0–3s (Deschidere din clipul tău): Pornește direct pe frame-ul de la ${start} cu crop vertical 9:16 centrat pe subiect + Hook Overlay mare în treimea de sus. 3–${Math.max(6, dur - 3)}s (Nucleul secvenței): Lasă clipul real să curgă curat, fără texte aglomerate, cu micro-zoom 105% pe accentul audio. ${Math.max(6, dur - 3)}–${dur}s (Final): Badge cu „${req.track_title}” + CTA „Save Sound”.`,
+        caption: `Cum vi se pare secvența asta (${start}–${end}) din „${req.track_title}”? 🎬✨`,
+        hashtags: [tagSlug, "#reels", "#tiktokedit", "#clipcut", "#fyp"],
+        storyboard_frames: [
+          {
+            frame: 1,
+            timestamp_cue: `Keyframe · ${start}`,
+            camera_move: "9:16 Center Crop · +Hook Text",
+            lighting: mood,
+            description: `Cadru real extras la ${start} — ideal ca thumbnail & primele 3 secunde de retenție.`,
+            image_url: f1,
+          },
+          {
+            frame: 2,
+            timestamp_cue: `Keyframe · ${formatSeconds(req.hook.start_sec + Math.round(dur * 0.48))}`,
+            camera_move: "105% Smooth Push-In pe ritm",
+            lighting: mood,
+            description: `Mijlocul secvenței tale (${req.hook.reason}) — lăsat curat pentru impact vizual maxim.`,
+            image_url: f2,
+          },
+          {
+            frame: 3,
+            timestamp_cue: `Keyframe · ${end}`,
+            camera_move: "Outro Card + Save Sound CTA",
+            lighting: mood,
+            description: `Cadru final la ${end} cu titlul „${req.track_title}” și invitație la comentarii.`,
+            image_url: f3,
+          },
+        ],
+      },
+      {
+        id: `${req.community_id}-vid-2`,
+        title: `Format „Așteaptă secunda 4” (Retention Loop pe clipul tău)`,
+        format_type: "Retention Loop · Comment Trigger",
+        retention_score: 91,
+        difficulty: "Easy (Telefon)",
+        color_palette: ["#22d3ee", "#fbbf24", "#090d14"],
+        audio_cue: `Loop fără tăietură pe ${start}–${end} (${bpm} BPM)`,
+        trend_angle: `${req.community_label} · Curiozitate în primele 2.5s`,
+        hook_overlay: `90% dau scroll înainte de partea cea mai bună din clipul ăsta 👀`,
+        script: `0–3s: Păstrează secvența originală de la ${start}, dar pune un text scurt de curiozitate sus ca să oprești scroll-ul. 3–${Math.max(6, dur - 2)}s: Sincronizează o tranziție de contrast sau flash discret exact pe peak-ul audio din clip. Ultimele 2s: Întrebare polarizantă în comentarii pentru watch-time + loop.`,
+        caption: `Tu ai rămas până la final? Scrie minutul tău preferat din „${req.track_title}” 👇`,
+        hashtags: [tagSlug, "#watchtilltheend", "#viralsound", "#fyp"],
+        storyboard_frames: [
+          {
+            frame: 1,
+            timestamp_cue: `Start · ${start}`,
+            camera_move: "Curiosity Hook Banner",
+            lighting: mood,
+            description: `Intrare rapidă din clipul încărcat, oprind scroll-ul cu un hook de curiozitate.`,
+            image_url: f1,
+          },
+          {
+            frame: 2,
+            timestamp_cue: `Mid · ${formatSeconds(req.hook.start_sec + Math.round(dur * 0.5))}`,
+            camera_move: "Subtle Beat Flash / Cut",
+            lighting: mood,
+            description: `Punctul central din videoclip sincronizat cu dinamica sunetului.`,
+            image_url: f2,
+          },
+          {
+            frame: 3,
+            timestamp_cue: `Loop · ${end}`,
+            camera_move: "Seamless Loop Outro",
+            lighting: mood,
+            description: `Trecere lină înapoi spre ${start} pentru a crește rata de replay.`,
+            image_url: f3,
+          },
+        ],
+      },
+      {
+        id: `${req.community_id}-vid-3`,
+        title: `Teaser Dinamic cu Subtitrări + Kinetic Captions (${dur}s)`,
+        format_type: "Captioned Teaser · Shareable",
+        retention_score: 89,
+        difficulty: "Medium (Gimbal/Edit)",
+        color_palette: ["#c084fc", "#34d399", "#0f172a"],
+        audio_cue: `Audio original din clip (${start}–${end}) + subtitrări ritmice`,
+        trend_angle: `${req.community_label} · Optimizat și pentru vizionare fără sunet`,
+        hook_overlay: `POV: Vibe-ul exact de ${req.community_label} în ${dur} secunde.`,
+        script: `Folosește exact fereastra ${start}–${end} din videoclipul tău. Adaugă subtitrări mari, centrate, câte 2–3 cuvinte pe ecran (funcționează excelent și pentru cei care dau scroll pe mute). Închide cu un îndemn direct de share către un prieten.`,
+        caption: `Trimite asta cuiva care are nevoie de vibe-ul ăsta azi. 🚀🎵`,
+        hashtags: [tagSlug, "#shortform", "#videocut", "#trending"],
+        storyboard_frames: [
+          {
+            frame: 1,
+            timestamp_cue: `Frame 1 · ${start}`,
+            camera_move: "Bold Kinetic Title",
+            lighting: mood,
+            description: `Cadru real din clip cu titlu clar pentru primele 3 secunde (chiar și pe mute).`,
+            image_url: f1,
+          },
+          {
+            frame: 2,
+            timestamp_cue: `Frame 2 · ${formatSeconds(req.hook.start_sec + Math.round(dur * 0.48))}`,
+            camera_move: "Word-by-Word Captions",
+            lighting: mood,
+            description: `Secvența principală din clipul tău, susținută de subtitrări dinamice.`,
+            image_url: f2,
+          },
+          {
+            frame: 3,
+            timestamp_cue: `Frame 3 · ${end}`,
+            camera_move: "Share & Save Prompt",
+            lighting: mood,
+            description: `Final din clip cu call-to-action de share pentru comunitatea ${req.community_label}.`,
+            image_url: f3,
+          },
+        ],
+      },
+    ];
+
+    return {
+      community_id: req.community_id,
+      concepts: videoConcepts,
+    };
+  }
 
   const key = resolveBlueprintKey(req.community_id, genre);
   const blueprint = NICHE_LIBRARY[key];

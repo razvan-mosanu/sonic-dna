@@ -22,6 +22,7 @@ next-env.d.ts
 backend/.env
 
 # Runtime uploads & generated artifacts
+demo-video.mp4
 backend/static/uploads/*
 !backend/static/uploads/.gitkeep
 backend/static/storyboards/*

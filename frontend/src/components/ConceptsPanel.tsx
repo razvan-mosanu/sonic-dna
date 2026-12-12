@@ -31,6 +31,7 @@ interface ConceptsPanelProps {
   trackTitle: string;
   trackBpm?: number;
   audioUrl: string;
+  videoUrl?: string;
   communityLabel: string;
   communityScore?: number;
   hook?: HookWindow;
@@ -83,6 +84,7 @@ export function ConceptsPanel({
   trackTitle,
   trackBpm,
   audioUrl,
+  videoUrl,
   communityLabel,
   communityScore,
   hook,
@@ -92,7 +94,9 @@ export function ConceptsPanel({
   sideBySide = false,
 }: ConceptsPanelProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [panelTab, setPanelTab] = useState<"director" | "preview">("director");
+  const [panelTab, setPanelTab] = useState<"director" | "preview">(
+    videoUrl ? "preview" : "director"
+  );
   const [tone, setTone] = useState<ToneRemix>("original");
   const [isEditing, setIsEditing] = useState(false);
   const [edits, setEdits] = useState<
@@ -106,6 +110,12 @@ export function ConceptsPanel({
     setTone("original");
     setIsEditing(false);
   }, [communityLabel, concepts]);
+
+  useEffect(() => {
+    if (videoUrl) {
+      setPanelTab("preview");
+    }
+  }, [videoUrl]);
 
   const rawConcept = concepts[activeIndex] ?? concepts[0];
 
@@ -605,6 +615,7 @@ export function ConceptsPanel({
                   concept={activeConcept}
                   trackTitle={trackTitle}
                   audioUrl={audioUrl}
+                  videoUrl={videoUrl}
                   hook={hook}
                   communityLabel={communityLabel}
                 />
@@ -617,6 +628,7 @@ export function ConceptsPanel({
               concept={activeConcept}
               trackTitle={trackTitle}
               audioUrl={audioUrl}
+              videoUrl={videoUrl}
               hook={hook}
               communityLabel={communityLabel}
             />

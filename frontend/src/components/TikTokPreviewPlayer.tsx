@@ -12,14 +12,17 @@ import {
   Share2,
   Music2,
   RotateCcw,
+  Film,
+  Image as ImageIcon,
 } from "lucide-react";
 import type { HookWindow, ViralConcept } from "@/types/sonic";
-import { formatSeconds } from "@/lib/utils";
+import { cn, formatSeconds } from "@/lib/utils";
 
 interface TikTokPreviewPlayerProps {
   concept: ViralConcept;
   trackTitle: string;
   audioUrl: string;
+  videoUrl?: string;
   hook?: HookWindow;
   communityLabel: string;
 }
@@ -34,59 +37,82 @@ export function TikTokPreviewPlayer({
   concept,
   trackTitle,
   audioUrl,
+  videoUrl,
   hook,
   communityLabel,
 }: TikTokPreviewPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastTickRef = useRef<number>(0);
 
+  const [visualMode, setVisualMode] = useState<"video" | "storyboard">(
+    videoUrl ? "video" : "storyboard"
+  );
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [elapsed, setElapsed] = useState(0); // 0..15s inside the reel
+  const [elapsed, setElapsed] = useState(0);
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const useRealVideo = Boolean(videoUrl) && visualMode === "video";
   const hookStart = hook?.start_sec ?? 0;
   const hookDuration = Math.max(
-    6,
-    Math.min(15, hook ? hook.end_sec - hook.start_sec : 15)
+    4,
+    Math.min(30, hook ? hook.end_sec - hook.start_sec : 15)
   );
 
-  // Determine active storyboard frame (0, 1, or 2) from elapsed seconds
+  // Switch automatically to real video mode whenever a video is uploaded
+  useEffect(() => {
+    setVisualMode(videoUrl ? "video" : "storyboard");
+  }, [videoUrl]);
+
+  const seg1End = Math.min(3.5, hookDuration * 0.25);
+  const seg2End = Math.min(hookDuration - 2.5, hookDuration * 0.75);
   const activeFrameIdx =
-    elapsed < SEGMENT_BOUNDS[0].end
-      ? 0
-      : elapsed < SEGMENT_BOUNDS[1].end
-      ? 1
-      : 2;
+    elapsed < seg1End ? 0 : elapsed < seg2End ? 1 : 2;
 
   const frames = concept.storyboard_frames;
   const activeFrame = frames[activeFrameIdx] ?? frames[0];
 
-  // Reset when concept or audio changes
+  const getActiveMediaEl = (): HTMLMediaElement | null =>
+    useRealVideo ? videoRef.current : audioRef.current;
+
+  // Seek preview cleanly whenever hookStart, videoUrl, or concept changes
   useEffect(() => {
     setIsPlaying(false);
     setElapsed(0);
-    const audio = audioRef.current;
-    if (audio) {
-      audio.pause();
-      audio.currentTime = hookStart;
-    }
-  }, [concept.id, audioUrl, hookStart]);
 
-  // Cleanup audio on unmount
+    if (audioRef.current) {
+      audioRef.current.pause();
+      try {
+        audioRef.current.currentTime = hookStart;
+      } catch {
+        // ignore until metadata loads
+      }
+    }
+    if (videoRef.current) {
+      videoRef.current.pause();
+      try {
+        videoRef.current.currentTime = hookStart;
+      } catch {
+        // ignore until metadata loads
+      }
+    }
+  }, [concept.id, audioUrl, videoUrl, hookStart, useRealVideo]);
+
+  // Cleanup on unmount
   useEffect(() => {
     const audio = audioRef.current;
+    const video = videoRef.current;
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (audio) {
-        audio.pause();
-      }
+      audio?.pause();
+      video?.pause();
     };
   }, []);
 
-  // Synced 60fps animation loop driven by audio (or fallback wall-clock)
+  // Synced 60fps loop driven by active video or audio element
   useEffect(() => {
     if (!isPlaying) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -96,11 +122,11 @@ export function TikTokPreviewPlayer({
     lastTickRef.current = performance.now();
 
     const step = (now: number) => {
-      const audio = audioRef.current;
-      if (audio && !audio.paused && Number.isFinite(audio.currentTime)) {
-        const rel = audio.currentTime - hookStart;
+      const media = getActiveMediaEl();
+      if (media && !media.paused && Number.isFinite(media.currentTime)) {
+        const rel = media.currentTime - hookStart;
         if (rel >= hookDuration || rel < -0.5) {
-          audio.currentTime = hookStart;
+          media.currentTime = hookStart;
           setElapsed(0);
         } else {
           setElapsed(Math.max(0, rel));
@@ -117,37 +143,47 @@ export function TikTokPreviewPlayer({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [isPlaying, hookStart, hookDuration]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying, hookStart, hookDuration, useRealVideo]);
 
-  const togglePlay = async () => {
-    const audio = audioRef.current;
+  const togglePlay = () => {
+    const media = getActiveMediaEl();
     if (isPlaying) {
-      audio?.pause();
+      audioRef.current?.pause();
+      videoRef.current?.pause();
       setIsPlaying(false);
       return;
     }
-    if (audio) {
-      audio.muted = isMuted;
-      const targetTime = hookStart + (elapsed >= hookDuration - 0.2 ? 0 : elapsed);
+
+    // Ensure the inactive media element stays paused (no double audio)
+    if (useRealVideo) {
+      audioRef.current?.pause();
+    } else {
+      videoRef.current?.pause();
+    }
+
+    if (media) {
+      media.muted = isMuted;
+      const targetTime =
+        hookStart + (elapsed >= hookDuration - 0.2 ? 0 : elapsed);
       try {
-        audio.currentTime = targetTime;
+        media.currentTime = targetTime;
       } catch {
-        // Ignore if metadata hasn't loaded yet
+        // ignore
       }
-      audio.play().catch(() => {
-        // Fallback visual playback continues even if browser blocks audio
-      });
+      media.play().catch(() => {});
     }
     setIsPlaying(true);
   };
 
   const jumpToSegment = (segIdx: number) => {
-    const targetRel = SEGMENT_BOUNDS[segIdx]?.start ?? 0;
+    const targetRel =
+      segIdx === 0 ? 0 : segIdx === 1 ? seg1End : seg2End;
     setElapsed(targetRel);
-    const audio = audioRef.current;
-    if (audio) {
+    const media = getActiveMediaEl();
+    if (media) {
       try {
-        audio.currentTime = hookStart + targetRel;
+        media.currentTime = hookStart + targetRel;
       } catch {
         // ignore
       }
@@ -165,18 +201,72 @@ export function TikTokPreviewPlayer({
     setIsMuted((m) => {
       const next = !m;
       if (audioRef.current) audioRef.current.muted = next;
+      if (videoRef.current) videoRef.current.muted = next;
       return next;
     });
   };
 
+  const dynamicBounds = [
+    { start: 0, end: seg1End, label: `HOOK · 0–${seg1End.toFixed(0)}s` },
+    { start: seg1End, end: seg2End, label: `DROP · ${seg1End.toFixed(0)}–${seg2End.toFixed(0)}s` },
+    { start: seg2End, end: hookDuration, label: `CTA · ${seg2End.toFixed(0)}–${hookDuration}s` },
+  ];
+
   return (
-    <div className="flex flex-col items-center py-2">
-      <audio ref={audioRef} src={audioUrl} preload="metadata" />
+    <div className="flex flex-col items-center py-1">
+      {!useRealVideo && <audio ref={audioRef} src={audioUrl} preload="metadata" />}
+
+      {/* Toggle Real Video Clip vs Storyboard when a video file is loaded */}
+      {videoUrl && (
+        <div className="mb-3 flex rounded-xl border border-white/10 bg-black/45 p-1 text-[11px]">
+          <button
+            type="button"
+            onClick={() => setVisualMode("video")}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition",
+              visualMode === "video"
+                ? "bg-gradient-to-r from-violet-500/40 to-cyan-500/40 text-white ring-1 ring-cyan-400/40"
+                : "text-slate-400 hover:text-white"
+            )}
+          >
+            <Film className="h-3.5 w-3.5" />
+            Clip Video Real ({hookDuration}s)
+          </button>
+          <button
+            type="button"
+            onClick={() => setVisualMode("storyboard")}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition",
+              visualMode === "storyboard"
+                ? "bg-white/15 text-white"
+                : "text-slate-400 hover:text-white"
+            )}
+          >
+            <ImageIcon className="h-3.5 w-3.5" />
+            Storyboard AI
+          </button>
+        </div>
+      )}
 
       {/* 9:16 Vertical Phone Bezel */}
       <div className="relative aspect-[9/16] w-full max-w-[295px] overflow-hidden rounded-[2rem] border-[5px] border-slate-800 bg-black shadow-2xl shadow-violet-950/50 ring-1 ring-white/15">
-        {/* Background Storyboard Visual with subtle Ken Burns zoom */}
-        {activeFrame && (
+        {/* REAL UPLOADED MUSIC VIDEO CLIP or STORYBOARD STILL */}
+        {useRealVideo ? (
+          <video
+            ref={videoRef}
+            src={videoUrl}
+            playsInline
+            preload="auto"
+            onLoadedMetadata={(e) => {
+              try {
+                e.currentTarget.currentTime = hookStart;
+              } catch {
+                // ignore
+              }
+            }}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : activeFrame ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={activeFrame.frame}
@@ -186,15 +276,15 @@ export function TikTokPreviewPlayer({
               isPlaying ? "scale-110" : "scale-100"
             }`}
           />
-        )}
+        ) : null}
 
-        {/* Cinematic vignette gradients */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/15 to-black/90" />
+        {/* Subtle top/bottom vignette so video remains crisp & legible */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/85" />
 
         {/* Top 3-Segment TikTok/Reels Progress Bar */}
         <div className="absolute inset-x-3 top-3 z-20 flex gap-1">
-          {SEGMENT_BOUNDS.map((seg, idx) => {
-            const segLen = seg.end - seg.start;
+          {dynamicBounds.map((seg, idx) => {
+            const segLen = Math.max(0.1, seg.end - seg.start);
             const fillPct =
               elapsed >= seg.end
                 ? 100
@@ -203,11 +293,11 @@ export function TikTokPreviewPlayer({
                 : ((elapsed - seg.start) / segLen) * 100;
             return (
               <button
-                key={seg.label}
+                key={SEGMENT_BOUNDS[idx].label}
                 type="button"
                 onClick={() => jumpToSegment(idx)}
                 title={`Sari la ${seg.label}`}
-                className="h-1 flex-1 overflow-hidden rounded-full bg-white/25"
+                className="h-1 flex-1 overflow-hidden rounded-full bg-white/30"
               >
                 <div
                   className="h-full rounded-full bg-white transition-all duration-75"
@@ -220,34 +310,36 @@ export function TikTokPreviewPlayer({
 
         {/* Top Live Status Row */}
         <div className="absolute inset-x-3 top-6 z-20 flex items-center justify-between text-[10px]">
-          <span className="rounded-full border border-white/20 bg-black/55 px-2 py-0.5 font-mono font-bold text-cyan-300 backdrop-blur-md">
-            {SEGMENT_BOUNDS[activeFrameIdx].label}
+          <span className="rounded-full border border-white/20 bg-black/60 px-2 py-0.5 font-mono font-bold text-cyan-300 backdrop-blur-md">
+            {useRealVideo
+              ? `CLIP ${formatSeconds(hookStart)}–${formatSeconds(hookStart + hookDuration)}`
+              : dynamicBounds[activeFrameIdx].label}
           </span>
-          <span className="rounded-full bg-black/55 px-2 py-0.5 font-mono text-white/90 backdrop-blur-md">
+          <span className="rounded-full bg-black/60 px-2 py-0.5 font-mono text-white/90 backdrop-blur-md">
             {elapsed.toFixed(1)}s / {hookDuration}s
           </span>
         </div>
 
-        {/* Center Interactive Play Overlay + Dynamic TikTok Text Overlays */}
+        {/* Center Interactive Play Overlay + Phase Overlays */}
         <div
           onClick={togglePlay}
           className="absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center px-5 text-center"
         >
-          {/* Animated Phase-Specific Overlay */}
           {activeFrameIdx === 0 && (
-            <div className="rounded-xl bg-black/65 px-3.5 py-2.5 shadow-lg ring-1 ring-white/20 backdrop-blur-md">
+            <div className="rounded-xl bg-black/60 px-3.5 py-2.5 shadow-lg ring-1 ring-white/20 backdrop-blur-md">
               <p className="text-sm font-extrabold leading-snug text-white drop-shadow">
                 {concept.hook_overlay}
               </p>
             </div>
           )}
 
-          {activeFrameIdx === 1 && (
+          {/* In storyboard mode show drop card; in real video mode keep frame clean so user sees the real clip! */}
+          {activeFrameIdx === 1 && !useRealVideo && (
             <div className="space-y-1.5">
               <span className="inline-block rounded-full bg-violet-500/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                 BEAT DROP SYNC
               </span>
-              <div className="rounded-xl bg-black/60 px-3 py-2 backdrop-blur-md ring-1 ring-violet-400/40">
+              <div className="rounded-xl bg-black/60 px-3 py-2 ring-1 ring-violet-400/40 backdrop-blur-md">
                 <p className="text-xs font-semibold leading-snug text-violet-100">
                   {activeFrame?.description}
                 </p>
@@ -256,7 +348,7 @@ export function TikTokPreviewPlayer({
           )}
 
           {activeFrameIdx === 2 && (
-            <div className="rounded-2xl border border-cyan-400/50 bg-black/75 px-4 py-3 backdrop-blur-md">
+            <div className="rounded-2xl border border-cyan-400/50 bg-black/70 px-4 py-3 backdrop-blur-md">
               <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">
                 OUT NOW · {communityLabel}
               </p>
@@ -318,7 +410,6 @@ export function TikTokPreviewPlayer({
             <span className="text-[10px] font-semibold">3.1K</span>
           </div>
 
-          {/* Spinning Vinyl */}
           <div
             className={`mt-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-slate-500 bg-gradient-to-tr from-violet-600 to-cyan-400 ${
               isPlaying ? "animate-spin" : ""
@@ -343,7 +434,7 @@ export function TikTokPreviewPlayer({
           <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-white/90">
             <Music2 className="h-3 w-3 shrink-0 text-cyan-300" />
             <span className="truncate">
-              {trackTitle} · Hook {formatSeconds(hookStart)}–{formatSeconds(hookStart + hookDuration)}
+              {trackTitle} · {formatSeconds(hookStart)}–{formatSeconds(hookStart + hookDuration)}
             </span>
           </div>
         </div>
@@ -362,7 +453,8 @@ export function TikTokPreviewPlayer({
             </>
           ) : (
             <>
-              <Play className="h-3.5 w-3.5" /> Redă Preview 15s
+              <Play className="h-3.5 w-3.5" />
+              {useRealVideo ? `Redă Clip Video (${hookDuration}s)` : `Redă Preview (${hookDuration}s)`}
             </>
           )}
         </button>
@@ -370,7 +462,7 @@ export function TikTokPreviewPlayer({
         <button
           type="button"
           onClick={restart}
-          title="Restart 15s hook"
+          title="Restart clip"
           className="rounded-xl border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
         >
           <RotateCcw className="h-3.5 w-3.5" />
