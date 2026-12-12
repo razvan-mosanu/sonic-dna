@@ -7,7 +7,7 @@ import subprocess
 from typing import Optional
 import uuid
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from backend.audio.pipeline import analyze_track_file, get_cached_demo, list_cached_demos
@@ -68,7 +68,6 @@ async def get_demos() -> DemosResponse:
 
 @router.post("/analyze", response_model=AnalyzeResponse)
 async def analyze_track(
-    request: Request,
     file: Optional[UploadFile] = File(default=None),
     title: Optional[str] = Form(default=None),
     lyrics: Optional[str] = Form(default=None),
@@ -128,8 +127,7 @@ async def analyze_track(
 
             analysis_path = extracted_wav_path
             audio_url = f"/static/uploads/{extracted_wav_path.name}"
-            base_url = str(request.base_url).rstrip("/")
-            video_url: Optional[str] = f"{base_url}/static/uploads/{saved_filename}"
+            video_url: Optional[str] = f"/static/uploads/{saved_filename}"
             media_type = "video"
         else:
             analysis_path = dest_path
