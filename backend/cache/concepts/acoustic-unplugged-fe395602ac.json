@@ -1,0 +1,149 @@
+[
+  {
+    "id": "concept-1",
+    "title": "Camera din spatele blocului la trei dimineața",
+    "trend_angle": "Nostalgie curată legată de o persoană care nu mai sună",
+    "format_type": "POV Storytelling",
+    "retention_score": 91,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#1e1b4b",
+      "#78350f",
+      "#f59e0b"
+    ],
+    "audio_cue": "Intrare vocală direct pe prima secundă fără introducere",
+    "hook_overlay": "când găsești un mesaj vechi pe care jurai că l-ai șters",
+    "script": "Sec 0-3: Ții telefonul îndreptat spre geamul aburit în timp ce asculți piesa. Sec 3-9: Întorci camera încet spre chitara lăsată pe pat. Sec 9-15: Dai un zoom foarte fin pe coardele care încă vibrează de la ultimul acord.",
+    "caption": "Sunt piese care dor exact în locurile în care te așteptai mai puțin. ☕",
+    "hashtags": [
+      "#ecoultau",
+      "#dor",
+      "#indiepop",
+      "#muzicasinceră"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Telefonul surprinde o fereastră pe sticlă căreia îi curg stropi de ploaie noaptea.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Static Close-Up",
+        "lighting": "Lumină stradală galbenă",
+        "image_prompt": "Cinematic shot of a foggy window at night with raindrops reflecting warm street lights, 16:9, highly detailed, no text."
+      },
+      {
+        "frame": 2,
+        "description": "Imaginea coboară lin spre o chitară acoustic sprijinită neglijent de perete.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Handheld Push-In",
+        "lighting": "Lampă tungsten caldă",
+        "image_prompt": "An acoustic guitar leaning against a dark wooden wall in a cozy bedroom illuminated by a warm desk lamp, 16:9, no text."
+      },
+      {
+        "frame": 3,
+        "description": "Prim-plan strâns pe cutia de rezonanță din lemn uzat a chitarei.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Macro Detail Pan",
+        "lighting": "Umbre profunde și calde",
+        "image_prompt": "Extreme close up of worn wooden acoustic guitar soundhole with warm backlighting, 16:9, cinematic, no text."
+      }
+    ]
+  },
+  {
+    "id": "concept-2",
+    "title": "Reflexia din geamul mașinii în tăcerea nopții",
+    "trend_angle": "Tranziție fluidă între interiorul melancolic și peisajul urban blurat",
+    "format_type": "Beat-Drop Transition",
+    "retention_score": 94,
+    "difficulty": "Medium (Gimbal/Edit)",
+    "color_palette": [
+      "#09090b",
+      "#b45309",
+      "#f59e0b"
+    ],
+    "audio_cue": "Tăiere de cadru sincronizată exact pe primul acord susținut din refren",
+    "hook_overlay": "drumul ăsta are mereu aceeași melodie la radio",
+    "script": "Sec 0-3: Filmezi fața ta în semiobscuritate pe bancheta din pasager. Sec 3-9: Rotești rapid telefonul spre parbriz exact când crește intensitatea piesei. Sec 9-15: Cadru stabil pe luminile orașului care se scurg în ploaie.",
+    "caption": "Pentru nopții în care drumul spre casă pare infinit. 🌙",
+    "hashtags": [
+      "#ecoultau",
+      "#noapte",
+      "#romania",
+      "#indie"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Chipul artistului luminat doar de lumina caldă a bordului de la mașină.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Handheld Float",
+        "lighting": "Lumină ambientală bord",
+        "image_prompt": "Portrait of a young musician in a car passenger seat illuminated by dashboard glow, night, 16:9, no text."
+      },
+      {
+        "frame": 2,
+        "description": "Mișcare bruscă a camerei spre parbrizul acoperit de picături de apă.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Whip Pan Cut",
+        "lighting": "Reflexii neon estompate",
+        "image_prompt": "Motion blur shot looking through a car windshield at rainy city lights at night, 16:9, no text."
+      },
+      {
+        "frame": 3,
+        "description": "Cadru larg din interior spre blocurile luminate slab din depărtare.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Static Wide",
+        "lighting": "Lumină urbană difuză",
+        "image_prompt": "Wide cinematic view of city apartment blocks through a wet car window at dusk, 16:9, no text."
+      }
+    ]
+  },
+  {
+    "id": "concept-3",
+    "title": "Sesiune acustică pe covorul din sufragerie",
+    "trend_angle": "Autenticitate pură în fața microfonului fără filtre sau artificii",
+    "format_type": "Raw Artist Moment",
+    "retention_score": 89,
+    "difficulty": "Easy (Telefon)",
+    "color_palette": [
+      "#292524",
+      "#d97706",
+      "#fef3c7"
+    ],
+    "audio_cue": "Se aude respirația artistului înainte de prima notă a refrenului",
+    "hook_overlay": "piesa asta trebuia să rămână doar înregistrare pe telefon",
+    "script": "Sec 0-3: Telefonul e sprijinit pe o carte direct pe covor, privind în sus spre tine. Sec 3-9: Începi să cânți refrenul privind fix în lentilă cu ochii umezi. Sec 9-15: Te apleci să oprești înregistrarea în timp ce sunetul se stinge natural.",
+    "caption": "Sper să te regăsești măcar puțin în versurile astea. 🤍",
+    "hashtags": [
+      "#acustic",
+      "#live",
+      "#ecoultau",
+      "#artistromin"
+    ],
+    "storyboard_frames": [
+      {
+        "frame": 1,
+        "description": "Cadru de jos în sus cu artistul stând pe covor lângă o lampă caldă.",
+        "timestamp_cue": "0:00–0:03",
+        "camera_move": "Low Angle Static",
+        "lighting": "Tungsten lamp warm",
+        "image_prompt": "Low angle shot of a singer sitting on a living room rug next to a vintage lamp, 16:9, no text."
+      },
+      {
+        "frame": 2,
+        "description": "Plan mediu cu artistul cântând la chitara acustică cu ochii închiși.",
+        "timestamp_cue": "0:03–0:09",
+        "camera_move": "Subtle Push-In",
+        "lighting": "Lumină caldă laterală",
+        "image_prompt": "Medium shot of a musician playing an acoustic guitar with eyes closed, warm moody room, 16:9, no text."
+      },
+      {
+        "frame": 3,
+        "description": "Mâna artistului care oprește acordul final pe gâtul chitarei.",
+        "timestamp_cue": "0:09–0:15",
+        "camera_move": "Macro Hand Detail",
+        "lighting": "Umbre moi de cameră",
+        "image_prompt": "Close up of hands resting on acoustic guitar strings in a cozy room, 16:9, cinematic lighting, no text."
+      }
+    ]
+  }
+]

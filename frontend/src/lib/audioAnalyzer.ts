@@ -30,32 +30,32 @@ const TAG_HUBS: TagHub[] = [
   {
     id: "tag-nocturnal",
     label: "#nocturnal",
-    communities: ["late-night", "underground-club", "dark-romance", "heartbreak-pov"],
+    communities: ["late-night", "underground-club", "dark-romance", "heartbreak-pov", "lofi-study"],
   },
   {
     id: "tag-bass-drop",
     label: "#bass-drop",
-    communities: ["gym-adrenaline", "street-cypher", "festival-euphoria", "gaming-montage", "underground-club"],
+    communities: ["gym-adrenaline", "street-cypher", "festival-euphoria", "gaming-montage", "underground-club", "alt-rock-rebel"],
   },
   {
     id: "tag-cinematic",
     label: "#cinematic-pov",
-    communities: ["main-character", "late-night", "dark-romance", "indie-art-house", "sunset-rooftop"],
+    communities: ["main-character", "late-night", "dark-romance", "indie-art-house", "sunset-rooftop", "alt-rock-rebel"],
   },
   {
     id: "tag-euphoria",
     label: "#crowd-euphoria",
-    communities: ["festival-euphoria", "roadtrip-crew", "sunset-rooftop", "main-character"],
+    communities: ["festival-euphoria", "roadtrip-crew", "sunset-rooftop", "main-character", "afro-summer-groove"],
   },
   {
     id: "tag-storytelling",
     label: "#emotional-lyrics",
-    communities: ["heartbreak-pov", "couple-edits", "nostalgic-2000s", "indie-art-house", "coffee-focus"],
+    communities: ["heartbreak-pov", "couple-edits", "nostalgic-2000s", "indie-art-house", "acoustic-unplugged"],
   },
   {
     id: "tag-lifestyle",
     label: "#aesthetic-vlog",
-    communities: ["coffee-focus", "sunset-rooftop", "nostalgic-2000s", "roadtrip-crew", "couple-edits"],
+    communities: ["coffee-focus", "sunset-rooftop", "nostalgic-2000s", "roadtrip-crew", "couple-edits", "lofi-study", "afro-summer-groove"],
   },
 ];
 
@@ -153,28 +153,31 @@ export const DEMO_PRESETS: DemoPreset[] = [
 
 /**
  * Exact parity with backend/audio/matcher.py compute_similarity_score:
- * 55% normalized cosine similarity + 45% Euclidean proximity.
+ * 38% centered cosine similarity + 62% Gaussian RBF proximity.
  */
 function computeSimilarityScore(a: SonicDNA, b: SonicDNA): number {
-  let dot = 0;
-  let magA = 0;
-  let magB = 0;
+  let cDot = 0;
+  let cMagA = 0;
+  let cMagB = 0;
   let sqDiff = 0;
   for (const k of DNA_KEYS) {
     const va = a[k] ?? 0;
     const vb = b[k] ?? 0;
-    dot += va * vb;
-    magA += va * va;
-    magB += vb * vb;
+    const ca = va - 0.5;
+    const cb = vb - 0.5;
+    cDot += ca * cb;
+    cMagA += ca * ca;
+    cMagB += cb * cb;
     sqDiff += (va - vb) * (va - vb);
   }
-  const cosSim = magA === 0 || magB === 0 ? 0 : dot / (Math.sqrt(magA) * Math.sqrt(magB));
-  const cosNorm = clamp((cosSim + 1.0) * 0.5, 0, 1);
-  const maxDist = Math.sqrt(5.0);
-  const euclidDist = Math.sqrt(sqDiff);
-  const distSim = clamp(1.0 - euclidDist / (maxDist * 0.78), 0, 1);
-  const blended = 0.55 * cosNorm + 0.45 * distSim;
-  return Number(clamp(blended, 0.12, 0.99).toFixed(3));
+  const cosCentered =
+    cMagA < 1e-12 || cMagB < 1e-12
+      ? 0
+      : cDot / (Math.sqrt(cMagA) * Math.sqrt(cMagB));
+  const cosNorm = clamp((cosCentered + 1.0) * 0.5, 0, 1);
+  const rbfSim = Math.exp(-sqDiff / 0.40);
+  const blended = 0.38 * cosNorm + 0.62 * rbfSim;
+  return Number(clamp(blended, 0.08, 0.98).toFixed(3));
 }
 
 function clamp(v: number, min: number, max: number): number {
@@ -685,7 +688,7 @@ export function buildObsidianGraphResponse(params: {
       .slice(0, 2);
 
     for (const nb of neighbors) {
-      if (nb.sim >= 0.76) {
+      if (nb.sim >= 0.72) {
         const exists = links.some(
           (l) =>
             (l.source === a.id && l.target === nb.id) ||
@@ -824,7 +827,7 @@ export function enrichBackendAnalyzeResponse(data: AnalyzeResponse): AnalyzeResp
       .slice(0, 2);
 
     for (const nb of neighbors) {
-      if (nb.sim >= 0.76) {
+      if (nb.sim >= 0.72) {
         const exists = links.some(
           (l) =>
             (l.source === a.id && l.target === nb.id) ||
@@ -1026,6 +1029,10 @@ function buildHookReason(communityId: string, bpm: number, genre: string): strin
     "couple-edits": `Moment vocal intim și cald, ideal pentru tranziții lente de cuplu`,
     "gaming-montage": `Atac rapid pe percuție (${bpm} BPM) perfect pentru velocity edits & clutch sync`,
     "indie-art-house": `Textură organică minimalistă care lasă spațiu cadrelor 35mm și titlurilor poetice`,
+    "acoustic-unplugged": `Dinamică vocală intimă și respirație acustică naturală, ideală pentru sesiuni live`,
+    "lofi-study": `Ritm calm fără spike-uri agresive, optim pentru focus nocturn și coding POV`,
+    "alt-rock-rebel": `Energie brută și tensiune emoțională pe refren (${bpm} BPM), gata de shout-along`,
+    "afro-summer-groove": `Groove solar și percuție dansabilă, perfect pentru tranziții de vară & beach club`,
   };
   return map[communityId] ?? `Fragment optimizat de 15s (${bpm} BPM · ${genre})`;
 }

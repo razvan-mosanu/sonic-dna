@@ -80,183 +80,223 @@
       "group": null
     },
     {
-      "id": "indie-art-house",
-      "label": "Film & Art Dump",
-      "type": "community",
-      "score": 0.912,
-      "x": -4.03,
-      "y": 10.58,
-      "z": 3.18,
-      "group": "community"
-    },
-    {
       "id": "late-night",
       "label": "Late-Night Drive",
       "type": "community",
-      "score": 0.907,
-      "x": -4.35,
-      "y": 8.39,
-      "z": 7.16,
+      "score": 0.976,
+      "x": -3.27,
+      "y": 9.07,
+      "z": 4.11,
       "group": "community"
     },
     {
       "id": "nostalgic-2000s",
       "label": "2000s Throwback Kid",
       "type": "community",
-      "score": 0.884,
-      "x": -2.69,
-      "y": 11.02,
-      "z": 4.8,
+      "score": 0.749,
+      "x": -5.51,
+      "y": 10.28,
+      "z": 9.46,
+      "group": "community"
+    },
+    {
+      "id": "indie-art-house",
+      "label": "Film & Art Dump",
+      "type": "community",
+      "score": 0.736,
+      "x": -7.78,
+      "y": 12.94,
+      "z": -2.34,
+      "group": "community"
+    },
+    {
+      "id": "acoustic-unplugged",
+      "label": "Acoustic & Live Session",
+      "type": "community",
+      "score": 0.721,
+      "x": -6.04,
+      "y": 12.71,
+      "z": 6.7,
+      "group": "community"
+    },
+    {
+      "id": "lofi-study",
+      "label": "Deep Focus & Late Study",
+      "type": "community",
+      "score": 0.592,
+      "x": -17.12,
+      "y": 5.82,
+      "z": -1.64,
       "group": "community"
     },
     {
       "id": "heartbreak-pov",
       "label": "Heartbreak POV",
       "type": "community",
-      "score": 0.844,
-      "x": -5.28,
-      "y": 11.51,
-      "z": 3.44,
+      "score": 0.536,
+      "x": -6.84,
+      "y": 16.78,
+      "z": -6.59,
       "group": "community"
     },
     {
       "id": "couple-edits",
       "label": "Soft Couple Edits",
       "type": "community",
-      "score": 0.831,
-      "x": -8.58,
-      "y": 7.35,
-      "z": 7.17,
+      "score": 0.502,
+      "x": -7.3,
+      "y": 8.18,
+      "z": 16.68,
       "group": "community"
     },
     {
       "id": "sunset-rooftop",
       "label": "Golden Hour Rooftop",
       "type": "community",
-      "score": 0.794,
-      "x": 7.88,
-      "y": 5.0,
-      "z": 10.59,
+      "score": 0.431,
+      "x": -5.9,
+      "y": 10.42,
+      "z": 17.71,
       "group": "community"
     },
     {
-      "id": "coffee-focus",
-      "label": "Morning Coffee & Glow-Up",
+      "id": "alt-rock-rebel",
+      "label": "Indie Rock & Garage Rebel",
       "type": "community",
-      "score": 0.772,
-      "x": -1.95,
-      "y": -0.15,
-      "z": 14.43,
-      "group": "community"
-    },
-    {
-      "id": "dark-romance",
-      "label": "Dark Romance / Villain Era",
-      "type": "community",
-      "score": 0.765,
-      "x": 5.8,
-      "y": -7.16,
-      "z": -11.45,
+      "score": 0.333,
+      "x": 22.99,
+      "y": 2.29,
+      "z": 3.31,
       "group": "community"
     },
     {
       "id": "jury-1",
       "label": "Juriu #1 · A&R Label",
       "type": "jury",
-      "score": 0.757,
-      "x": 10.6,
-      "y": -1.94,
-      "z": 10.23,
+      "score": 0.327,
+      "x": 0.91,
+      "y": -3.34,
+      "z": 23.2,
       "group": "jury"
+    },
+    {
+      "id": "coffee-focus",
+      "label": "Morning Coffee & Glow-Up",
+      "type": "community",
+      "score": 0.32,
+      "x": 2.88,
+      "y": -14.36,
+      "z": 18.51,
+      "group": "community"
     },
     {
       "id": "roadtrip-crew",
       "label": "Roadtrip With The Crew",
       "type": "community",
-      "score": 0.745,
-      "x": -1.92,
-      "y": -0.93,
-      "z": 14.95,
+      "score": 0.312,
+      "x": 7.61,
+      "y": -1.68,
+      "z": 22.45,
       "group": "community"
     },
     {
       "id": "jury-2",
       "label": "Juriu #2 · TikTok Lead",
       "type": "jury",
-      "score": 0.735,
-      "x": 13.74,
-      "y": -6.73,
-      "z": 0.33,
+      "score": 0.235,
+      "x": 12.69,
+      "y": -19.53,
+      "z": 9.87,
       "group": "jury"
-    },
-    {
-      "id": "main-character",
-      "label": "Main Character Energy",
-      "type": "community",
-      "score": 0.715,
-      "x": 7.74,
-      "y": -5.38,
-      "z": 12.55,
-      "group": "community"
     },
     {
       "id": "jury-3",
       "label": "Juriu #3 · Festival Promoter",
       "type": "jury",
-      "score": 0.683,
-      "x": 4.63,
-      "y": -12.69,
-      "z": 9.19,
+      "score": 0.205,
+      "x": 21.75,
+      "y": -9.33,
+      "z": 10.51,
       "group": "jury"
+    },
+    {
+      "id": "dark-romance",
+      "label": "Dark Romance / Villain Era",
+      "type": "community",
+      "score": 0.185,
+      "x": 0.86,
+      "y": -20.92,
+      "z": -15.91,
+      "group": "community"
+    },
+    {
+      "id": "afro-summer-groove",
+      "label": "Beach Club & Summer Groove",
+      "type": "community",
+      "score": 0.181,
+      "x": 12.54,
+      "y": -21.77,
+      "z": 8.05,
+      "group": "community"
+    },
+    {
+      "id": "main-character",
+      "label": "Main Character Energy",
+      "type": "community",
+      "score": 0.175,
+      "x": 17.07,
+      "y": -13.32,
+      "z": 15.28,
+      "group": "community"
     },
     {
       "id": "festival-euphoria",
       "label": "Festival Euphoria",
       "type": "community",
-      "score": 0.675,
-      "x": 12.59,
-      "y": -6.87,
-      "z": 8.16,
-      "group": "community"
-    },
-    {
-      "id": "underground-club",
-      "label": "Underground Club 03:00",
-      "type": "community",
-      "score": 0.662,
-      "x": 7.28,
-      "y": -13.77,
-      "z": 6.19,
+      "score": 0.151,
+      "x": 6.57,
+      "y": -20.77,
+      "z": 15.91,
       "group": "community"
     },
     {
       "id": "street-cypher",
       "label": "Street & Car Bass",
       "type": "community",
-      "score": 0.638,
-      "x": 8.85,
-      "y": -13.96,
-      "z": -4.91,
+      "score": 0.109,
+      "x": 17.26,
+      "y": -19.99,
+      "z": -8.74,
+      "group": "community"
+    },
+    {
+      "id": "underground-club",
+      "label": "Underground Club 03:00",
+      "type": "community",
+      "score": 0.087,
+      "x": 15.77,
+      "y": -21.0,
+      "z": 10.44,
       "group": "community"
     },
     {
       "id": "gaming-montage",
       "label": "Gaming & Clutch Edits",
       "type": "community",
-      "score": 0.629,
-      "x": 11.43,
-      "y": -12.58,
-      "z": 3.82,
+      "score": 0.083,
+      "x": 12.95,
+      "y": -25.08,
+      "z": -2.55,
       "group": "community"
     },
     {
       "id": "gym-adrenaline",
       "label": "Gym Adrenaline",
       "type": "community",
-      "score": 0.566,
-      "x": 8.24,
-      "y": -16.75,
-      "z": 0.8,
+      "score": 0.08,
+      "x": 16.63,
+      "y": -23.01,
+      "z": -0.62,
       "group": "community"
     },
     {
@@ -323,110 +363,134 @@
   "graph_links": [
     {
       "source": "track",
-      "target": "indie-art-house",
-      "weight": 0.912,
-      "kind": "primary"
-    },
-    {
-      "source": "track",
       "target": "late-night",
-      "weight": 0.907,
+      "weight": 0.976,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "nostalgic-2000s",
-      "weight": 0.884,
+      "weight": 0.749,
+      "kind": "primary"
+    },
+    {
+      "source": "track",
+      "target": "indie-art-house",
+      "weight": 0.736,
+      "kind": "primary"
+    },
+    {
+      "source": "track",
+      "target": "acoustic-unplugged",
+      "weight": 0.721,
+      "kind": "primary"
+    },
+    {
+      "source": "track",
+      "target": "lofi-study",
+      "weight": 0.592,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "heartbreak-pov",
-      "weight": 0.844,
+      "weight": 0.536,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "couple-edits",
-      "weight": 0.831,
+      "weight": 0.502,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "sunset-rooftop",
-      "weight": 0.794,
+      "weight": 0.431,
       "kind": "primary"
     },
     {
       "source": "track",
-      "target": "coffee-focus",
-      "weight": 0.772,
-      "kind": "primary"
-    },
-    {
-      "source": "track",
-      "target": "dark-romance",
-      "weight": 0.765,
+      "target": "alt-rock-rebel",
+      "weight": 0.333,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "jury-1",
-      "weight": 0.757,
+      "weight": 0.327,
+      "kind": "primary"
+    },
+    {
+      "source": "track",
+      "target": "coffee-focus",
+      "weight": 0.32,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "roadtrip-crew",
-      "weight": 0.745,
+      "weight": 0.312,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "jury-2",
-      "weight": 0.735,
-      "kind": "primary"
-    },
-    {
-      "source": "track",
-      "target": "main-character",
-      "weight": 0.715,
+      "weight": 0.235,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "jury-3",
-      "weight": 0.683,
+      "weight": 0.205,
+      "kind": "primary"
+    },
+    {
+      "source": "track",
+      "target": "dark-romance",
+      "weight": 0.185,
+      "kind": "primary"
+    },
+    {
+      "source": "track",
+      "target": "afro-summer-groove",
+      "weight": 0.181,
+      "kind": "primary"
+    },
+    {
+      "source": "track",
+      "target": "main-character",
+      "weight": 0.175,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "festival-euphoria",
-      "weight": 0.675,
-      "kind": "primary"
-    },
-    {
-      "source": "track",
-      "target": "underground-club",
-      "weight": 0.662,
+      "weight": 0.151,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "street-cypher",
-      "weight": 0.638,
+      "weight": 0.109,
+      "kind": "primary"
+    },
+    {
+      "source": "track",
+      "target": "underground-club",
+      "weight": 0.087,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "gaming-montage",
-      "weight": 0.629,
+      "weight": 0.083,
       "kind": "primary"
     },
     {
       "source": "track",
       "target": "gym-adrenaline",
-      "weight": 0.566,
+      "weight": 0.08,
       "kind": "primary"
     },
     {
@@ -437,7 +501,7 @@
     },
     {
       "source": "jury-2",
-      "target": "main-character",
+      "target": "underground-club",
       "weight": 0.75,
       "kind": "affinity"
     },
@@ -450,121 +514,103 @@
     {
       "source": "late-night",
       "target": "nostalgic-2000s",
-      "weight": 0.931,
+      "weight": 0.804,
       "kind": "affinity"
     },
     {
       "source": "late-night",
       "target": "indie-art-house",
-      "weight": 0.917,
+      "weight": 0.783,
       "kind": "affinity"
     },
     {
       "source": "main-character",
       "target": "festival-euphoria",
-      "weight": 0.944,
+      "weight": 0.96,
       "kind": "affinity"
     },
     {
       "source": "main-character",
-      "target": "roadtrip-crew",
-      "weight": 0.91,
+      "target": "afro-summer-groove",
+      "weight": 0.876,
       "kind": "affinity"
     },
     {
       "source": "gym-adrenaline",
       "target": "gaming-montage",
-      "weight": 0.954,
+      "weight": 0.929,
       "kind": "affinity"
     },
     {
       "source": "gym-adrenaline",
       "target": "street-cypher",
-      "weight": 0.941,
-      "kind": "affinity"
-    },
-    {
-      "source": "heartbreak-pov",
-      "target": "indie-art-house",
       "weight": 0.887,
       "kind": "affinity"
     },
     {
       "source": "heartbreak-pov",
-      "target": "late-night",
-      "weight": 0.825,
+      "target": "indie-art-house",
+      "weight": 0.88,
       "kind": "affinity"
     },
     {
       "source": "festival-euphoria",
-      "target": "roadtrip-crew",
-      "weight": 0.925,
+      "target": "afro-summer-groove",
+      "weight": 0.789,
       "kind": "affinity"
     },
     {
       "source": "sunset-rooftop",
       "target": "roadtrip-crew",
-      "weight": 0.949,
+      "weight": 0.894,
       "kind": "affinity"
     },
     {
       "source": "sunset-rooftop",
-      "target": "coffee-focus",
-      "weight": 0.906,
-      "kind": "affinity"
-    },
-    {
-      "source": "underground-club",
-      "target": "street-cypher",
-      "weight": 0.945,
+      "target": "couple-edits",
+      "weight": 0.783,
       "kind": "affinity"
     },
     {
       "source": "underground-club",
       "target": "gaming-montage",
-      "weight": 0.944,
+      "weight": 0.912,
+      "kind": "affinity"
+    },
+    {
+      "source": "underground-club",
+      "target": "gym-adrenaline",
+      "weight": 0.794,
       "kind": "affinity"
     },
     {
       "source": "nostalgic-2000s",
       "target": "couple-edits",
-      "weight": 0.912,
+      "weight": 0.762,
       "kind": "affinity"
     },
     {
       "source": "street-cypher",
       "target": "gaming-montage",
-      "weight": 0.962,
+      "weight": 0.773,
       "kind": "affinity"
     },
     {
       "source": "coffee-focus",
-      "target": "couple-edits",
-      "weight": 0.899,
-      "kind": "affinity"
-    },
-    {
-      "source": "dark-romance",
-      "target": "underground-club",
-      "weight": 0.882,
-      "kind": "affinity"
-    },
-    {
-      "source": "dark-romance",
-      "target": "street-cypher",
-      "weight": 0.855,
-      "kind": "affinity"
-    },
-    {
-      "source": "couple-edits",
-      "target": "sunset-rooftop",
-      "weight": 0.904,
+      "target": "afro-summer-groove",
+      "weight": 0.742,
       "kind": "affinity"
     },
     {
       "source": "indie-art-house",
-      "target": "nostalgic-2000s",
-      "weight": 0.9,
+      "target": "acoustic-unplugged",
+      "weight": 0.875,
+      "kind": "affinity"
+    },
+    {
+      "source": "acoustic-unplugged",
+      "target": "late-night",
+      "weight": 0.755,
       "kind": "affinity"
     },
     {
@@ -588,6 +634,12 @@
     {
       "source": "tag-nocturnal",
       "target": "heartbreak-pov",
+      "weight": 0.55,
+      "kind": "tag"
+    },
+    {
+      "source": "tag-nocturnal",
+      "target": "lofi-study",
       "weight": 0.55,
       "kind": "tag"
     },
@@ -622,6 +674,12 @@
       "kind": "tag"
     },
     {
+      "source": "tag-bass-drop",
+      "target": "alt-rock-rebel",
+      "weight": 0.55,
+      "kind": "tag"
+    },
+    {
       "source": "tag-cinematic",
       "target": "main-character",
       "weight": 0.55,
@@ -652,6 +710,12 @@
       "kind": "tag"
     },
     {
+      "source": "tag-cinematic",
+      "target": "alt-rock-rebel",
+      "weight": 0.55,
+      "kind": "tag"
+    },
+    {
       "source": "tag-euphoria",
       "target": "festival-euphoria",
       "weight": 0.55,
@@ -672,6 +736,12 @@
     {
       "source": "tag-euphoria",
       "target": "main-character",
+      "weight": 0.55,
+      "kind": "tag"
+    },
+    {
+      "source": "tag-euphoria",
+      "target": "afro-summer-groove",
       "weight": 0.55,
       "kind": "tag"
     },
@@ -701,7 +771,7 @@
     },
     {
       "source": "tag-storytelling",
-      "target": "coffee-focus",
+      "target": "acoustic-unplugged",
       "weight": 0.55,
       "kind": "tag"
     },
@@ -732,6 +802,18 @@
     {
       "source": "tag-lifestyle",
       "target": "couple-edits",
+      "weight": 0.55,
+      "kind": "tag"
+    },
+    {
+      "source": "tag-lifestyle",
+      "target": "lofi-study",
+      "weight": 0.55,
+      "kind": "tag"
+    },
+    {
+      "source": "tag-lifestyle",
+      "target": "afro-summer-groove",
       "weight": 0.55,
       "kind": "tag"
     }
@@ -844,6 +926,30 @@
       "end_sec": 125,
       "reason": "Break ritmic expresiv cu progresie dinamică de la 1:50 (123 BPM)",
       "section_label": "Break Percuție + Mișcare Armonică"
+    },
+    "acoustic-unplugged": {
+      "start_sec": 155,
+      "end_sec": 170,
+      "reason": "Segment calibrat pentru Acoustic & Live Session (123 BPM)",
+      "section_label": "Hook Melodic"
+    },
+    "lofi-study": {
+      "start_sec": 164,
+      "end_sec": 179,
+      "reason": "Segment calibrat pentru Deep Focus & Late Study (123 BPM)",
+      "section_label": "Hook Melodic"
+    },
+    "alt-rock-rebel": {
+      "start_sec": 173,
+      "end_sec": 188,
+      "reason": "Segment calibrat pentru Indie Rock & Garage Rebel (123 BPM)",
+      "section_label": "Hook Melodic"
+    },
+    "afro-summer-groove": {
+      "start_sec": 182,
+      "end_sec": 195,
+      "reason": "Segment calibrat pentru Beach Club & Summer Groove (123 BPM)",
+      "section_label": "Hook Melodic"
     }
   }
 }

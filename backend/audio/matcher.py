@@ -25,21 +25,25 @@ class CommunityProfile:
 
 # Fallback communities aligned with shared/communities.json
 _DEFAULT_COMMUNITIES: Tuple[CommunityProfile, ...] = (
-    CommunityProfile("late-night", "Late-Night Drive", "community", SonicDNA(energy=0.62, melancholy=0.58, nostalgia=0.78, aggression=0.18, euphoria=0.52)),
-    CommunityProfile("main-character", "Main Character Energy", "community", SonicDNA(energy=0.80, melancholy=0.18, nostalgia=0.42, aggression=0.36, euphoria=0.86)),
-    CommunityProfile("gym-adrenaline", "Gym Adrenaline", "community", SonicDNA(energy=0.96, melancholy=0.08, nostalgia=0.12, aggression=0.89, euphoria=0.72)),
-    CommunityProfile("heartbreak-pov", "Heartbreak POV", "community", SonicDNA(energy=0.34, melancholy=0.92, nostalgia=0.84, aggression=0.14, euphoria=0.16)),
-    CommunityProfile("festival-euphoria", "Festival Euphoria", "community", SonicDNA(energy=0.94, melancholy=0.10, nostalgia=0.48, aggression=0.30, euphoria=0.97)),
-    CommunityProfile("sunset-rooftop", "Golden Hour Rooftop", "community", SonicDNA(energy=0.71, melancholy=0.22, nostalgia=0.74, aggression=0.10, euphoria=0.82)),
-    CommunityProfile("underground-club", "Underground Club 03:00", "community", SonicDNA(energy=0.88, melancholy=0.28, nostalgia=0.20, aggression=0.68, euphoria=0.64)),
-    CommunityProfile("nostalgic-2000s", "2000s Throwback Kid", "community", SonicDNA(energy=0.58, melancholy=0.48, nostalgia=0.95, aggression=0.12, euphoria=0.66)),
-    CommunityProfile("street-cypher", "Street & Car Bass", "community", SonicDNA(energy=0.86, melancholy=0.15, nostalgia=0.22, aggression=0.82, euphoria=0.58)),
-    CommunityProfile("coffee-focus", "Morning Coffee & Glow-Up", "community", SonicDNA(energy=0.54, melancholy=0.20, nostalgia=0.45, aggression=0.08, euphoria=0.71)),
-    CommunityProfile("roadtrip-crew", "Roadtrip With The Crew", "community", SonicDNA(energy=0.83, melancholy=0.16, nostalgia=0.68, aggression=0.18, euphoria=0.91)),
-    CommunityProfile("dark-romance", "Dark Romance / Villain Era", "community", SonicDNA(energy=0.68, melancholy=0.52, nostalgia=0.34, aggression=0.64, euphoria=0.42)),
-    CommunityProfile("couple-edits", "Soft Couple Edits", "community", SonicDNA(energy=0.42, melancholy=0.38, nostalgia=0.72, aggression=0.05, euphoria=0.76)),
-    CommunityProfile("gaming-montage", "Gaming & Clutch Edits", "community", SonicDNA(energy=0.92, melancholy=0.12, nostalgia=0.24, aggression=0.78, euphoria=0.70)),
-    CommunityProfile("indie-art-house", "Film & Art Dump", "community", SonicDNA(energy=0.38, melancholy=0.66, nostalgia=0.88, aggression=0.10, euphoria=0.44)),
+    CommunityProfile("late-night", "Late-Night Drive", "community", SonicDNA(energy=0.52, melancholy=0.52, nostalgia=0.88, aggression=0.20, euphoria=0.34)),
+    CommunityProfile("main-character", "Main Character Energy", "community", SonicDNA(energy=0.84, melancholy=0.08, nostalgia=0.30, aggression=0.38, euphoria=0.90)),
+    CommunityProfile("gym-adrenaline", "Gym Adrenaline", "community", SonicDNA(energy=0.98, melancholy=0.03, nostalgia=0.05, aggression=0.96, euphoria=0.60)),
+    CommunityProfile("heartbreak-pov", "Heartbreak POV", "community", SonicDNA(energy=0.22, melancholy=0.97, nostalgia=0.86, aggression=0.06, euphoria=0.05)),
+    CommunityProfile("festival-euphoria", "Festival Euphoria", "community", SonicDNA(energy=0.96, melancholy=0.06, nostalgia=0.32, aggression=0.44, euphoria=0.98)),
+    CommunityProfile("sunset-rooftop", "Golden Hour Rooftop", "community", SonicDNA(energy=0.66, melancholy=0.12, nostalgia=0.82, aggression=0.04, euphoria=0.88)),
+    CommunityProfile("underground-club", "Underground Club 03:00", "community", SonicDNA(energy=0.93, melancholy=0.24, nostalgia=0.16, aggression=0.72, euphoria=0.78)),
+    CommunityProfile("nostalgic-2000s", "2000s Throwback Kid", "community", SonicDNA(energy=0.52, melancholy=0.44, nostalgia=0.98, aggression=0.06, euphoria=0.64)),
+    CommunityProfile("street-cypher", "Street & Car Bass", "community", SonicDNA(energy=0.88, melancholy=0.12, nostalgia=0.14, aggression=0.94, euphoria=0.38)),
+    CommunityProfile("coffee-focus", "Morning Coffee & Glow-Up", "community", SonicDNA(energy=0.44, melancholy=0.08, nostalgia=0.36, aggression=0.02, euphoria=0.74)),
+    CommunityProfile("roadtrip-crew", "Roadtrip With The Crew", "community", SonicDNA(energy=0.85, melancholy=0.06, nostalgia=0.68, aggression=0.10, euphoria=0.95)),
+    CommunityProfile("dark-romance", "Dark Romance / Villain Era", "community", SonicDNA(energy=0.68, melancholy=0.74, nostalgia=0.22, aggression=0.76, euphoria=0.18)),
+    CommunityProfile("couple-edits", "Soft Couple Edits", "community", SonicDNA(energy=0.30, melancholy=0.24, nostalgia=0.78, aggression=0.02, euphoria=0.82)),
+    CommunityProfile("gaming-montage", "Gaming & Clutch Edits", "community", SonicDNA(energy=0.95, melancholy=0.05, nostalgia=0.14, aggression=0.86, euphoria=0.76)),
+    CommunityProfile("indie-art-house", "Film & Art Dump", "community", SonicDNA(energy=0.34, melancholy=0.82, nostalgia=0.94, aggression=0.08, euphoria=0.24)),
+    CommunityProfile("acoustic-unplugged", "Acoustic & Live Session", "community", SonicDNA(energy=0.20, melancholy=0.68, nostalgia=0.88, aggression=0.02, euphoria=0.42)),
+    CommunityProfile("lofi-study", "Deep Focus & Late Study", "community", SonicDNA(energy=0.14, melancholy=0.30, nostalgia=0.56, aggression=0.02, euphoria=0.20)),
+    CommunityProfile("alt-rock-rebel", "Indie Rock & Garage Rebel", "community", SonicDNA(energy=0.88, melancholy=0.68, nostalgia=0.72, aggression=0.84, euphoria=0.40)),
+    CommunityProfile("afro-summer-groove", "Beach Club & Summer Groove", "community", SonicDNA(energy=0.78, melancholy=0.04, nostalgia=0.22, aggression=0.12, euphoria=0.94)),
 )
 
 # Simulated jury profiles matching shared/mock_analyze.json
@@ -61,12 +65,12 @@ _PROJ_MATRIX = np.array(
 
 # Obsidian-style semantic #tag hubs connecting related micro-communities
 _TAG_HUBS: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
-    ("tag-nocturnal", "#nocturnal", ("late-night", "underground-club", "dark-romance", "heartbreak-pov")),
-    ("tag-bass-drop", "#bass-drop", ("gym-adrenaline", "street-cypher", "festival-euphoria", "gaming-montage", "underground-club")),
-    ("tag-cinematic", "#cinematic-pov", ("main-character", "late-night", "dark-romance", "indie-art-house", "sunset-rooftop")),
-    ("tag-euphoria", "#crowd-euphoria", ("festival-euphoria", "roadtrip-crew", "sunset-rooftop", "main-character")),
-    ("tag-storytelling", "#emotional-lyrics", ("heartbreak-pov", "couple-edits", "nostalgic-2000s", "indie-art-house", "coffee-focus")),
-    ("tag-lifestyle", "#aesthetic-vlog", ("coffee-focus", "sunset-rooftop", "nostalgic-2000s", "roadtrip-crew", "couple-edits")),
+    ("tag-nocturnal", "#nocturnal", ("late-night", "underground-club", "dark-romance", "heartbreak-pov", "lofi-study")),
+    ("tag-bass-drop", "#bass-drop", ("gym-adrenaline", "street-cypher", "festival-euphoria", "gaming-montage", "underground-club", "alt-rock-rebel")),
+    ("tag-cinematic", "#cinematic-pov", ("main-character", "late-night", "dark-romance", "indie-art-house", "sunset-rooftop", "alt-rock-rebel")),
+    ("tag-euphoria", "#crowd-euphoria", ("festival-euphoria", "roadtrip-crew", "sunset-rooftop", "main-character", "afro-summer-groove")),
+    ("tag-storytelling", "#emotional-lyrics", ("heartbreak-pov", "couple-edits", "nostalgic-2000s", "indie-art-house", "acoustic-unplugged")),
+    ("tag-lifestyle", "#aesthetic-vlog", ("coffee-focus", "sunset-rooftop", "nostalgic-2000s", "roadtrip-crew", "couple-edits", "lofi-study", "afro-summer-groove")),
 )
 
 
@@ -132,19 +136,22 @@ def load_community_profiles() -> List[CommunityProfile]:
 
 
 def compute_similarity_score(track_dna: SonicDNA, target_dna: SonicDNA) -> float:
-    """Blend cosine similarity with Euclidean proximity for discriminative [0, 1] scores."""
-    v1 = _dna_to_vec(track_dna).reshape(1, -1)
-    v2 = _dna_to_vec(target_dna).reshape(1, -1)
+    """High-contrast centered cosine + Gaussian RBF proximity for sharp [0.08, 0.98] separation."""
+    v1 = _dna_to_vec(track_dna)
+    v2 = _dna_to_vec(target_dna)
 
-    cos_sim = float(cosine_similarity(v1, v2)[0, 0])
-    cos_norm = float(np.clip((cos_sim + 1.0) * 0.5, 0.0, 1.0))
+    c1 = v1 - 0.5
+    c2 = v2 - 0.5
+    n1 = float(np.linalg.norm(c1))
+    n2 = float(np.linalg.norm(c2))
+    cos_centered = float(np.dot(c1, c2) / (n1 * n2)) if n1 > 1e-6 and n2 > 1e-6 else 0.0
+    cos_norm = float(np.clip((cos_centered + 1.0) * 0.5, 0.0, 1.0))
 
-    max_dist = math.sqrt(5.0)
-    euclid_dist = float(np.linalg.norm(v1 - v2))
-    dist_sim = float(np.clip(1.0 - euclid_dist / (max_dist * 0.78), 0.0, 1.0))
+    sq_dist = float(np.sum((v1 - v2) ** 2))
+    rbf_sim = math.exp(-sq_dist / 0.40)
 
-    blended = 0.55 * cos_norm + 0.45 * dist_sim
-    return round(float(np.clip(blended, 0.12, 0.99)), 3)
+    blended = 0.38 * cos_norm + 0.62 * rbf_sim
+    return round(float(np.clip(blended, 0.08, 0.98)), 3)
 
 
 def _fibonacci_unit_vector(index: int, total: int) -> np.ndarray:
@@ -252,7 +259,7 @@ def build_3d_graph(
             reverse=True,
         )[:2]
         for other, sim in neighbors:
-            if sim < 0.78:
+            if sim < 0.72:
                 continue
             pair_key = tuple(sorted((comm.id, other.id)))
             if pair_key in seen_pairs:

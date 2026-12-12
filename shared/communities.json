@@ -3,7 +3,7 @@
     "id": "late-night",
     "label": "Late-Night Drive",
     "description": "Atmospheric nocturnal tracks, highway lights, introspective city mood",
-    "target_dna": { "energy": 0.62, "melancholy": 0.58, "nostalgia": 0.78, "aggression": 0.18, "euphoria": 0.52 },
+    "target_dna": { "energy": 0.52, "melancholy": 0.52, "nostalgia": 0.88, "aggression": 0.20, "euphoria": 0.34 },
     "color": "#38bdf8",
     "visual_aesthetic": "Empty wet city boulevard at 2 AM, neon streetlights reflecting on car windshield, warm dashboard glow, moody shadows",
     "tiktok_tropes": ["POV driving alone at 2 AM", "Rain on windshield + lyric overlay", "Dashboard to city lights beat cut"]
@@ -12,7 +12,7 @@
     "id": "main-character",
     "label": "Main Character Energy",
     "description": "Confident cinematic walk-up, mirror confidence, empowerment edits",
-    "target_dna": { "energy": 0.80, "melancholy": 0.18, "nostalgia": 0.42, "aggression": 0.36, "euphoria": 0.86 },
+    "target_dna": { "energy": 0.84, "melancholy": 0.08, "nostalgia": 0.30, "aggression": 0.38, "euphoria": 0.90 },
     "color": "#c084fc",
     "visual_aesthetic": "Low-angle tracking shot walking down city sidewalk, sunglasses, headphones on, wind in coat, golden backlight",
     "tiktok_tropes": ["Headphones on world muted", "Confident strut on the beat", "Mirror fit check into city walk"]
@@ -21,7 +21,7 @@
     "id": "gym-adrenaline",
     "label": "Gym Adrenaline",
     "description": "High-BPM PR sets, heavy bass drops, relentless drive and focus",
-    "target_dna": { "energy": 0.96, "melancholy": 0.08, "nostalgia": 0.12, "aggression": 0.89, "euphoria": 0.72 },
+    "target_dna": { "energy": 0.98, "melancholy": 0.03, "nostalgia": 0.05, "aggression": 0.96, "euphoria": 0.60 },
     "color": "#fb7185",
     "visual_aesthetic": "Dark high-contrast gym lighting, chalk dust in the air, loaded barbell plates, intense tunnel-vision focus",
     "tiktok_tropes": ["Pre-lift stare into heavy drop", "PR lift synced to bass hit", "Late-night empty gym grind"]
@@ -30,7 +30,7 @@
     "id": "heartbreak-pov",
     "label": "Heartbreak POV",
     "description": "Raw emotional confessionals, rainy window edits, unsent messages",
-    "target_dna": { "energy": 0.34, "melancholy": 0.92, "nostalgia": 0.84, "aggression": 0.14, "euphoria": 0.16 },
+    "target_dna": { "energy": 0.22, "melancholy": 0.97, "nostalgia": 0.86, "aggression": 0.06, "euphoria": 0.05 },
     "color": "#60a5fa",
     "visual_aesthetic": "Dim bedroom illuminated only by blue phone screen, raindrops on glass window, silhouette staring out at night",
     "tiktok_tropes": ["Unsent message typed and deleted", "Staring at ceiling at 3 AM", "Quiet lyric confession"]
@@ -39,7 +39,7 @@
     "id": "festival-euphoria",
     "label": "Festival Euphoria",
     "description": "Hands-in-the-air chorus drops, crowd POV, summer stage energy",
-    "target_dna": { "energy": 0.94, "melancholy": 0.10, "nostalgia": 0.48, "aggression": 0.30, "euphoria": 0.97 },
+    "target_dna": { "energy": 0.96, "melancholy": 0.06, "nostalgia": 0.32, "aggression": 0.44, "euphoria": 0.98 },
     "color": "#facc15",
     "visual_aesthetic": "Packed summer festival crowd at dusk, stage spotlights, confetti haze, arms raised singing the chorus",
     "tiktok_tropes": ["Crowd jump on chorus drop", "POV front row with best friend", "Wait for everyone to sing this part"]
@@ -48,7 +48,7 @@
     "id": "sunset-rooftop",
     "label": "Golden Hour Rooftop",
     "description": "Warm dusk aesthetics, friends laughing, weekend city skyline",
-    "target_dna": { "energy": 0.71, "melancholy": 0.22, "nostalgia": 0.74, "aggression": 0.10, "euphoria": 0.82 },
+    "target_dna": { "energy": 0.66, "melancholy": 0.12, "nostalgia": 0.82, "aggression": 0.04, "euphoria": 0.88 },
     "color": "#fb923c",
     "visual_aesthetic": "Warm amber sunset over urban rooftops, candid friends clinking glasses, lens flare, breezy summer evening",
     "tiktok_tropes": ["Golden hour toast with friends", "Core memory weekend recap", "Sunset skyline pan"]
@@ -57,7 +57,7 @@
     "id": "underground-club",
     "label": "Underground Club 03:00",
     "description": "Dark strobe warehouse, hypnotic groove, minimal vocal chops",
-    "target_dna": { "energy": 0.88, "melancholy": 0.28, "nostalgia": 0.20, "aggression": 0.68, "euphoria": 0.64 },
+    "target_dna": { "energy": 0.93, "melancholy": 0.24, "nostalgia": 0.16, "aggression": 0.72, "euphoria": 0.78 },
     "color": "#f43f5e",
     "visual_aesthetic": "Smoky concrete warehouse club, sharp strobe beams, silhouettes moving in red/cyan light, raw 0.5x wide-angle lens",
     "tiktok_tropes": ["0.5x wide-angle rave POV", "Flashlight crowd reveal on drop", "3 AM warehouse groove"]
@@ -66,7 +66,7 @@
     "id": "nostalgic-2000s",
     "label": "2000s Throwback Kid",
     "description": "Camcorder vibes, childhood summers, retro hooks and memory dumps",
-    "target_dna": { "energy": 0.58, "melancholy": 0.48, "nostalgia": 0.95, "aggression": 0.12, "euphoria": 0.66 },
+    "target_dna": { "energy": 0.52, "melancholy": 0.44, "nostalgia": 0.98, "aggression": 0.06, "euphoria": 0.64 },
     "color": "#a78bfa",
     "visual_aesthetic": "Y2K digicam flash photography, warm grainy VHS timestamps, disposable camera textures, carefree summer snapshots",
     "tiktok_tropes": ["Digicam flash photo dump", "Growing up too fast montage", "2008 summer energy"]
@@ -75,7 +75,7 @@
     "id": "street-cypher",
     "label": "Street & Car Bass",
     "description": "Subwoofer flex, urban night shots, punchy flows and attitude",
-    "target_dna": { "energy": 0.86, "melancholy": 0.15, "nostalgia": 0.22, "aggression": 0.82, "euphoria": 0.58 },
+    "target_dna": { "energy": 0.88, "melancholy": 0.12, "nostalgia": 0.14, "aggression": 0.94, "euphoria": 0.38 },
     "color": "#ef4444",
     "visual_aesthetic": "Underground parking garage under fluorescent lights, car headlights, low-angle handheld camera bounce on bass",
     "tiktok_tropes": ["Car speaker bass test reaction", "Parking garage outfit & flow", "Snare-hit camera whip pan"]
@@ -84,7 +84,7 @@
     "id": "coffee-focus",
     "label": "Morning Coffee & Glow-Up",
     "description": "Clean GRWM routines, journaling, productive morning aesthetics",
-    "target_dna": { "energy": 0.54, "melancholy": 0.20, "nostalgia": 0.45, "aggression": 0.08, "euphoria": 0.71 },
+    "target_dna": { "energy": 0.44, "melancholy": 0.08, "nostalgia": 0.36, "aggression": 0.02, "euphoria": 0.74 },
     "color": "#34d399",
     "visual_aesthetic": "Sunlit minimalist kitchen or specialty cafe table, iced latte pour, open notebook, crisp clean morning shadows",
     "tiktok_tropes": ["Morning reset routine", "GRWM to start the day right", "Romanticizing quiet mornings"]
@@ -93,7 +93,7 @@
     "id": "roadtrip-crew",
     "label": "Roadtrip With The Crew",
     "description": "Windows down sing-along, highway montage, spontaneous weekend trips",
-    "target_dna": { "energy": 0.83, "melancholy": 0.16, "nostalgia": 0.68, "aggression": 0.18, "euphoria": 0.91 },
+    "target_dna": { "energy": 0.85, "melancholy": 0.06, "nostalgia": 0.68, "aggression": 0.10, "euphoria": 0.95 },
     "color": "#2dd4bf",
     "visual_aesthetic": "Open mountain or seaside highway from passenger seat, windows rolled down, wind in hair, friends singing together",
     "tiktok_tropes": ["Car karaoke with the whole crew", "Passing the aux on a roadtrip", "Windows down highway montage"]
@@ -102,7 +102,7 @@
     "id": "dark-romance",
     "label": "Dark Romance / Villain Era",
     "description": "Moody slow-mo, bold eyeliner, dramatic tension and allure",
-    "target_dna": { "energy": 0.68, "melancholy": 0.52, "nostalgia": 0.34, "aggression": 0.64, "euphoria": 0.42 },
+    "target_dna": { "energy": 0.68, "melancholy": 0.74, "nostalgia": 0.22, "aggression": 0.76, "euphoria": 0.18 },
     "color": "#e879f9",
     "visual_aesthetic": "Velvet crimson and obsidian shadows, candlelight or flash-in-mirror portrait, slow-motion gaze, dramatic luxury tension",
     "tiktok_tropes": ["Villain era slow-motion reveal", "Eye-contact tension POV", "Flash mirror transition on beat"]
@@ -111,7 +111,7 @@
     "id": "couple-edits",
     "label": "Soft Couple Edits",
     "description": "Intimate moments, forehead kisses, gentle acoustic or warm synth",
-    "target_dna": { "energy": 0.42, "melancholy": 0.38, "nostalgia": 0.72, "aggression": 0.05, "euphoria": 0.76 },
+    "target_dna": { "energy": 0.30, "melancholy": 0.24, "nostalgia": 0.78, "aggression": 0.02, "euphoria": 0.82 },
     "color": "#f472b6",
     "visual_aesthetic": "Warm golden indoor lamp light, candid handheld clips laughing together, cozy sweater close-ups, soft bokeh",
     "tiktok_tropes": ["Little moments we never post", "POV looking at your favorite person", "Anniversary clip compilation"]
@@ -120,7 +120,7 @@
     "id": "gaming-montage",
     "label": "Gaming & Clutch Edits",
     "description": "Fast-cut highlights, sync transitions on beat drops, hyper-focus",
-    "target_dna": { "energy": 0.92, "melancholy": 0.12, "nostalgia": 0.24, "aggression": 0.78, "euphoria": 0.70 },
+    "target_dna": { "energy": 0.95, "melancholy": 0.05, "nostalgia": 0.14, "aggression": 0.86, "euphoria": 0.76 },
     "color": "#22d3ee",
     "visual_aesthetic": "Dark RGB desk setup, sharp monitor glow, rapid velocity-edit cuts, neon cyan and magenta highlights",
     "tiktok_tropes": ["Velocity edit synced to snare", "Late-night clutch highlight", "Monitor to IRL desk transition"]
@@ -129,9 +129,45 @@
     "id": "indie-art-house",
     "label": "Film & Art Dump",
     "description": "35mm grain photo dumps, gallery walks, poetic captions",
-    "target_dna": { "energy": 0.38, "melancholy": 0.66, "nostalgia": 0.88, "aggression": 0.10, "euphoria": 0.44 },
+    "target_dna": { "energy": 0.34, "melancholy": 0.82, "nostalgia": 0.94, "aggression": 0.08, "euphoria": 0.24 },
     "color": "#94a3b8",
     "visual_aesthetic": "35mm analog film grain, quiet museum gallery, rain on cobblestones, moody overcast daylight, poetic framing",
     "tiktok_tropes": ["15s 35mm photo dump", "Quiet afternoon gallery walk", "Short poetic line over film clips"]
+  },
+  {
+    "id": "acoustic-unplugged",
+    "label": "Acoustic & Live Session",
+    "description": "Raw voice with guitar or piano, warm room acoustics, intimate live storytelling",
+    "target_dna": { "energy": 0.20, "melancholy": 0.68, "nostalgia": 0.88, "aggression": 0.02, "euphoria": 0.42 },
+    "color": "#f59e0b",
+    "visual_aesthetic": "Warm tungsten lamp in wooden studio corner, close-up condenser mic and acoustic guitar, intimate shadows",
+    "tiktok_tropes": ["One-take live room vocal", "Story behind the chorus", "Sing this quiet part with me"]
+  },
+  {
+    "id": "lofi-study",
+    "label": "Deep Focus & Late Study",
+    "description": "Calm nocturnal desk sessions, coding flow, rain ambience and zero-distraction groove",
+    "target_dna": { "energy": 0.14, "melancholy": 0.30, "nostalgia": 0.56, "aggression": 0.02, "euphoria": 0.20 },
+    "color": "#818cf8",
+    "visual_aesthetic": "Minimalist night desk setup, warm desk lamp, laptop code/notes, soft rain outside window",
+    "tiktok_tropes": ["2 AM study timelapse", "Soundtrack for locking in", "Quiet desk atmosphere POV"]
+  },
+  {
+    "id": "alt-rock-rebel",
+    "label": "Indie Rock & Garage Rebel",
+    "description": "Raw distorted guitars, cathartic chorus shout-alongs, gritty youth rebellion",
+    "target_dna": { "energy": 0.88, "melancholy": 0.68, "nostalgia": 0.72, "aggression": 0.84, "euphoria": 0.40 },
+    "color": "#f97316",
+    "visual_aesthetic": "Handheld rehearsal garage, amplifier cables, grainy high-ISO flash, raw emotional band energy",
+    "tiktok_tropes": ["Singing the bridge at full volume", "Garage rehearsal raw clip", "Teenage movie credits POV"]
+  },
+  {
+    "id": "afro-summer-groove",
+    "label": "Beach Club & Summer Groove",
+    "description": "Bouncy percussive rhythm, sunlit sea breeze, effortless danceability and vacation glow",
+    "target_dna": { "energy": 0.78, "melancholy": 0.04, "nostalgia": 0.22, "aggression": 0.12, "euphoria": 0.94 },
+    "color": "#10b981",
+    "visual_aesthetic": "Turquoise sea horizon, beach club wooden deck at golden afternoon,linen outfits, sunlit movement",
+    "tiktok_tropes": ["Beach club transition on groove", "Effortless 2-step summer dance", "POV summer just started"]
   }
 ]
