@@ -11,6 +11,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from backend.audio.pipeline import analyze_track_file, get_cached_demo, list_cached_demos
+from backend.audio.visual import extract_video_visual_mood
 from backend.schemas import AnalyzeResponse, DemosResponse
 
 router = APIRouter()
@@ -21,11 +22,28 @@ AUDIO_EXTENSIONS = {".mp3", ".wav", ".m4a", ".ogg", ".flac"}
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".m4v"}
 ALLOWED_EXTENSIONS = AUDIO_EXTENSIONS | VIDEO_EXTENSIONS
 MAX_UPLOAD_BYTES = 150 * 1024 * 1024  # 150 MB (allows music videos)
+MAX_STORED_UPLOAD_FILES = 40
 
 
 def _slugify(value: str) -> str:
     cleaned = re.sub(r"[^a-zA-Z0-9_-]+", "-", value.strip().lower()).strip("-")
     return cleaned or "track"
+
+
+def _prune_old_uploads(exclude: set[Path]) -> None:
+    """Keep disk usage bounded by removing oldest runtime upload files beyond the limit."""
+    if not UPLOADS_DIR.exists():
+        return
+    files = [
+        p
+        for p in UPLOADS_DIR.iterdir()
+        if p.is_file() and p.name != ".gitkeep" and p not in exclude
+    ]
+    if len(files) <= MAX_STORED_UPLOAD_FILES:
+        return
+    files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    for old_file in files[MAX_STORED_UPLOAD_FILES:]:
+        old_file.unlink(missing_ok=True)
 
 
 def _find_ffmpeg() -> str:
@@ -96,7 +114,8 @@ async def analyze_track(
     UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
     raw_stem = Path(file.filename).stem
     display_title = (title or raw_stem or "Piesa Ta").strip()
-    slug = _slugify(raw_stem)
+    # Slugify from display_title so Omul 3's find_uploaded_media(track_title) locates it cleanly
+    slug = _slugify(display_title)
     unique_id = f"{slug}-{uuid.uuid4().hex[:8]}"
     saved_filename = f"{unique_id}{ext}"
     dest_path = UPLOADS_DIR / saved_filename
@@ -118,12 +137,18 @@ async def analyze_track(
             raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
         is_video = ext in VIDEO_EXTENSIONS
+        visual_mood: Optional[str] = None
         if is_video:
             extracted_wav_path = UPLOADS_DIR / f"{unique_id}.wav"
             try:
                 await run_in_threadpool(_extract_audio_from_video, dest_path, extracted_wav_path)
             except ValueError as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+            try:
+                visual_mood = await run_in_threadpool(extract_video_visual_mood, dest_path)
+            except Exception:
+                visual_mood = None
 
             analysis_path = extracted_wav_path
             audio_url = f"/static/uploads/{extracted_wav_path.name}"
@@ -135,6 +160,11 @@ async def analyze_track(
             video_url = None
             media_type = "audio"
 
+        keep = {dest_path}
+        if extracted_wav_path is not None:
+            keep.add(extracted_wav_path)
+        _prune_old_uploads(exclude=keep)
+
         return await run_in_threadpool(
             analyze_track_file,
             file_path=analysis_path,
@@ -144,6 +174,7 @@ async def analyze_track(
             lyrics=lyrics,
             video_url=video_url,
             media_type=media_type,
+            visual_mood=visual_mood,
         )
     except HTTPException:
         dest_path.unlink(missing_ok=True)

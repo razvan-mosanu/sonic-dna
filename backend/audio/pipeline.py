@@ -77,6 +77,7 @@ def _clone_for_track(
     audio_url: str,
     video_url: Optional[str] = None,
     media_type: Optional[str] = None,
+    visual_mood: Optional[str] = None,
 ) -> AnalyzeResponse:
     """Return a copy of a cached analysis updated with the current track metadata."""
     updated_nodes = [
@@ -94,7 +95,7 @@ def _clone_for_track(
             audio_url=audio_url,
             video_url=video_url,
             media_type=media_type or cached.track.media_type,
-            visual_mood=cached.track.visual_mood,
+            visual_mood=visual_mood if visual_mood is not None else cached.track.visual_mood,
             genre=cached.track.genre,
             mood_summary=cached.track.mood_summary,
             energy_curve=list(cached.track.energy_curve) if cached.track.energy_curve else None,
@@ -116,6 +117,7 @@ def analyze_track_file(
     lyrics: Optional[str] = None,
     video_url: Optional[str] = None,
     media_type: str = "audio",
+    visual_mood: Optional[str] = None,
 ) -> AnalyzeResponse:
     """Run feature extraction, community 3D matching, and 15s hook selection."""
     file_hash = _compute_file_sha256(file_path)
@@ -133,6 +135,7 @@ def analyze_track_file(
                 audio_url=audio_url,
                 video_url=video_url,
                 media_type=media_type,
+                visual_mood=visual_mood,
             )
 
     analysis = extract_audio_features(file_path, lyrics=lyrics)
@@ -156,6 +159,7 @@ def analyze_track_file(
             audio_url=audio_url,
             video_url=video_url,
             media_type=media_type,
+            visual_mood=visual_mood,
             genre=analysis.genre,
             mood_summary=analysis.mood_summary,
             energy_curve=analysis.energy_curve,
