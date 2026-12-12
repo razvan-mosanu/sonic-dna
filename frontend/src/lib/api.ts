@@ -177,6 +177,11 @@ export async function generateConcepts(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         track_title: req.track_title,
+        track_genre: req.track_genre,
+        track_bpm: req.track_bpm,
+        is_video: req.is_video,
+        video_url: req.video_url,
+        visual_mood: req.visual_mood,
         sonic_dna: req.sonic_dna,
         community_id: req.community_id,
         community_label: req.community_label,
@@ -184,6 +189,7 @@ export async function generateConcepts(
           start_sec: req.hook.start_sec,
           end_sec: req.hook.end_sec,
           reason: req.hook.reason,
+          section_label: req.hook.section_label,
         },
       }),
     });
