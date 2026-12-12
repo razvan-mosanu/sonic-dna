@@ -3,12 +3,15 @@
 import React, { useRef, useState } from "react";
 import { Upload, Sparkles, Music2, Loader2, FileAudio } from "lucide-react";
 import { DEMO_PRESETS } from "@/lib/audioAnalyzer";
+import type { DemoItem } from "@/types/sonic";
 import { cn } from "@/lib/utils";
 
 interface UploadHeroProps {
   isLoading: boolean;
   loadingStage: string;
   activeTrackId?: string;
+  backendDemos?: DemoItem[];
+  useMock?: boolean;
   onAnalyze: (params: {
     file?: File | null;
     title?: string;
@@ -22,6 +25,8 @@ export function UploadHero({
   isLoading,
   loadingStage,
   activeTrackId,
+  backendDemos = [],
+  useMock = true,
   onAnalyze,
   compact = false,
 }: UploadHeroProps) {
@@ -78,34 +83,62 @@ export function UploadHero({
             <span className="hidden h-4 w-px bg-white/15 sm:inline-block" />
 
             <div className="flex flex-wrap items-center gap-1.5">
-              {DEMO_PRESETS.map((preset) => {
-                const isActive = activeTrackId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() =>
-                      onAnalyze({ demoId: preset.id, title: preset.title })
-                    }
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition disabled:opacity-50",
-                      isActive
-                        ? "border-violet-400/60 bg-violet-500/25 text-white"
-                        : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white"
-                    )}
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: preset.accent }}
-                    />
-                    <span>{preset.title}</span>
-                    <span className="hidden text-[10px] text-slate-400 xl:inline">
-                      ({preset.genre.split("/")[0].trim()})
-                    </span>
-                  </button>
-                );
-              })}
+              {!useMock && backendDemos.length > 0
+                ? backendDemos.map((demo) => {
+                    const isActive = activeTrackId === demo.id;
+                    return (
+                      <button
+                        key={demo.id}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() =>
+                          onAnalyze({ demoId: demo.id, title: demo.title })
+                        }
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition disabled:opacity-50",
+                          isActive
+                            ? "border-emerald-400/60 bg-emerald-500/20 text-white"
+                            : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white"
+                        )}
+                      >
+                        <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                        <span>{demo.title}</span>
+                        {demo.bpm && (
+                          <span className="hidden font-mono text-[10px] text-slate-400 xl:inline">
+                            {demo.bpm} BPM
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })
+                : DEMO_PRESETS.map((preset) => {
+                    const isActive = activeTrackId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() =>
+                          onAnalyze({ demoId: preset.id, title: preset.title })
+                        }
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition disabled:opacity-50",
+                          isActive
+                            ? "border-violet-400/60 bg-violet-500/25 text-white"
+                            : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white"
+                        )}
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: preset.accent }}
+                        />
+                        <span>{preset.title}</span>
+                        <span className="hidden text-[10px] text-slate-400 xl:inline">
+                          ({preset.genre.split("/")[0].trim()})
+                        </span>
+                      </button>
+                    );
+                  })}
             </div>
           </div>
 

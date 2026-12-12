@@ -9,6 +9,7 @@ import {
   ZoomOut,
   Box,
   Network,
+  UserPlus,
   X,
 } from "lucide-react";
 import type { GraphLink, GraphNode } from "@/types/sonic";
@@ -20,6 +21,8 @@ interface ObsidianGraphProps {
   links: GraphLink[];
   selectedId: string;
   onSelectNode: (nodeId: string) => void;
+  onOpenAddJury?: () => void;
+  tall?: boolean;
 }
 
 interface SimNode extends GraphNode {
@@ -42,6 +45,8 @@ export function ObsidianGraph({
   links,
   selectedId,
   onSelectNode,
+  onOpenAddJury,
+  tall = false,
 }: ObsidianGraphProps) {
   const [viewMode, setViewMode] = useState<"obsidian" | "3d">("obsidian");
   const [showSettings, setShowSettings] = useState(false);
@@ -581,7 +586,12 @@ export function ObsidianGraph({
   }
 
   return (
-    <div className="relative flex h-[410px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d14] shadow-inner shadow-black/60 sm:h-[460px]">
+    <div
+      className={cn(
+        "relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d14] shadow-inner shadow-black/60 transition-all",
+        tall ? "h-[520px] sm:h-[600px]" : "h-[430px] sm:h-[500px]"
+      )}
+    >
       {/* Top Floating Bar */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 p-3">
         <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/10 bg-[#121521]/90 px-3 py-1.5 backdrop-blur-md">
@@ -595,6 +605,17 @@ export function ObsidianGraph({
         </div>
 
         <div className="pointer-events-auto flex items-center gap-1.5">
+          {onOpenAddJury && (
+            <button
+              type="button"
+              onClick={onOpenAddJury}
+              className="inline-flex items-center gap-1 rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 backdrop-blur-md transition hover:bg-amber-500/25 hover:text-amber-100"
+            >
+              <UserPlus className="h-3 w-3" />
+              <span>+ Jurat</span>
+            </button>
+          )}
+
           {/* 2D Obsidian / 3D Switch */}
           <div className="flex rounded-full border border-white/10 bg-[#121521]/90 p-0.5 backdrop-blur-md">
             <button

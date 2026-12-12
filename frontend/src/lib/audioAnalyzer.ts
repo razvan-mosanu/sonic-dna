@@ -539,6 +539,171 @@ export function buildObsidianGraphResponse(params: {
   };
 }
 
+/**
+ * Enrich a real FastAPI /api/analyze response with Obsidian #Tag Hubs,
+ * inter-community affinity links, and inferred genre/mood summary
+ * while preserving 100% of backend scores, coordinates, and 15s hooks.
+ */
+export function enrichBackendAnalyzeResponse(data: AnalyzeResponse): AnalyzeResponse {
+  const inferred = inferGenreFromDna(data.sonic_dna, data.track.bpm);
+  const nodes: GraphNode[] = [...data.graph_nodes];
+  const links: GraphLink[] = data.graph_links.map((l) => ({
+    ...l,
+    kind: l.kind ?? "primary",
+  }));
+
+  const existingIds = new Set(nodes.map((n) => n.id));
+  const communityMap = new Map(COMMUNITIES.map((c) => [c.id, c]));
+
+  // Add inter-community emotional affinity links
+  const presentCommunities = nodes
+    .filter((n) => n.type === "community")
+    .map((n) => communityMap.get(n.id))
+    .filter((c): c is CommunityEntry => Boolean(c));
+
+  for (let i = 0; i < presentCommunities.length; i++) {
+    const a = presentCommunities[i];
+    const neighbors = presentCommunities
+      .filter((b) => b.id !== a.id)
+      .map((b) => ({ id: b.id, sim: cosineSimilarity(a.target_dna, b.target_dna) }))
+      .sort((u, v) => v.sim - u.sim)
+      .slice(0, 2);
+
+    for (const nb of neighbors) {
+      if (nb.sim >= 0.86) {
+        const exists = links.some(
+          (l) =>
+            (l.source === a.id && l.target === nb.id) ||
+            (l.source === nb.id && l.target === a.id)
+        );
+        if (!exists) {
+          links.push({
+            source: a.id,
+            target: nb.id,
+            weight: Number(nb.sim.toFixed(2)),
+            kind: "affinity",
+          });
+        }
+      }
+    }
+  }
+
+  // Add Obsidian #Tag Hubs linked to present communities
+  TAG_HUBS.forEach((hub, idx) => {
+    if (existingIds.has(hub.id)) return;
+    const matchedTargets = hub.communities.filter((cid) => existingIds.has(cid));
+    if (matchedTargets.length === 0) return;
+
+    const angle = (idx / TAG_HUBS.length) * Math.PI * 2 + 0.15;
+    const radius = 38;
+    nodes.push({
+      id: hub.id,
+      label: hub.label,
+      type: "tag",
+      score: 0.65,
+      x: Number((Math.cos(angle) * radius).toFixed(1)),
+      y: Number((Math.sin(angle) * radius).toFixed(1)),
+      z: Number(((idx % 2 === 0 ? 1 : -1) * 14).toFixed(1)),
+    });
+    for (const cid of matchedTargets) {
+      links.push({
+        source: hub.id,
+        target: cid,
+        weight: 0.55,
+        kind: "tag",
+      });
+    }
+  });
+
+  return {
+    ...data,
+    track: {
+      ...data.track,
+      genre: data.track.genre ?? inferred.genre,
+      mood_summary: data.track.mood_summary ?? inferred.summary,
+    },
+    graph_nodes: nodes,
+    graph_links: links,
+  };
+}
+
+/**
+ * Dynamically inject a custom live Jury member into the current analysis
+ * (computes real cosine similarity against the track's Sonic DNA & connects neighbors).
+ */
+export function addCustomJuryToAnalysis(
+  analysis: AnalyzeResponse,
+  jury: { name: string; role: string; dna: SonicDNA; focusNote?: string }
+): { updated: AnalyzeResponse; newNodeId: string } {
+  const newNodeId = `jury-live-${Date.now()}`;
+  const raw = cosineSimilarity(analysis.sonic_dna, jury.dna);
+  const score = Number(clamp((raw - 0.38) / 0.62, 0.42, 0.98).toFixed(2));
+
+  // Find top 2 matching communities for this judge's taste
+  const presentCommunityIds = new Set(
+    analysis.graph_nodes.filter((n) => n.type === "community").map((n) => n.id)
+  );
+  const bestCommunities = COMMUNITIES.filter((c) => presentCommunityIds.has(c.id))
+    .map((c) => ({ id: c.id, label: c.label, sim: cosineSimilarity(jury.dna, c.target_dna) }))
+    .sort((a, b) => b.sim - a.sim)
+    .slice(0, 2);
+
+  const angle = Math.random() * Math.PI * 2;
+  const radius = 16 + (1 - score) * 24;
+  const displayLabel = jury.role.trim()
+    ? `${jury.name.trim()} · ${jury.role.trim()}`
+    : jury.name.trim();
+
+  const newNode: GraphNode = {
+    id: newNodeId,
+    label: displayLabel,
+    type: "jury",
+    score,
+    x: Number((Math.cos(angle) * radius).toFixed(1)),
+    y: Number((Math.sin(angle) * radius).toFixed(1)),
+    z: Number(((Math.random() - 0.5) * 18).toFixed(1)),
+  };
+
+  const newLinks: GraphLink[] = [
+    { source: "track", target: newNodeId, weight: score, kind: "primary" },
+    ...bestCommunities.map((c) => ({
+      source: newNodeId,
+      target: c.id,
+      weight: Number(c.sim.toFixed(2)),
+      kind: "affinity" as const,
+    })),
+  ];
+
+  // Reuse the best matching community's 15s hook window for this judge
+  const topCommId = bestCommunities[0]?.id;
+  const inheritedHook = topCommId ? analysis.hooks_by_community[topCommId] : undefined;
+  const maxStart = Math.max(0, analysis.track.duration_sec - 15);
+  const startSec = inheritedHook?.start_sec ?? Math.min(maxStart, Math.floor(analysis.track.duration_sec * 0.35));
+  const endSec = Math.min(analysis.track.duration_sec, startSec + 15);
+
+  const newHook: HookWindow = {
+    start_sec: startSec,
+    end_sec: endSec,
+    reason:
+      jury.focusNote?.trim() ||
+      `Profil live (${displayLabel}) — rezonanță maximă cu zona ${bestCommunities[0]?.label ?? "principală"}`,
+    section_label: "Custom Jury Hook",
+  };
+
+  return {
+    newNodeId,
+    updated: {
+      ...analysis,
+      graph_nodes: [...analysis.graph_nodes, newNode],
+      graph_links: [...analysis.graph_links, ...newLinks],
+      hooks_by_community: {
+        ...analysis.hooks_by_community,
+        [newNodeId]: newHook,
+      },
+    },
+  };
+}
+
 function pickHookStart(
   communityId: string,
   w: { peakDrop: number; highestEnergy: number; atmospheric: number; introGroove: number; outroClimax: number },

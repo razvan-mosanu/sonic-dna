@@ -1,12 +1,14 @@
 import type {
   AnalyzeResponse,
   ConceptsResponse,
+  DemoItem,
   GenerateConceptsRequest,
 } from "@/types/sonic";
 import {
   DEMO_PRESETS,
   analyzeAudioFileInBrowser,
   buildObsidianGraphResponse,
+  enrichBackendAnalyzeResponse,
 } from "@/lib/audioAnalyzer";
 import { generateRichLocalConcepts } from "@/lib/conceptLibrary";
 
@@ -39,7 +41,6 @@ export async function analyzeTrack(params: {
   useMock: boolean;
 }): Promise<AnalyzeResponse> {
   if (params.useMock) {
-    // If the user uploaded a real audio file, actually analyze it in-browser via Web Audio API!
     if (params.file) {
       const cleanName = params.file.name.replace(/\.[^/.]+$/, "");
       const title = params.title?.trim() || cleanName;
@@ -57,7 +58,6 @@ export async function analyzeTrack(params: {
           windows: extracted.windows,
         });
       } catch {
-        // Fallback if browser cannot decode exotic codec
         const fallbackPreset = DEMO_PRESETS[0];
         return buildObsidianGraphResponse({
           id: `upload-${Date.now()}`,
@@ -70,8 +70,7 @@ export async function analyzeTrack(params: {
       }
     }
 
-    // Preset Instant Demo mode (4 genuinely diverse genres)
-    await new Promise((r) => setTimeout(r, 550));
+    await new Promise((r) => setTimeout(r, 450));
     const preset =
       DEMO_PRESETS.find((p) => p.id === params.demoId) ?? DEMO_PRESETS[0];
 
@@ -113,7 +112,8 @@ export async function analyzeTrack(params: {
 
   const data = (await res.json()) as AnalyzeResponse;
   data.track.audio_url = resolveMediaUrl(data.track.audio_url);
-  return data;
+  // Keep all real backend scores/hooks intact while adding Obsidian #tags & affinity edges
+  return enrichBackendAnalyzeResponse(data);
 }
 
 export async function generateConcepts(
@@ -121,30 +121,79 @@ export async function generateConcepts(
   useMock: boolean
 ): Promise<ConceptsResponse> {
   if (useMock) {
-    await new Promise((r) => setTimeout(r, 240));
-    return generateRichLocalConcepts(req);
+    await new Promise((r) => setTimeout(r, 220));
+    return {
+      ...generateRichLocalConcepts(req),
+      source: "mock",
+    };
   }
 
-  const res = await fetch(`${API_BASE_URL}/api/generate-concepts`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(req),
-  });
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/generate-concepts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        track_title: req.track_title,
+        sonic_dna: req.sonic_dna,
+        community_id: req.community_id,
+        community_label: req.community_label,
+        hook: {
+          start_sec: req.hook.start_sec,
+          end_sec: req.hook.end_sec,
+          reason: req.hook.reason,
+        },
+      }),
+    });
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Concept generation failed (${res.status}): ${errText}`);
+    if (!res.ok) {
+      // Graceful fallback if /api/generate-concepts isn't mounted on backend yet
+      const fallback = generateRichLocalConcepts(req);
+      return { ...fallback, source: "local-fallback" };
+    }
+
+    const data = (await res.json()) as ConceptsResponse;
+    const localTemplates = generateRichLocalConcepts(req).concepts;
+
+    data.concepts = data.concepts.map((concept, idx) => {
+      const tpl = localTemplates[idx % localTemplates.length];
+      return {
+        ...concept,
+        format_type: concept.format_type ?? tpl?.format_type,
+        retention_score: concept.retention_score ?? tpl?.retention_score,
+        difficulty: concept.difficulty ?? tpl?.difficulty,
+        color_palette: concept.color_palette ?? tpl?.color_palette,
+        audio_cue: concept.audio_cue ?? tpl?.audio_cue,
+        storyboard_frames: (concept.storyboard_frames?.length
+          ? concept.storyboard_frames
+          : tpl?.storyboard_frames ?? []
+        ).map((frame, fIdx) => ({
+          ...frame,
+          timestamp_cue: frame.timestamp_cue ?? tpl?.storyboard_frames[fIdx]?.timestamp_cue,
+          camera_move: frame.camera_move ?? tpl?.storyboard_frames[fIdx]?.camera_move,
+          lighting: frame.lighting ?? tpl?.storyboard_frames[fIdx]?.lighting,
+          image_url: resolveMediaUrl(frame.image_url),
+        })),
+      };
+    });
+
+    return { ...data, source: "live" };
+  } catch {
+    const fallback = generateRichLocalConcepts(req);
+    return { ...fallback, source: "local-fallback" };
   }
+}
 
-  const data = (await res.json()) as ConceptsResponse;
-  data.concepts = data.concepts.map((concept) => ({
-    ...concept,
-    storyboard_frames: concept.storyboard_frames.map((frame) => ({
-      ...frame,
-      image_url: resolveMediaUrl(frame.image_url),
-    })),
-  }));
-  return data;
+export async function fetchBackendDemos(): Promise<DemoItem[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/demos`, {
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as { demos?: DemoItem[] };
+    return Array.isArray(data.demos) ? data.demos : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function checkBackendHealth(): Promise<boolean> {

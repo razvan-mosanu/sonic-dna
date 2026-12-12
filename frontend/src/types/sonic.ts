@@ -81,6 +81,16 @@ export interface ViralConcept {
 export interface ConceptsResponse {
   community_id: string;
   concepts: ViralConcept[];
+  source?: "live" | "mock" | "local-fallback";
+}
+
+export interface DemoItem {
+  id: string;
+  title: string;
+  bpm?: number;
+  duration_sec?: number;
+  audio_url?: string;
+  top_community?: string;
 }
 
 export interface GenerateConceptsRequest {

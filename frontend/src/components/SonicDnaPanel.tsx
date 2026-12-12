@@ -219,7 +219,7 @@ export function SonicDnaPanel({
           </div>
         </div>
 
-        <div className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1">
+        <div className="mt-3 max-h-[400px] space-y-2 overflow-y-auto pr-1">
           {rankedNodes.map((node: GraphNode) => {
             const isSelected = node.id === selectedId;
             const pct = Math.round(node.score * 100);
