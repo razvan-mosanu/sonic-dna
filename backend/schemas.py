@@ -18,6 +18,9 @@ class TrackInfo(BaseModel):
     bpm: int
     duration_sec: int
     audio_url: str
+    video_url: Optional[str] = None
+    media_type: Optional[Literal["audio", "video"]] = None
+    visual_mood: Optional[str] = None
     genre: Optional[str] = None
     mood_summary: Optional[str] = None
     energy_curve: Optional[List[float]] = None

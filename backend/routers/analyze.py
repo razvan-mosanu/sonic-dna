@@ -1,12 +1,13 @@
-"""FastAPI router for audio upload analysis and Instant Demo cache (Omul 2)."""
+"""FastAPI router for audio/video upload analysis and Instant Demo cache (Omul 2)."""
 
 from pathlib import Path
 import re
 import shutil
+import subprocess
 from typing import Optional
 import uuid
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from backend.audio.pipeline import analyze_track_file, get_cached_demo, list_cached_demos
@@ -16,13 +17,47 @@ router = APIRouter()
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 UPLOADS_DIR = BACKEND_DIR / "static" / "uploads"
-ALLOWED_EXTENSIONS = {".mp3", ".wav", ".m4a", ".ogg", ".flac"}
-MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
+AUDIO_EXTENSIONS = {".mp3", ".wav", ".m4a", ".ogg", ".flac"}
+VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".m4v"}
+ALLOWED_EXTENSIONS = AUDIO_EXTENSIONS | VIDEO_EXTENSIONS
+MAX_UPLOAD_BYTES = 150 * 1024 * 1024  # 150 MB (allows music videos)
 
 
 def _slugify(value: str) -> str:
     cleaned = re.sub(r"[^a-zA-Z0-9_-]+", "-", value.strip().lower()).strip("-")
     return cleaned or "track"
+
+
+def _find_ffmpeg() -> str:
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    winget_root = Path.home() / "AppData" / "Local" / "Microsoft" / "WinGet" / "Packages"
+    if winget_root.exists():
+        for match in winget_root.glob("Gyan.FFmpeg*/**/bin/ffmpeg.exe"):
+            return str(match)
+    return "ffmpeg"
+
+
+def _extract_audio_from_video(video_path: Path, wav_out_path: Path) -> None:
+    """Demux audio stream from an MP4/WebM/MOV file into a clean WAV for WaveSurfer & librosa."""
+    cmd = [
+        _find_ffmpeg(),
+        "-y",
+        "-i",
+        str(video_path),
+        "-vn",
+        "-ac",
+        "2",
+        "-ar",
+        "44100",
+        str(wav_out_path),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if proc.returncode != 0 or not wav_out_path.exists() or wav_out_path.stat().st_size == 0:
+        raise ValueError(
+            "Uploaded video contains no readable audio track (or FFmpeg failed to decode it)."
+        )
 
 
 @router.get("/demos", response_model=DemosResponse)
@@ -33,12 +68,13 @@ async def get_demos() -> DemosResponse:
 
 @router.post("/analyze", response_model=AnalyzeResponse)
 async def analyze_track(
+    request: Request,
     file: Optional[UploadFile] = File(default=None),
     title: Optional[str] = Form(default=None),
     lyrics: Optional[str] = Form(default=None),
     demo_id: Optional[str] = Form(default=None),
 ) -> AnalyzeResponse:
-    """Analyze an uploaded MP3/WAV track or return a pre-computed Instant Demo."""
+    """Analyze an uploaded MP3/WAV/MP4/WebM track or return a pre-computed Instant Demo."""
     if demo_id and not file:
         cached = get_cached_demo(demo_id.strip())
         if cached is None:
@@ -48,14 +84,14 @@ async def analyze_track(
     if file is None or not file.filename:
         raise HTTPException(
             status_code=400,
-            detail="Provide either an audio file (.mp3/.wav) or a valid demo_id.",
+            detail="Provide either an audio/video file (.mp3/.wav/.mp4/.webm) or a valid demo_id.",
         )
 
     ext = Path(file.filename).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
-            detail=f"Unsupported audio format '{ext}'. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}.",
+            detail=f"Unsupported format '{ext}'. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}.",
         )
 
     UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
@@ -65,6 +101,7 @@ async def analyze_track(
     unique_id = f"{slug}-{uuid.uuid4().hex[:8]}"
     saved_filename = f"{unique_id}{ext}"
     dest_path = UPLOADS_DIR / saved_filename
+    extracted_wav_path: Optional[Path] = None
 
     try:
         total_bytes = 0
@@ -75,25 +112,50 @@ async def analyze_track(
                     break
                 total_bytes += len(chunk)
                 if total_bytes > MAX_UPLOAD_BYTES:
-                    raise HTTPException(status_code=413, detail="Audio file exceeds 50 MB limit.")
+                    raise HTTPException(status_code=413, detail="Uploaded file exceeds 150 MB limit.")
                 buffer.write(chunk)
 
         if total_bytes == 0:
-            raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+            raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+
+        is_video = ext in VIDEO_EXTENSIONS
+        if is_video:
+            extracted_wav_path = UPLOADS_DIR / f"{unique_id}.wav"
+            try:
+                await run_in_threadpool(_extract_audio_from_video, dest_path, extracted_wav_path)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+            analysis_path = extracted_wav_path
+            audio_url = f"/static/uploads/{extracted_wav_path.name}"
+            base_url = str(request.base_url).rstrip("/")
+            video_url: Optional[str] = f"{base_url}/static/uploads/{saved_filename}"
+            media_type = "video"
+        else:
+            analysis_path = dest_path
+            audio_url = f"/static/uploads/{saved_filename}"
+            video_url = None
+            media_type = "audio"
 
         return await run_in_threadpool(
             analyze_track_file,
-            file_path=dest_path,
+            file_path=analysis_path,
             track_id=unique_id,
             title=display_title,
-            audio_url=f"/static/uploads/{saved_filename}",
+            audio_url=audio_url,
             lyrics=lyrics,
+            video_url=video_url,
+            media_type=media_type,
         )
     except HTTPException:
         dest_path.unlink(missing_ok=True)
+        if extracted_wav_path is not None:
+            extracted_wav_path.unlink(missing_ok=True)
         raise
     except Exception as exc:
         dest_path.unlink(missing_ok=True)
+        if extracted_wav_path is not None:
+            extracted_wav_path.unlink(missing_ok=True)
         raise HTTPException(status_code=500, detail=f"Audio analysis failed: {exc}") from exc
     finally:
         await file.close()
