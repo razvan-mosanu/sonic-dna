@@ -208,8 +208,8 @@ def _infer_genre_and_mood(
         genre = "Hyper / Rave Bass"
         mood = f"Energie explozivă și drops rapide la {bpm} BPM — făcută pentru edit-uri virale, gaming și rave POV."
     elif harmonic_richness >= 0.56 and danceability >= 0.50 and dna.aggression < 0.68:
-        genre = "Latin Jazz / Acoustic Groove"
-        mood = f"Armonie bogată, percuție expresivă și groove la {bpm} BPM — ideală pentru Dark Romance, lounge și cinematic POV."
+        genre = "Urban Pop / Groove"
+        mood = f"Groove ritmic, armonie caldă și prezență vocală la {bpm} BPM — ideală pentru POV, lifestyle și clipuri virale."
     elif dna.aggression >= 0.58 and bass_norm >= 0.45:
         genre = "Trap / Urban 808"
         mood = f"Sub-bass pronunțat și atac ritmic intens la {bpm} BPM — ideal pentru edit-uri dinamice și street POV."
