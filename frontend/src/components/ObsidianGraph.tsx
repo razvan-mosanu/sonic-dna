@@ -281,7 +281,7 @@ export function ObsidianGraph({
     const ro = new ResizeObserver(resize);
     ro.observe(container);
 
-    const getAutoScale = () => Math.min(width / 560, height / 460, 1.15);
+    const getAutoScale = () => Math.min(width / 500, height / 430, 1.15);
 
     const screenToWorld = (sx: number, sy: number) => {
       const cam = cameraRef.current;
@@ -299,7 +299,7 @@ export function ObsidianGraph({
         const n = list[i];
         const dx = x - n.px;
         const dy = y - n.py;
-        const hitR = n.radius + 14;
+        const hitR = n.radius + 18;
         if (dx * dx + dy * dy <= hitR * hitR) return n;
       }
       return null;
@@ -733,7 +733,7 @@ export function ObsidianGraph({
       <div
         className={cn(
           "relative w-full transition-all",
-          tall ? "h-[520px] sm:h-[580px]" : "h-[410px] sm:h-[460px]"
+          tall ? "h-[520px] sm:h-[580px]" : "h-[360px] sm:h-[460px]"
         )}
       >
         <div ref={containerRef} className="h-full w-full">
