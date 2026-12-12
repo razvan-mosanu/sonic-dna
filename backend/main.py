@@ -1,5 +1,6 @@
 """FastAPI entry point for Sonic DNA backend."""
 
+import os
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -19,17 +20,26 @@ CACHE_DIR = BACKEND_DIR / "cache"
 for directory in (UPLOADS_DIR, STORYBOARDS_DIR, CACHE_DIR):
     directory.mkdir(parents=True, exist_ok=True)
 
+DEFAULT_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
+]
+raw_origins = os.getenv("ALLOWED_ORIGINS", "").strip()
+allowed_origins = (
+    [origin.strip().rstrip("/") for origin in raw_origins.split(",") if origin.strip()]
+    if raw_origins
+    else DEFAULT_ORIGINS
+)
+allow_wildcard = allowed_origins == ["*"]
+
 app = FastAPI(title="Sonic DNA API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:3001",
-        "http://127.0.0.1:3001",
-    ],
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials=not allow_wildcard,
     allow_methods=["*"],
     allow_headers=["*"],
 )
