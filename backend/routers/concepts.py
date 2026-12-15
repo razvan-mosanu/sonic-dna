@@ -104,6 +104,7 @@ def generate_concepts(payload: GenerateConceptsRequest) -> GenerateConceptsRespo
         track_genre=payload.track_genre,
         track_bpm=payload.track_bpm,
         visual_mood=payload.visual_mood,
+        video_url=payload.video_url,
     )
     concepts_with_images = attach_storyboard_images(
         concepts=raw_concepts,

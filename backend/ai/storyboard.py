@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 try:
@@ -129,11 +130,38 @@ def _extract_video_keyframe(
     return False
 
 
-def _apply_lut_grade(img: Image.Image, accent_hex: str, blend: float = 0.14) -> Image.Image:
-    """Apply subtle cinematic color tint and contrast polish without obscuring the photo."""
-    tint = Image.new("RGB", img.size, _hex_to_rgb(accent_hex))
-    mixed = Image.blend(img, tint, alpha=blend)
-    return ImageEnhance.Contrast(mixed).enhance(1.08)
+def _apply_lut_grade(
+    img: Image.Image,
+    accent_hex: str,
+    blend: float = 0.14,
+    seed: int = 1,
+) -> Image.Image:
+    """Apply analog split-tone LUT, subtle anamorphic vignette, and 35mm film grain."""
+    arr = np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
+    h, w, _ = arr.shape
+    accent = np.array(_hex_to_rgb(accent_hex), dtype=np.float32) / 255.0
+    shadow_tint = np.clip(accent * 0.28 + np.array([0.04, 0.05, 0.09], dtype=np.float32), 0.0, 1.0)
+
+    # Luminance-driven split toning (shadows -> cool/deep, highlights -> accent warmth)
+    luma = 0.299 * arr[..., 0:1] + 0.587 * arr[..., 1:2] + 0.114 * arr[..., 2:3]
+    graded = (
+        arr * (1.0 - blend)
+        + (shadow_tint * (1.0 - luma) + accent * luma) * blend
+    )
+
+    # Soft radial anamorphic vignette
+    ys = np.linspace(-1.0, 1.0, h, dtype=np.float32)[:, None]
+    xs = np.linspace(-1.0, 1.0, w, dtype=np.float32)[None, :]
+    vignette = 1.0 - 0.18 * np.clip(xs * xs * 0.85 + ys * ys * 1.1, 0.0, 1.4)
+    graded *= vignette[..., None]
+
+    # Subtle 35mm organic luma grain (matches editorial analog studio UI)
+    rng = np.random.default_rng(seed)
+    grain = rng.normal(0.0, 0.016, size=(h, w, 1)).astype(np.float32)
+    graded = np.clip(graded + grain, 0.0, 1.0)
+
+    pil_out = Image.fromarray((graded * 255.0).astype(np.uint8), mode="RGB")
+    return ImageEnhance.Contrast(pil_out).enhance(1.07)
 
 
 def _crop_directorial_shot(img: Image.Image, frame_idx: int) -> Image.Image:
@@ -170,7 +198,12 @@ def _render_cinematic_photo_card(
         try:
             with Image.open(source_photo) as src:
                 shot = _crop_directorial_shot(src.convert("RGB"), frame_idx)
-                graded = _apply_lut_grade(shot, accent_hex, blend=0.14 + 0.03 * (frame_idx - 1))
+                graded = _apply_lut_grade(
+                    shot,
+                    accent_hex,
+                    blend=0.14 + 0.03 * (frame_idx - 1),
+                    seed=concept_idx * 31 + frame_idx * 7,
+                )
                 graded.save(output_path, format="PNG")
                 return
         except Exception as exc:
@@ -213,7 +246,7 @@ def _generate_single_image(
         if _extract_video_keyframe(video_path, keyframe_ts, output_path, accent_hex):
             return
 
-    # 2. Try Gemini image generation when quota is available
+    # 2. Try Imagen / Gemini image generation when quota is available
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if api_key and not _IMAGE_API_QUOTA_EXHAUSTED:
         try:
@@ -225,25 +258,42 @@ def _generate_single_image(
                     timeout=10000,
                 ),
             )
-            response = client.models.generate_content(
-                model=DEFAULT_IMAGE_MODEL,
-                contents=f"Widescreen 16:9 cinematic storyboard photograph, no text or watermarks: {prompt}",
-                config=types.GenerateContentConfig(
-                    response_modalities=["IMAGE"],
-                ),
-            )
-            for candidate in response.candidates or []:
-                if not candidate.content or not candidate.content.parts:
-                    continue
-                for part in candidate.content.parts:
-                    inline = getattr(part, "inline_data", None)
-                    if inline and inline.data:
-                        img = Image.open(io.BytesIO(inline.data)).convert("RGB")
-                        fitted = ImageOps.fit(img, TARGET_SIZE)
-                        fitted.save(output_path, format="PNG")
+            full_prompt = f"Widescreen 16:9 cinematic 35mm storyboard photograph, no text or watermarks: {prompt}"
+            if "imagen" in DEFAULT_IMAGE_MODEL.lower():
+                img_resp = client.models.generate_images(
+                    model=DEFAULT_IMAGE_MODEL,
+                    prompt=full_prompt,
+                    config=types.GenerateImagesConfig(
+                        number_of_images=1,
+                        aspect_ratio="16:9",
+                    ),
+                )
+                for gen_img in getattr(img_resp, "generated_images", []) or []:
+                    raw_bytes = getattr(getattr(gen_img, "image", None), "image_bytes", None)
+                    if raw_bytes:
+                        img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+                        ImageOps.fit(img, TARGET_SIZE).save(output_path, format="PNG")
                         return
+            else:
+                response = client.models.generate_content(
+                    model=DEFAULT_IMAGE_MODEL,
+                    contents=full_prompt,
+                    config=types.GenerateContentConfig(
+                        response_modalities=["IMAGE"],
+                    ),
+                )
+                for candidate in response.candidates or []:
+                    if not candidate.content or not candidate.content.parts:
+                        continue
+                    for part in candidate.content.parts:
+                        inline = getattr(part, "inline_data", None)
+                        if inline and inline.data:
+                            img = Image.open(io.BytesIO(inline.data)).convert("RGB")
+                            ImageOps.fit(img, TARGET_SIZE).save(output_path, format="PNG")
+                            return
         except Exception as exc:
-            if "RESOURCE_EXHAUSTED" in str(exc) and "limit: 0" in str(exc):
+            err_s = str(exc)
+            if any(code in err_s for code in ("RESOURCE_EXHAUSTED", "NOT_FOUND", "404", "PERMISSION_DENIED")):
                 _IMAGE_API_QUOTA_EXHAUSTED = True
             logger.debug("Gemini image API unavailable for %s (%s); using cinematic photo card.", output_path.name, exc)
 
